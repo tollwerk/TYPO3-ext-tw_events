@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Tollwerk\TwEvents\Tests\Functional;
 
+use Doctrine\DBAL\Exception as DBALException;
 use Dom\Element;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
@@ -128,6 +129,7 @@ final class ComponentExamplesTest extends FunctionalTestCase
      * @throws SiteNotFoundException If the site is missing
      * @throws UnexpectedValueException If an example or a record is missing
      * @throws InvalidArgumentException If the address of the example is invalid
+     * @throws DBALException If the page of the example cannot be read
      */
     #[Test]
     #[DataProvider('examples')]

@@ -5994,15 +5994,16 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-accounts.git",
-                "reference": "245ac8864ac3515ab36d657c07784a5ed660aa28"
+                "reference": "04e1b2fba36918ed469f5a555202ed15ded2c73c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=245ac8864ac3515ab36d657c07784a5ed660aa28",
-                "reference": "245ac8864ac3515ab36d657c07784a5ed660aa28",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=04e1b2fba36918ed469f5a555202ed15ded2c73c",
+                "reference": "04e1b2fba36918ed469f5a555202ed15ded2c73c",
                 "shasum": ""
             },
             "require": {
+                "ext-exif": "*",
                 "ext-gd": "*",
                 "php": "^8.5",
                 "tollwerk/tw-antibot": "^14.0",
@@ -6061,7 +6062,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/issues"
             },
-            "time": "2026-11-27T22:19:33+01:00"
+            "time": "2026-11-28T14:41:22+01:00"
         },
         {
             "name": "tollwerk/tw-antibot",
@@ -6152,12 +6153,12 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-base.git",
-                "reference": "d485057d60b3c759c9de9b0433fc56454465a87d"
+                "reference": "7e4b58f67e063e60841e44d25a5494a4c8a9ece1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-base/repository/archive.zip?sha=d485057d60b3c759c9de9b0433fc56454465a87d",
-                "reference": "d485057d60b3c759c9de9b0433fc56454465a87d",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-base/repository/archive.zip?sha=7e4b58f67e063e60841e44d25a5494a4c8a9ece1",
+                "reference": "7e4b58f67e063e60841e44d25a5494a4c8a9ece1",
                 "shasum": ""
             },
             "require": {
@@ -6191,6 +6192,11 @@
                     "Tollwerk\\TwBase\\": "Classes/"
                 }
             },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tollwerk\\TwBaseComponents\\": "tests/Functional/Fixtures/Extensions/tw_base_components/Classes/"
+                }
+            },
             "scripts": {
                 "post-install-cmd": [
                     "test ! -x vendor/bin/guidelines || vendor/bin/guidelines install"
@@ -6213,7 +6219,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-base/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-base/-/issues"
             },
-            "time": "2026-11-28T00:04:06+01:00"
+            "time": "2026-11-28T14:36:33+01:00"
         },
         {
             "name": "tollwerk/tw-fields",
