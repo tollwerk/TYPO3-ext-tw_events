@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/locallang.xlf" product-name="tw_events">
+        <header/>
+        <body>
+            <trans-unit id="coverage.by" resname="coverage.by">
+                <source>by %s</source>
+                <target state="translated">von %s</target>
+            </trans-unit>
+            <trans-unit id="coverage.type.blog" resname="coverage.type.blog">
+                <source>Blog post</source>
+                <target state="translated">Blogbeitrag</target>
+            </trans-unit>
+            <trans-unit id="coverage.type.gallery" resname="coverage.type.gallery">
+                <source>Photos</source>
+                <target state="translated">Fotos</target>
+            </trans-unit>
+            <trans-unit id="coverage.type.post" resname="coverage.type.post">
+                <source>Social media post</source>
+                <target state="translated">Social-Media-Post</target>
+            </trans-unit>
+            <trans-unit id="coverage.type.talk" resname="coverage.type.talk">
+                <source>Talk documentation</source>
+                <target state="translated">Dokumentation des Vortrags</target>
+            </trans-unit>
+            <trans-unit id="coverage.type.video" resname="coverage.type.video">
+                <source>Video</source>
+                <target state="translated">Video</target>
+            </trans-unit>
+            <trans-unit id="event.at" resname="event.at">
+                <source>At</source>
+                <target state="translated">Ort:</target>
+            </trans-unit>
+            <trans-unit id="event.cancelled" resname="event.cancelled">
+                <source>This event was cancelled.</source>
+                <target state="translated">Diese Veranstaltung wurde abgesagt.</target>
+            </trans-unit>
+            <trans-unit id="event.heading.coverage" resname="event.heading.coverage">
+                <source>Coverage</source>
+                <target state="translated">Berichte</target>
+            </trans-unit>
+            <trans-unit id="event.heading.description" resname="event.heading.description">
+                <source>About the event</source>
+                <target state="translated">Über die Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="event.heading.downloads" resname="event.heading.downloads">
+                <source>Downloads</source>
+                <target state="translated">Downloads</target>
+            </trans-unit>
+            <trans-unit id="event.heading.livestream" resname="event.heading.livestream">
+                <source>Livestream</source>
+                <target state="translated">Livestream</target>
+            </trans-unit>
+            <trans-unit id="event.heading.location" resname="event.heading.location">
+                <source>Venue</source>
+                <target state="translated">Veranstaltungsort</target>
+            </trans-unit>
+            <trans-unit id="event.heading.organizers" resname="event.heading.organizers">
+                <source>Organisers</source>
+                <target state="translated">Organisationsteam</target>
+            </trans-unit>
+            <trans-unit id="event.heading.participations" resname="event.heading.participations">
+                <source>Supported by</source>
+                <target state="translated">Unterstützt von</target>
+            </trans-unit>
+            <trans-unit id="event.heading.schedule" resname="event.heading.schedule">
+                <source>Schedule</source>
+                <target state="translated">Programm</target>
+            </trans-unit>
+            <trans-unit id="event.heading.speakers" resname="event.heading.speakers">
+                <source>Speakers</source>
+                <target state="translated">Vortragende</target>
+            </trans-unit>
+            <trans-unit id="event.heading.tickets" resname="event.heading.tickets">
+                <source>Tickets</source>
+                <target state="translated">Tickets</target>
+            </trans-unit>
+            <trans-unit id="event.livestream.link" resname="event.livestream.link">
+                <source>Watch the livestream</source>
+                <target state="translated">Livestream ansehen</target>
+            </trans-unit>
+            <trans-unit id="event.schedule.unscheduled" resname="event.schedule.unscheduled">
+                <source>Not scheduled yet</source>
+                <target state="translated">Noch ohne Termin</target>
+            </trans-unit>
+            <trans-unit id="event.tickets.link" resname="event.tickets.link">
+                <source>Get your ticket</source>
+                <target state="translated">Sichern Sie sich Ihr Ticket</target>
+            </trans-unit>
+            <trans-unit id="events.none.all" resname="events.none.all">
+                <source>There are no events yet.</source>
+                <target state="translated">Es gibt noch keine Veranstaltungen.</target>
+            </trans-unit>
+            <trans-unit id="events.none.cancelled" resname="events.none.cancelled">
+                <source>No upcoming event has been cancelled.</source>
+                <target state="translated">Keine der kommenden Veranstaltungen wurde abgesagt.</target>
+            </trans-unit>
+            <trans-unit id="events.none.past" resname="events.none.past">
+                <source>There are no past events yet.</source>
+                <target state="translated">Es gibt noch keine vergangenen Veranstaltungen.</target>
+            </trans-unit>
+            <trans-unit id="events.none.upcoming" resname="events.none.upcoming">
+                <source>There are no upcoming events at the moment.</source>
+                <target state="translated">Zurzeit gibt es keine kommenden Veranstaltungen.</target>
+            </trans-unit>
+            <trans-unit id="organization.heading.events" resname="organization.heading.events">
+                <source>Events at this venue</source>
+                <target state="translated">Veranstaltungen an diesem Ort</target>
+            </trans-unit>
+            <trans-unit id="organization.heading.participations" resname="organization.heading.participations">
+                <source>Events it supported</source>
+                <target state="translated">Unterstützte Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="organization.map" resname="organization.map">
+                <source>Show on a map</source>
+                <target state="translated">Auf einer Karte zeigen</target>
+            </trans-unit>
+            <trans-unit id="participation.as.initiator" resname="participation.as.initiator">
+                <source>Initiator</source>
+                <target state="translated">Initiator</target>
+            </trans-unit>
+            <trans-unit id="participation.as.sponsor" resname="participation.as.sponsor">
+                <source>Sponsor</source>
+                <target state="translated">Sponsor</target>
+            </trans-unit>
+            <trans-unit id="participation.as.supporter" resname="participation.as.supporter">
+                <source>Supporter</source>
+                <target state="translated">Unterstützer</target>
+            </trans-unit>
+            <trans-unit id="participation.role.initiator" resname="participation.role.initiator">
+                <source>Initiators</source>
+                <target state="translated">Initiatoren</target>
+            </trans-unit>
+            <trans-unit id="participation.role.sponsor" resname="participation.role.sponsor">
+                <source>Sponsors</source>
+                <target state="translated">Sponsoren</target>
+            </trans-unit>
+            <trans-unit id="participation.role.supporter" resname="participation.role.supporter">
+                <source>Supporters</source>
+                <target state="translated">Unterstützer</target>
+            </trans-unit>
+            <trans-unit id="person.heading.events" resname="person.heading.events">
+                <source>Organised events</source>
+                <target state="translated">Organisierte Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="person.heading.sessions" resname="person.heading.sessions">
+                <source>Talks and sessions</source>
+                <target state="translated">Vorträge und weitere Beiträge</target>
+            </trans-unit>
+            <trans-unit id="profile.email" resname="profile.email">
+                <source>Email</source>
+                <target state="translated">E-Mail</target>
+            </trans-unit>
+            <trans-unit id="profile.facebook" resname="profile.facebook">
+                <source>Facebook</source>
+                <target state="translated">Facebook</target>
+            </trans-unit>
+            <trans-unit id="profile.instagram" resname="profile.instagram">
+                <source>Instagram</source>
+                <target state="translated">Instagram</target>
+            </trans-unit>
+            <trans-unit id="profile.github" resname="profile.github">
+                <source>GitHub</source>
+                <target state="translated">GitHub</target>
+            </trans-unit>
+            <trans-unit id="profile.linkedin" resname="profile.linkedin">
+                <source>LinkedIn</source>
+                <target state="translated">LinkedIn</target>
+            </trans-unit>
+            <trans-unit id="profile.mastodon" resname="profile.mastodon">
+                <source>Mastodon</source>
+                <target state="translated">Mastodon</target>
+            </trans-unit>
+            <trans-unit id="profile.phone" resname="profile.phone">
+                <source>Phone</source>
+                <target state="translated">Telefon</target>
+            </trans-unit>
+            <trans-unit id="profile.twitter" resname="profile.twitter">
+                <source>Twitter</source>
+                <target state="translated">Twitter</target>
+            </trans-unit>
+            <trans-unit id="profile.website" resname="profile.website">
+                <source>Website</source>
+                <target state="translated">Website</target>
+            </trans-unit>
+            <trans-unit id="session.at" resname="session.at">
+                <source>part of</source>
+                <target state="translated">im Rahmen von</target>
+            </trans-unit>
+            <trans-unit id="session.heading.coverage" resname="session.heading.coverage">
+                <source>Coverage</source>
+                <target state="translated">Berichte</target>
+            </trans-unit>
+            <trans-unit id="session.heading.notes" resname="session.heading.notes">
+                <source>Notes</source>
+                <target state="translated">Anmerkungen</target>
+            </trans-unit>
+            <trans-unit id="session.heading.speakers" resname="session.heading.speakers">
+                <source>Speakers</source>
+                <target state="translated">Vortragende</target>
+            </trans-unit>
+            <trans-unit id="session.type.break" resname="session.type.break">
+                <source>Break</source>
+                <target state="translated">Pause</target>
+            </trans-unit>
+            <trans-unit id="session.type.other" resname="session.type.other">
+                <source>Other</source>
+                <target state="translated">Sonstiges</target>
+            </trans-unit>
+            <trans-unit id="session.type.panel" resname="session.type.panel">
+                <source>Panel</source>
+                <target state="translated">Podiumsdiskussion</target>
+            </trans-unit>
+            <trans-unit id="session.type.session" resname="session.type.session">
+                <source>Session</source>
+                <target state="translated">Session</target>
+            </trans-unit>
+            <trans-unit id="session.type.talk" resname="session.type.talk">
+                <source>Talk</source>
+                <target state="translated">Vortrag</target>
+            </trans-unit>
+            <trans-unit id="session.type.workshop" resname="session.type.workshop">
+                <source>Workshop</source>
+                <target state="translated">Workshop</target>
+            </trans-unit>
+            <trans-unit id="session.video" resname="session.video">
+                <source>Watch the recording</source>
+                <target state="translated">Aufzeichnung ansehen</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

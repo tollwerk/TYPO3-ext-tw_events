@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf" product-name="tw_events">
+        <header/>
+        <body>
+            <trans-unit id="event.description" resname="event.description">
+                <source>An event with its programme; on the page of an event, that event, and on the page of the events, the event of the address</source>
+                <target state="translated">Eine Veranstaltung mit ihrem Programm; auf der Seite einer Veranstaltung diese Veranstaltung, auf der Seite der Veranstaltungen die Veranstaltung aus der Adresse</target>
+            </trans-unit>
+            <trans-unit id="event.title" resname="event.title">
+                <source>Events: event</source>
+                <target state="translated">Events: Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="eventList.description" resname="eventList.description">
+                <source>Upcoming or past events, optionally of some series</source>
+                <target state="translated">Kommende oder vergangene Veranstaltungen, wahlweise nur bestimmter Reihen</target>
+            </trans-unit>
+            <trans-unit id="eventList.title" resname="eventList.title">
+                <source>Events: list</source>
+                <target state="translated">Events: Liste</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.address" resname="flexform.details.address">
+                <source>Address (cards only)</source>
+                <target state="translated">Adresse (nur bei Kurzprofilen)</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.biography" resname="flexform.details.biography">
+                <source>Biography</source>
+                <target state="translated">Biografie</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.contacts" resname="flexform.details.contacts">
+                <source>Addresses</source>
+                <target state="translated">Kontaktwege</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.description" resname="flexform.details.description">
+                <source>Description (cards only)</source>
+                <target state="translated">Beschreibung (nur bei Kurzprofilen)</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.email" resname="flexform.details.email">
+                <source>Email</source>
+                <target state="translated">E-Mail</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.facebook" resname="flexform.details.facebook">
+                <source>Facebook</source>
+                <target state="translated">Facebook</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.instagram" resname="flexform.details.instagram">
+                <source>Instagram</source>
+                <target state="translated">Instagram</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.github" resname="flexform.details.github">
+                <source>GitHub</source>
+                <target state="translated">GitHub</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.linkedin" resname="flexform.details.linkedin">
+                <source>LinkedIn</source>
+                <target state="translated">LinkedIn</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.logo" resname="flexform.details.logo">
+                <source>Logo (cards only)</source>
+                <target state="translated">Logo (nur bei Kurzprofilen)</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.mastodon" resname="flexform.details.mastodon">
+                <source>Mastodon</source>
+                <target state="translated">Mastodon</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.order" resname="flexform.details.order">
+                <source>Shown in the order of the selection</source>
+                <target state="translated">Erscheinen in der Reihenfolge der Auswahl</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.phone" resname="flexform.details.phone">
+                <source>Phone</source>
+                <target state="translated">Telefon</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.photo" resname="flexform.details.photo">
+                <source>Photo</source>
+                <target state="translated">Foto</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.summary" resname="flexform.details.summary">
+                <source>Summary</source>
+                <target state="translated">Zusammenfassung</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.teaser" resname="flexform.details.teaser">
+                <source>Teaser</source>
+                <target state="translated">Teaser</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.texts" resname="flexform.details.texts">
+                <source>Texts</source>
+                <target state="translated">Texte</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.twitter" resname="flexform.details.twitter">
+                <source>Twitter</source>
+                <target state="translated">Twitter</target>
+            </trans-unit>
+            <trans-unit id="flexform.details.website" resname="flexform.details.website">
+                <source>Website</source>
+                <target state="translated">Website</target>
+            </trans-unit>
+            <trans-unit id="flexform.display" resname="flexform.display">
+                <source>Display</source>
+                <target state="translated">Darstellung</target>
+            </trans-unit>
+            <trans-unit id="flexform.display.card" resname="flexform.display.card">
+                <source>Short profiles</source>
+                <target state="translated">Kurzprofile</target>
+            </trans-unit>
+            <trans-unit id="flexform.display.venue" resname="flexform.display.venue">
+                <source>Venues with their address</source>
+                <target state="translated">Veranstaltungsorte mit ihrer Adresse</target>
+            </trans-unit>
+            <trans-unit id="flexform.limit" resname="flexform.limit">
+                <source>Maximum number of events (0 for all)</source>
+                <target state="translated">Höchstzahl der Veranstaltungen (0 für alle)</target>
+            </trans-unit>
+            <trans-unit id="flexform.organizations" resname="flexform.organizations">
+                <source>Organisations</source>
+                <target state="translated">Organisationen</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts" resname="flexform.parts">
+                <source>Parts to show</source>
+                <target state="translated">Angezeigte Teile</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.basics" resname="flexform.parts.basics">
+                <source>Date, time and status</source>
+                <target state="translated">Datum, Uhrzeit und Status</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.coverage" resname="flexform.parts.coverage">
+                <source>Coverage</source>
+                <target state="translated">Berichte</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.description" resname="flexform.parts.description">
+                <source>Description</source>
+                <target state="translated">Beschreibung</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.downloads" resname="flexform.parts.downloads">
+                <source>Downloads</source>
+                <target state="translated">Downloads</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.livestream" resname="flexform.parts.livestream">
+                <source>Livestream</source>
+                <target state="translated">Livestream</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.location" resname="flexform.parts.location">
+                <source>Venue</source>
+                <target state="translated">Veranstaltungsort</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.organizers" resname="flexform.parts.organizers">
+                <source>Organisers</source>
+                <target state="translated">Organisationsteam</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.participations" resname="flexform.parts.participations">
+                <source>Initiators, sponsors and supporters</source>
+                <target state="translated">Initiatoren, Sponsoren und Unterstützer</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.schedule" resname="flexform.parts.schedule">
+                <source>Schedule</source>
+                <target state="translated">Programm</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.speakers" resname="flexform.parts.speakers">
+                <source>Speakers</source>
+                <target state="translated">Vortragende</target>
+            </trans-unit>
+            <trans-unit id="flexform.parts.tickets" resname="flexform.parts.tickets">
+                <source>Tickets</source>
+                <target state="translated">Tickets</target>
+            </trans-unit>
+            <trans-unit id="flexform.people" resname="flexform.people">
+                <source>People</source>
+                <target state="translated">Personen</target>
+            </trans-unit>
+            <trans-unit id="flexform.scope" resname="flexform.scope">
+                <source>Events to show</source>
+                <target state="translated">Angezeigte Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="flexform.scope.all" resname="flexform.scope.all">
+                <source>All events</source>
+                <target state="translated">Alle Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="flexform.scope.cancelled" resname="flexform.scope.cancelled">
+                <source>Cancelled events that are not over</source>
+                <target state="translated">Abgesagte Veranstaltungen, die noch nicht vorbei sind</target>
+            </trans-unit>
+            <trans-unit id="flexform.scope.past" resname="flexform.scope.past">
+                <source>Past events</source>
+                <target state="translated">Vergangene Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="flexform.scope.upcoming" resname="flexform.scope.upcoming">
+                <source>Upcoming events, without cancelled ones</source>
+                <target state="translated">Kommende Veranstaltungen, ohne abgesagte</target>
+            </trans-unit>
+            <trans-unit id="flexform.series" resname="flexform.series">
+                <source>Only these series</source>
+                <target state="translated">Nur diese Reihen</target>
+            </trans-unit>
+            <trans-unit id="flexform.sheet" resname="flexform.sheet">
+                <source>Settings</source>
+                <target state="translated">Einstellungen</target>
+            </trans-unit>
+            <trans-unit id="module.events" resname="module.events">
+                <source>Events</source>
+                <target state="translated">Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="module.organizations" resname="module.organizations">
+                <source>Organisations of events</source>
+                <target state="translated">Organisationen der Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="module.people" resname="module.people">
+                <source>People of events</source>
+                <target state="translated">Personen der Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="organization.description" resname="organization.description">
+                <source>All organisations, and the profile of an organisation</source>
+                <target state="translated">Alle Organisationen und das Profil einer Organisation</target>
+            </trans-unit>
+            <trans-unit id="organization.title" resname="organization.title">
+                <source>Events: organisations</source>
+                <target state="translated">Events: Organisationen</target>
+            </trans-unit>
+            <trans-unit id="organizationSelection.description" resname="organizationSelection.description">
+                <source>Chosen organisations, as short profiles or as venues</source>
+                <target state="translated">Ausgewählte Organisationen, als Kurzprofile oder als Veranstaltungsorte</target>
+            </trans-unit>
+            <trans-unit id="organizationSelection.title" resname="organizationSelection.title">
+                <source>Events: chosen organisations</source>
+                <target state="translated">Events: ausgewählte Organisationen</target>
+            </trans-unit>
+            <trans-unit id="person.description" resname="person.description">
+                <source>All people, and the profile of a person</source>
+                <target state="translated">Alle Personen und das Profil einer Person</target>
+            </trans-unit>
+            <trans-unit id="person.title" resname="person.title">
+                <source>Events: people</source>
+                <target state="translated">Events: Personen</target>
+            </trans-unit>
+            <trans-unit id="personSelection.description" resname="personSelection.description">
+                <source>Chosen people as short profiles</source>
+                <target state="translated">Ausgewählte Personen als Kurzprofile</target>
+            </trans-unit>
+            <trans-unit id="personSelection.title" resname="personSelection.title">
+                <source>Events: chosen people</source>
+                <target state="translated">Events: ausgewählte Personen</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
