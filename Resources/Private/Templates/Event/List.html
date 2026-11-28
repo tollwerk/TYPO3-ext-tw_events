@@ -3,4 +3,7 @@
     @param iterable events Events
     @param string scope "upcoming", "cancelled", "past" or "all"
 </f:comment>
+<f:if condition="{events}">
+    <events:structuredData.itemList records="{events}" />
+</f:if>
 <twc:event.list events="{events}" scope="{scope}" />

@@ -5,5 +5,6 @@
     @param array details Details of the cards
 </f:comment>
 <f:if condition="{organizations}">
+    <events:structuredData.itemList records="{organizations}" />
     <twc:event.organization.list organizations="{organizations}" venues="{venues}" details="{details}" />
 </f:if>

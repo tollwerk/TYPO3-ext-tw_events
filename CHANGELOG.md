@@ -14,6 +14,10 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Geändert
 
+- Das JSON-LD nennt das Foto einer Person im Zuschnitt `square`, Logo und Fotos eines Orts im Zuschnitt `default`, wie die Seiten sie zeigen; das ganze Bild nur ohne Zuschnitt.
+- Ein Angebot für Tickets steht nur im JSON-LD, wenn es eine Adresse oder eine Beschreibung hat, nicht mehr als leeres `{"@type": "Offer"}`.
+- Die Website einer Veranstaltung steht in den Basics als Link mit `u-url` und im JSON-LD als `sameAs`, nur als Adresse ins Web.
+- Die Templates der Listen und der Auswahl beschreiben ihre Datensätze mit `events:structuredData.itemList` im JSON-LD. Sessions auf dem Profil einer Person und Beteiligungen auf dem Profil einer Organisation tragen `h-event` mit `p-name`, `u-url` und `dt-start`.
 - Eine Veranstaltung lebt auf ihrer eigenen Seite nur, solange Besucher der Site sie in der Sprache öffnen können und die Seite diese Veranstaltung zeigt. Ordner, Abstandhalter, Bereiche für Backend-Benutzer, Seiten anderer Sites, Seiten ohne Übersetzung in einer Sprache ohne Fallback und die Seite einer anderen Veranstaltung zählen nicht; die Veranstaltung steht dann auf der Seite der Veranstaltungen. `RecordUris::ownPage()` nimmt dafür den Request, `ownPageByUid()` ersetzt `reachablePage()`.
 - Als Seite der Plugins zählen über „Enthält Erweiterung“ nur Seiten, die Besucher öffnen können, keine Ordner.
 - Eine kopierte Veranstaltung übernimmt die eigene Seite nicht; die Seite bleibt beim Original.

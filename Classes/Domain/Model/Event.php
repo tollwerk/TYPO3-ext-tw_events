@@ -468,13 +468,13 @@ final class Event extends AbstractEntity
     }
 
     /**
-     * Website
+     * Website, only an address in the web
      *
-     * @return string
+     * @return string Address, or an empty string without one
      */
     public function getWebsite(): string
     {
-        return $this->website;
+        return (1 === preg_match('#^https?://\S+$#i', $this->website)) ? $this->website : '';
     }
 
     /**

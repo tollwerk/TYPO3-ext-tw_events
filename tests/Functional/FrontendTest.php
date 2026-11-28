@@ -17,13 +17,18 @@ namespace Tollwerk\TwEvents\Tests\Functional;
 
 use Doctrine\DBAL\Exception as DBALException;
 use Dom\HTMLDocument;
+use GdImage;
 use InvalidArgumentException;
+use JsonException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -79,6 +84,8 @@ final class FrontendTest extends FunctionalTestCase
                 'features' => ['frontend.cache.autoTagging' => true],
             ],
             'FE' => ['cacheHash' => ['enforceValidation' => false]],
+            // Images are processed with ImageMagick, as in production and in the pipeline
+            'GFX' => ['processor' => 'ImageMagick', 'processor_path' => '/usr/bin/'],
         ];
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Frontend.csv');
@@ -279,6 +286,102 @@ final class FrontendTest extends FunctionalTestCase
 
         self::assertSame(404, $this->request($event)->getStatusCode());
         self::assertSame(404, $this->request($person)->getStatusCode());
+    }
+
+    /**
+     * Lists describe their records in the JSON-LD, and entries on profiles carry microformats
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testListsAndProfilesDescribeTheirEvents(): void
+    {
+        self::assertStringContainsString('"ItemList"', $this->structuredData($this->page('/event')));
+        self::assertStringContainsString('"ItemList"', $this->structuredData($this->page('/people')));
+        self::assertStringContainsString('"ItemList"', $this->structuredData($this->page('/organizations')));
+
+        $session = $this->page('/people/grace-hopper')->querySelector('.SessionList__item.h-event');
+        self::assertSame('Accessible forms', $session?->querySelector('.p-name')?->textContent);
+        self::assertSame('2019-05-15T19:00:00+02:00', $session->querySelector('.dt-start')?->getAttribute('datetime'));
+
+        $participation = $this->page('/organizations/tollwerk')->querySelector('.ParticipationList__item.h-event');
+        self::assertSame('Meetup #8', $participation?->querySelector('.p-name')?->textContent);
+        $start = $participation->querySelector('.dt-start')?->getAttribute('value');
+        self::assertSame('2019-05-15T18:30:00+02:00', $start);
+    }
+
+    /**
+     * An event shows its website and names it in the JSON-LD; a cancelled event offers no tickets
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the events cannot be changed
+     */
+    public function testEventsNameTheirWebsiteAndNoEmptyOffer(): void
+    {
+        $events = $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event');
+        $events->update('tx_twevents_event', ['website' => 'https://summit.example.org/'], ['uid' => 2]);
+        $events->update('tx_twevents_event', ['website' => 'javascript:alert(1)'], ['uid' => 1]);
+
+        $summit = $this->page('/event/summit-2099');
+        $json = $this->structuredData($summit);
+        $website = $summit->querySelector('.Event__website a.u-url')?->getAttribute('href');
+        self::assertSame('https://summit.example.org/', $website);
+        self::assertStringContainsString('"sameAs":"https://summit.example.org/"', $json);
+        self::assertStringNotContainsString('"Offer"', $json);
+        self::assertNull($this->page('/event/meetup-8')->querySelector('.Event__website'));
+    }
+
+    /**
+     * The JSON-LD names the photo of a person in the square that the pages show, not the whole photograph
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws RuntimeException If the folder of the files cannot be created
+     * @throws JsonException If the crop cannot be encoded
+     * @throws DBALException If the photo cannot be saved
+     */
+    public function testPhotoOfAPersonIsTheSquare(): void
+    {
+        $this->get(StorageRepository::class)->createLocalStorage('fileadmin', 'fileadmin/', 'relative', '', true);
+        GeneralUtility::mkdir_deep($this->instancePath . '/fileadmin/');
+        $image = imagecreatetruecolor(800, 400);
+        self::assertInstanceOf(GdImage::class, $image);
+        imagepng($image, $this->instancePath . '/fileadmin/ada.png');
+        $file = $this->get(ResourceFactory::class)->getFileObjectFromCombinedIdentifier('1:/ada.png');
+        self::assertInstanceOf(File::class, $file);
+        $crop = ['square' => ['cropArea' => ['x' => 0.25, 'y' => 0, 'width' => 0.5, 'height' => 1]]];
+        $connections = $this->get(ConnectionPool::class);
+        $connections->getConnectionForTable('sys_file_reference')->insert('sys_file_reference', [
+            'pid' => 6,
+            'uid_local' => $file->getUid(),
+            'uid_foreign' => 1,
+            'tablenames' => 'fe_users',
+            'fieldname' => 'image',
+            'crop' => json_encode($crop, JSON_THROW_ON_ERROR),
+        ]);
+        $connections->getConnectionForTable('fe_users')->update('fe_users', ['image' => 1], ['uid' => 1]);
+
+        $json = $this->structuredData($this->page('/people/ada-lovelace'));
+        self::assertStringContainsString('_processed_', $json);
+        self::assertStringNotContainsString('fileadmin/ada.png', $json);
+    }
+
+    /**
+     * JSON-LD of a page
+     *
+     * @param HTMLDocument $page Page
+     *
+     * @return string JSON
+     */
+    private function structuredData(HTMLDocument $page): string
+    {
+        return (string) $page->querySelector('script[type="application/ld+json"]')?->textContent;
     }
 
     /**

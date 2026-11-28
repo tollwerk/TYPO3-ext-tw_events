@@ -24,6 +24,9 @@
             <trans-unit id="event.at" resname="event.at">
                 <source>At</source>
             </trans-unit>
+            <trans-unit id="event.website" resname="event.website">
+                <source>Website of the event</source>
+            </trans-unit>
             <trans-unit id="event.cancelled" resname="event.cancelled">
                 <source>This event was cancelled.</source>
             </trans-unit>

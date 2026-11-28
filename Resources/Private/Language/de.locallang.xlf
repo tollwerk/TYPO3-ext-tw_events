@@ -27,6 +27,10 @@
                 <source>Video</source>
                 <target state="translated">Video</target>
             </trans-unit>
+            <trans-unit id="event.website" resname="event.website">
+                <source>Website of the event</source>
+                <target state="translated">Website der Veranstaltung</target>
+            </trans-unit>
             <trans-unit id="event.at" resname="event.at">
                 <source>At</source>
                 <target state="translated">Ort:</target>

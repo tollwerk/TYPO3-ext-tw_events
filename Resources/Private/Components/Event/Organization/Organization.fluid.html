@@ -26,8 +26,8 @@
                     <f:for each="{participations}" as="participation">
                         <f:if condition="{participation.event}">
                             <f:variable name="uri" value="{events:uri.event(event: participation.event)}" />
-                            <li class="ParticipationList__item">
-                                <f:if condition="{uri}"><f:then><a href="{uri}">{participation.event.title}</a></f:then><f:else>{participation.event.title}</f:else></f:if>:
+                            <li class="ParticipationList__item h-event">
+                                <f:if condition="{uri}"><f:then><a href="{uri}" class="u-url p-name">{participation.event.title}</a></f:then><f:else><span class="p-name">{participation.event.title}</span></f:else></f:if><f:if condition="{participation.event.startDate}"><data class="dt-start" value="{participation.event.startDate -> f:format.date(format: 'c')}"></data></f:if>:
                                 {f:if(condition: participation.label, then: participation.label, else: '{f:translate(domain: \'tw_events.messages\', key: \'participation.as.{participation.role}\')}')}
                             </li>
                         </f:if>

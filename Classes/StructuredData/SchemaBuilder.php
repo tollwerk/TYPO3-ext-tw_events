@@ -30,9 +30,12 @@ use Tollwerk\TwEvents\Domain\Model\Series;
 use Tollwerk\TwEvents\Domain\Model\Session;
 use Tollwerk\TwEvents\Domain\Repository\PersonRepository;
 use Tollwerk\TwEvents\Page\RecordUris;
+use TYPO3\CMS\Core\Imaging\ImageManipulation\CropVariantCollection;
+use TYPO3\CMS\Core\Resource\FileReference as CoreFileReference;
 use TYPO3\CMS\Core\Routing\InvalidRouteArgumentsException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Domain\Model\FileReference;
+use TYPO3\CMS\Extbase\Service\ImageService;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\Typolink\LinkFactory;
 use TYPO3\CMS\Frontend\Typolink\UnableToLinkException;
@@ -75,6 +78,7 @@ final readonly class SchemaBuilder
      * @param LinkFactory         $linkFactory      Links, such as to files
      * @param PersonRepository    $personRepository People, for whether a profile is public
      * @param PageUri             $pageUri          Address of the page, the base of the ids of its nodes
+     * @param ImageService        $imageService     Processing of images, for the area of a crop variant
      */
     public function __construct(
         private StructuredDataGraph $graph,
@@ -82,6 +86,7 @@ final readonly class SchemaBuilder
         private LinkFactory $linkFactory,
         private PersonRepository $personRepository,
         private PageUri $pageUri,
+        private ImageService $imageService,
     ) {}
 
     /**
@@ -158,6 +163,7 @@ final readonly class SchemaBuilder
         $this->graph->register('Event', $id, array_filter([
             'name' => $event->getTitle(),
             'url' => $url,
+            'sameAs' => $event->getWebsite(),
             'description' => $this->text($event->getSummary()),
             'startDate' => $this->date($event->getStartDate()),
             'endDate' => $this->date($event->getEndDate()),
@@ -172,12 +178,7 @@ final readonly class SchemaBuilder
             'sponsor' => $this->organizations($request, $roles['sponsor'] ?? []),
             'contributor' => $this->organizations($request, $roles['supporter'] ?? []),
             'superEvent' => ($series instanceof Series) ? ['@id' => $this->series($request, $series)] : null,
-            'offers' => ($event->getTicketUrl() === '') ? null : array_filter([
-                '@type' => 'Offer',
-                // The address only while the website shows the link to register
-                'url' => $event->getIsRegistrationOpen() ? $event->getTicketUrl() : null,
-                'description' => $this->text($event->getTicketDescription()),
-            ], $this->filled(...)),
+            'offers' => $this->offer($event),
             'keywords' => $this->keywords($event->getHashtag()),
             'subjectOf' => [
                 ...$this->coverage($request, $event->getCoverage()),
@@ -274,7 +275,7 @@ final readonly class SchemaBuilder
             'familyName' => $person->getFamilyName(),
             'url' => $url,
             'description' => $this->text($person->getSummary()),
-            'image' => $this->image($request, $person->getPhoto()),
+            'image' => $this->picture($request, $person->getPhoto(), 'square'),
             'sameAs' => array_values(array_filter(
                 [$person->getWebsite(), ...array_values($person->getProfiles())],
                 static fn(string $url): bool => $url !== '',
@@ -305,7 +306,7 @@ final readonly class SchemaBuilder
             'alternateName' => $organization->getShortName(),
             'url' => ($organization->getWebsite() !== '') ? $organization->getWebsite() : $url,
             'description' => $this->text($organization->getDescription()),
-            'logo' => $this->image($request, $organization->getLogo()),
+            'logo' => $this->picture($request, $organization->getLogo(), 'default'),
             'address' => $this->address($organization),
             'email' => $organization->getEmail(),
             'telephone' => $organization->getPhone(),
@@ -333,7 +334,7 @@ final readonly class SchemaBuilder
         $id = $this->id($request, $url, 'place-' . $organization->getUid());
         $photos = [];
         foreach ($organization->getPhotos() as $photo) {
-            $photo = $this->image($request, $photo);
+            $photo = $this->picture($request, $photo, 'default');
             if ($photo === null) {
                 continue;
             }
@@ -638,6 +639,36 @@ final readonly class SchemaBuilder
     }
 
     /**
+     * Absolute address of a picture in the area of a crop variant, as the pages show it
+     *
+     * @param ServerRequestInterface $request     Current request
+     * @param FileReference|null     $image       Image
+     * @param string                 $cropVariant Crop variant; without its area, the whole image
+     *
+     * @return string|null Address, or NULL without image
+     *
+     * @throws InvalidArgumentException If the address cannot be built
+     */
+    private function picture(ServerRequestInterface $request, ?FileReference $image, string $cropVariant): ?string
+    {
+        $file = $image?->getOriginalResource();
+        if (!$file instanceof CoreFileReference) {
+            return null;
+        }
+
+        $crop = $file->hasProperty('crop') ? $file->getProperty('crop') : '';
+        $area = CropVariantCollection::create(\is_string($crop) ? $crop : '')->getCropArea($cropVariant);
+        if ($area->isEmpty()) {
+            return $this->image($request, $image);
+        }
+
+        $crop = $area->makeAbsoluteBasedOnFile($file);
+        $processed = $this->imageService->applyProcessingInstructions($file, ['crop' => $crop]);
+
+        return $this->absolute($request, $this->imageService->getImageUri($processed));
+    }
+
+    /**
      * Absolute address of an image
      *
      * @param ServerRequestInterface $request Current request
@@ -649,7 +680,21 @@ final readonly class SchemaBuilder
      */
     private function image(ServerRequestInterface $request, ?FileReference $image): ?string
     {
-        $url = $image?->getOriginalResource()->getPublicUrl();
+        return $this->absolute($request, $image?->getOriginalResource()->getPublicUrl());
+    }
+
+    /**
+     * Absolute address of a file
+     *
+     * @param ServerRequestInterface $request Current request
+     * @param string|null            $url     Public address, absolute or from the root of the site
+     *
+     * @return string|null Address, or NULL without one
+     *
+     * @throws InvalidArgumentException If the address cannot be built
+     */
+    private function absolute(ServerRequestInterface $request, ?string $url): ?string
+    {
         if (($url === null) || ($url === '')) {
             return null;
         }
@@ -657,6 +702,33 @@ final readonly class SchemaBuilder
         return str_starts_with($url, '/')
             ? (string) $request->getUri()->withPath($url)->withQuery('')->withFragment('')
             : $url;
+    }
+
+    /**
+     * Offer of the tickets of an event
+     *
+     * @param Event $event Event
+     *
+     * @return array<string, string>|null Offer, or NULL without an address or a description of the tickets
+     */
+    private function offer(Event $event): ?array
+    {
+        if ($event->getTicketUrl() === '') {
+            return null;
+        }
+
+        $offer = [];
+        // The address only while the website shows the link to register
+        if ($event->getIsRegistrationOpen()) {
+            $offer['url'] = $event->getTicketUrl();
+        }
+
+        $description = $this->text($event->getTicketDescription());
+        if ($description !== '') {
+            $offer['description'] = $description;
+        }
+
+        return ($offer === []) ? null : ['@type' => 'Offer', ...$offer];
     }
 
     /**
