@@ -56,6 +56,7 @@ return [
             ],
         ],
         'author' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:author',
             'config' => [
                 'type' => 'select',

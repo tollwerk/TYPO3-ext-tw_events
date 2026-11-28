@@ -99,6 +99,7 @@ return [
             ],
         ],
         'type' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_session.type',
             'config' => [
                 'type' => 'select',
@@ -115,6 +116,7 @@ return [
             ],
         ],
         'language' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_session.language',
             'config' => [
                 'type' => 'select',
@@ -127,6 +129,7 @@ return [
             ],
         ],
         'start' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_session.start',
             'description' => 'tw_events.db:local_time',
             'config' => [
@@ -136,6 +139,7 @@ return [
             ],
         ],
         'duration' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_session.duration',
             'description' => 'tw_events.db:tx_twevents_session.duration.description',
             'config' => [
@@ -147,6 +151,7 @@ return [
             ],
         ],
         'speakers' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_session.speakers',
             'description' => 'tw_events.db:tx_twevents_session.speakers.description',
             'config' => [

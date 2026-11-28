@@ -251,6 +251,10 @@
                 <source>The language most sessions are held in</source>
                 <target state="translated">Die Sprache, in der die meisten Beiträge gehalten werden</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_event.main_language.site" resname="tx_twevents_event.main_language.site">
+                <source>Language of the site</source>
+                <target state="translated">Sprache der Site</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_event.title" resname="tx_twevents_event.title">
                 <source>Title</source>
                 <target state="translated">Titel</target>

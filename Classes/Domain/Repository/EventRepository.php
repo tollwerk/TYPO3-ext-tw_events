@@ -228,7 +228,7 @@ final class EventRepository extends Repository
         $query = $this->createQuery();
         $this->tagTables($query);
 
-        return $query->matching($query->equals('location', $location))->execute();
+        return $query->matching($query->equals('location', $location->getUid()))->execute();
     }
 
     /**

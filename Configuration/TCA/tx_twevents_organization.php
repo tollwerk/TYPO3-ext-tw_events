@@ -103,6 +103,7 @@ return [
             ],
         ],
         'street_address' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.street_address',
             'config' => [
                 'type' => 'input',
@@ -110,6 +111,7 @@ return [
             ],
         ],
         'postal_code' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.postal_code',
             'config' => [
                 'type' => 'input',
@@ -119,6 +121,7 @@ return [
             ],
         ],
         'locality' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.locality',
             'config' => [
                 'type' => 'input',
@@ -126,6 +129,7 @@ return [
             ],
         ],
         'region' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.region',
             'config' => [
                 'type' => 'input',
@@ -133,6 +137,7 @@ return [
             ],
         ],
         'country' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.country',
             'config' => [
                 'type' => 'country',
@@ -140,6 +145,7 @@ return [
             ],
         ],
         'latitude' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.latitude',
             'description' => 'tw_events.db:coordinate.description',
             'config' => [
@@ -151,6 +157,7 @@ return [
             ],
         ],
         'longitude' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.longitude',
             'description' => 'tw_events.db:coordinate.description',
             'config' => [
@@ -162,6 +169,7 @@ return [
             ],
         ],
         'map_url' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.map_url',
             'config' => [
                 'type' => 'link',
@@ -169,6 +177,7 @@ return [
             ],
         ],
         'website' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:website',
             'config' => [
                 'type' => 'link',
@@ -176,12 +185,14 @@ return [
             ],
         ],
         'email' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.email',
             'config' => [
                 'type' => 'email',
             ],
         ],
         'phone' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_organization.phone',
             'config' => [
                 'type' => 'input',

@@ -74,7 +74,7 @@ final class ParticipationRepository extends Repository
         $this->tagTables($query, 'tx_twevents_event');
 
         return $query->matching($query->logicalAnd(
-            $query->equals('organization', $organization),
+            $query->equals('organization', $organization->getUid()),
             // The join of the event carries its enable fields, so a hidden event leaves no uid
             $query->greaterThan('event.uid', 0),
         ))->execute();

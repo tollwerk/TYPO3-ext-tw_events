@@ -4,7 +4,7 @@ CREATE TABLE tx_twevents_event (
 	# An IANA time zone identifier, not free text
 	timezone varchar(64) DEFAULT 'Europe/Berlin' NOT NULL,
 	# A language tag of BCP 47, such as "en"
-	main_language varchar(35) DEFAULT 'en' NOT NULL,
+	main_language varchar(35) DEFAULT '' NOT NULL,
 	# The link to register shows unless an editor holds it back
 	show_ticket_link smallint unsigned DEFAULT '1' NOT NULL,
 	# The uid of a single page, not a list

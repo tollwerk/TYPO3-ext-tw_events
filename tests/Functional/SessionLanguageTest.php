@@ -121,19 +121,37 @@ final class SessionLanguageTest extends FunctionalTestCase
     }
 
     /**
+     * An event without a main language is held in the language of the site, which needs no mark on a German page
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request cannot be built
+     * @throws ContainerExceptionInterface If the view factory is missing
+     */
+    public function testEventsAreHeldInTheLanguageOfTheSiteByDefault(): void
+    {
+        $session = $this->session('Begrüßung', '', null);
+
+        self::assertSame([], $this->languages($this->render(self::ITEM, $session, 'de-DE')));
+    }
+
+    /**
      * A session of an event
      *
-     * @param string $title        Title
-     * @param string $language     Language of the session
-     * @param string $mainLanguage Main language of its event
+     * @param string      $title        Title
+     * @param string      $language     Language of the session
+     * @param string|null $mainLanguage Main language of its event, or NULL for the default of an event
      *
      * @return Session
      */
-    private function session(string $title, string $language, string $mainLanguage): Session
+    private function session(string $title, string $language, ?string $mainLanguage): Session
     {
         $event = new Event();
         $event->_setProperty('title', 'Meetup');
-        $event->_setProperty('mainLanguage', $mainLanguage);
+        if ($mainLanguage !== null) {
+            $event->_setProperty('mainLanguage', $mainLanguage);
+        }
+
         $session = new Session();
         $session->_setProperty('title', $title);
         $session->_setProperty('type', 'talk');
@@ -146,21 +164,22 @@ final class SessionLanguageTest extends FunctionalTestCase
     }
 
     /**
-     * Render a template on an English page
+     * Render a template on a page, in English unless told otherwise
      *
      * @param string  $path    Absolute path of the template
      * @param Session $session Session
+     * @param string  $locale  Locale of the page
      *
      * @return HTMLDocument
      *
      * @throws InvalidArgumentException If the request cannot be built
      * @throws ContainerExceptionInterface If the view factory is missing
      */
-    private function render(string $path, Session $session): HTMLDocument
+    private function render(string $path, Session $session, string $locale = 'en-US'): HTMLDocument
     {
         $request = new ServerRequest('http://localhost/')
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
-            ->withAttribute('language', new SiteLanguage(0, 'en-US', new Uri('http://localhost/'), []))
+            ->withAttribute('language', new SiteLanguage(0, $locale, new Uri('http://localhost/'), []))
             ->withAttribute('extbase', new ExtbaseRequestParameters()->setControllerExtensionName('TwEvents'));
         $view = $this->get(ViewFactoryInterface::class)->create(new ViewFactoryData(
             templatePathAndFilename: $path,

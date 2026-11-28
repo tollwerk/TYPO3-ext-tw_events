@@ -65,16 +65,19 @@ return [
             ],
         ],
         'organization' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_participation.organization',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'foreign_table' => 'tx_twevents_organization',
+                'foreign_table_where' => 'AND {#tx_twevents_organization}.{#sys_language_uid} IN (-1, 0)',
                 'required' => true,
                 'minitems' => 1,
             ],
         ],
         'role' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_participation.role',
             'config' => [
                 'type' => 'select',

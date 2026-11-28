@@ -113,11 +113,11 @@ final class Event extends AbstractEntity
     protected string $timezone = LocalTime::DEFAULT_TIMEZONE;
 
     /**
-     * Main language, as a language tag of BCP 47
+     * Main language, as a language tag of BCP 47, or empty for the language of the site
      *
      * @var string
      */
-    protected string $mainLanguage = 'en';
+    protected string $mainLanguage = '';
 
     /**
      * Status: scheduled, rescheduled, postponed, moved_online or cancelled
@@ -350,7 +350,7 @@ final class Event extends AbstractEntity
     /**
      * Main language, the language most sessions are held in
      *
-     * @return string Language tag of BCP 47, such as "en"
+     * @return string Language tag of BCP 47, such as "en", or an empty string for the language of the site
      */
     public function getMainLanguage(): string
     {

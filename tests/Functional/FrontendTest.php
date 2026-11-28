@@ -102,6 +102,12 @@ final class FrontendTest extends FunctionalTestCase
                 languageId: 0
                 base: /
                 locale: en_US.UTF-8
+              - title: German
+                languageId: 1
+                base: /de/
+                locale: de_DE.UTF-8
+                fallbackType: fallback
+                fallbacks: '0'
             YAML);
         // Plugins render as content elements, whose TypoScript fluid_styled_content brings
         file_put_contents($sites . '/setup.typoscript', "page = PAGE\npage.10 < styles.content.get\n");
@@ -400,6 +406,44 @@ final class FrontendTest extends FunctionalTestCase
         self::assertSame('http://localhost/people/ada-lovelace', $response->getHeaderLine('Location'));
         self::assertSame(404, $this->request('/people/alan-mathison')->getStatusCode());
         self::assertSame(404, $this->request('/organizations/ada-byron')->getStatusCode());
+    }
+
+    /**
+     * A translated organisation keeps the events at its venue and the events it supported
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the translation cannot be saved
+     */
+    public function testTranslatedOrganizationsKeepTheirEvents(): void
+    {
+        // Without a translation of the page, the page falls back to the default language altogether
+        $this->get(ConnectionPool::class)->getConnectionForTable('pages')->insert('pages', [
+            'uid' => 40,
+            'pid' => 1,
+            'sys_language_uid' => 1,
+            'l10n_parent' => 4,
+            'title' => 'Organisationen',
+            'slug' => '/organizations',
+            'doktype' => 1,
+            'module' => 'organizations',
+        ]);
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_organization')
+            ->insert('tx_twevents_organization', [
+                'uid' => 3,
+                'pid' => 6,
+                'sys_language_uid' => 1,
+                'l10n_parent' => 1,
+                'name' => 'tollwerk',
+                'slug' => 'tollwerk',
+                'description' => '<p>Agentur für Barrierefreiheit</p>',
+            ]);
+
+        $organization = $this->page('/de/organizations/tollwerk');
+        self::assertNotNull($organization->querySelector('.Organization__participations'));
+        self::assertNotNull($organization->querySelector('.Organization__events'));
     }
 
     /**

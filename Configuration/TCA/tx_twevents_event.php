@@ -88,11 +88,13 @@ return [
             ],
         ],
         'series' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.series',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'foreign_table' => 'tx_twevents_series',
+                'foreign_table_where' => 'AND {#tx_twevents_series}.{#sys_language_uid} IN (-1, 0)',
                 'items' => [
                     ['label' => '', 'value' => 0],
                 ],
@@ -100,6 +102,7 @@ return [
             ],
         ],
         'start' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.start',
             'description' => 'tw_events.db:local_time',
             'config' => [
@@ -109,6 +112,7 @@ return [
             ],
         ],
         'end' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.end',
             'description' => 'tw_events.db:local_time',
             'config' => [
@@ -118,6 +122,7 @@ return [
             ],
         ],
         'timezone' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.timezone',
             'description' => 'tw_events.db:tx_twevents_event.timezone.description',
             'config' => [
@@ -128,16 +133,21 @@ return [
             ],
         ],
         'main_language' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.main_language',
             'description' => 'tw_events.db:tx_twevents_event.main_language.description',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => 'tw_events.db:tx_twevents_event.main_language.site', 'value' => ''],
+                ],
                 'itemsProcFunc' => LanguageItems::class . '->addItems',
-                'default' => 'en',
+                'default' => '',
             ],
         ],
         'status' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.status',
             'config' => [
                 'type' => 'select',
@@ -153,6 +163,7 @@ return [
             ],
         ],
         'attendance_mode' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.attendance_mode',
             'config' => [
                 'type' => 'select',
@@ -181,11 +192,13 @@ return [
             ],
         ],
         'location' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.location',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'foreign_table' => 'tx_twevents_organization',
+                'foreign_table_where' => 'AND {#tx_twevents_organization}.{#sys_language_uid} IN (-1, 0)',
                 'items' => [
                     ['label' => '', 'value' => 0],
                 ],
@@ -200,6 +213,7 @@ return [
             ],
         ],
         'organizers' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.organizers',
             'config' => [
                 'type' => 'select',
@@ -247,6 +261,7 @@ return [
             ],
         ],
         'page' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.page',
             'description' => 'tw_events.db:tx_twevents_event.page.description',
             'config' => [
@@ -257,6 +272,7 @@ return [
             ],
         ],
         'website' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:website',
             'config' => [
                 'type' => 'link',
@@ -264,6 +280,7 @@ return [
             ],
         ],
         'hashtag' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.hashtag',
             'config' => [
                 'type' => 'input',
@@ -272,6 +289,7 @@ return [
             ],
         ],
         'ticket_url' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.ticket_url',
             'config' => [
                 'type' => 'link',
@@ -280,6 +298,7 @@ return [
         ],
         // Without the link, the ticket information can announce tickets before registration opens
         'show_ticket_link' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.show_ticket_link',
             'config' => [
                 'type' => 'check',
@@ -295,6 +314,7 @@ return [
             ],
         ],
         'livestream_url' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.livestream_url',
             'config' => [
                 'type' => 'link',

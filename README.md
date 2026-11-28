@@ -12,6 +12,8 @@ composer require tollwerk/tw-events
 
 Die Fassung für ältere Versionen von TYPO3 liegt im Zweig `2.x`.
 
+Nach einem Update gleicht der Upgrade-Wizard `twEvents_translationsFollowDefaultLanguage` bestehende Übersetzungen an: Beginn, Status, Ort, Adressen, Vortragende und andere Werte, die nicht von der Sprache abhängen, kommen dann aus der Standardsprache.
+
 ## Komponenten
 
 Die Oberfläche besteht aus Fluid-Komponenten, die `tw_events` unter `Tollwerk\Components` mit der **Priorität 40** anmeldet. Die Templates der Plugins setzen die strukturierten Daten und lesen die Details der Karten aus den Site-Einstellungen `twEvents.speakers`, `twEvents.hosts` und `twEvents.sponsors`; alles Markup steht in den Komponenten. Sie bekommen die Models von Extbase und bauen Links mit den ViewHelpers `events:uri.*`. Eine Website ändert das Markup, indem sie eine Komponente unter demselben Namen mit einer Priorität ab 100 ersetzt.

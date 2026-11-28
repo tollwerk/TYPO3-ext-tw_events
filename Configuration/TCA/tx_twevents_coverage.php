@@ -62,6 +62,7 @@ return [
             ],
         ],
         'type' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_coverage.type',
             'config' => [
                 'type' => 'select',
@@ -84,6 +85,7 @@ return [
             ],
         ],
         'url' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_coverage.url',
             'config' => [
                 'type' => 'link',
@@ -92,6 +94,7 @@ return [
             ],
         ],
         'author' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:author',
             'config' => [
                 'type' => 'select',

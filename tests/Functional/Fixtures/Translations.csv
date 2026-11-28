@@ -1,0 +1,25 @@
+"be_users"
+,"uid","pid","username","password","admin"
+,1,0,"admin","$1$tCrlLajZ$C0sikFQQ3SWaFAZ1Me0Z/1",1
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot"
+,1,0,"Accessibility Club","/",1,1
+,2,1,"Records","/records",254,0
+"fe_users"
+,"uid","pid","username","password","first_name","last_name","tx_twaccounts_slug"
+,1,2,"person-0123456789abcdef","x","Ada","Lovelace","ada-lovelace"
+,2,2,"person-fedcba9876543210","x","Grace","Hopper","grace-hopper"
+"tx_twevents_organization"
+,"uid","pid","sys_language_uid","l10n_parent","name","slug","locality"
+,1,2,0,0,"tollwerk","tollwerk","Nürnberg"
+,2,2,1,1,"tollwerk","tollwerk","Fürth"
+"tx_twevents_event"
+,"uid","pid","sys_language_uid","l10n_parent","title","slug","start","end","timezone","status","location","organizers"
+,1,2,0,0,"Meetup #8","meetup-8","2019-05-15 18:30:00","2019-05-15 22:00:00","Europe/Berlin","scheduled",1,0
+,2,2,0,0,"Summit 2099","summit-2099","2099-06-01 09:00:00","2099-06-02 18:00:00","Europe/Berlin","cancelled",1,2
+,3,2,1,2,"Gipfel 2099","gipfel-2099","2098-06-01 09:00:00","2098-06-02 18:00:00","Europe/Berlin","scheduled",0,1
+"tx_twevents_event_organizer_mm"
+,"uid_local","uid_foreign","sorting","sorting_foreign"
+,2,1,1,0
+,2,2,2,0
+,3,2,1,0

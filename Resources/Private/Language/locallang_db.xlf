@@ -189,6 +189,9 @@
             <trans-unit id="tx_twevents_event.main_language.description" resname="tx_twevents_event.main_language.description">
                 <source>The language most sessions are held in</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_event.main_language.site" resname="tx_twevents_event.main_language.site">
+                <source>Language of the site</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_event.title" resname="tx_twevents_event.title">
                 <source>Title</source>
             </trans-unit>

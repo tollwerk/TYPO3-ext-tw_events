@@ -11,6 +11,7 @@
                             <type>select</type>
                             <renderType>selectMultipleSideBySide</renderType>
                             <foreign_table>tx_twevents_organization</foreign_table>
+                            <foreign_table_where>AND {#tx_twevents_organization}.{#sys_language_uid} IN (-1, 0)</foreign_table_where>
                             <size>8</size>
                             <minitems>1</minitems>
                         </config>
