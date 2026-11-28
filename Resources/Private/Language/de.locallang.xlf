@@ -35,9 +35,21 @@
                 <source>At</source>
                 <target state="translated">Ort:</target>
             </trans-unit>
-            <trans-unit id="event.cancelled" resname="event.cancelled">
+            <trans-unit id="event.status.cancelled" resname="event.status.cancelled">
                 <source>This event was cancelled.</source>
                 <target state="translated">Diese Veranstaltung wurde abgesagt.</target>
+            </trans-unit>
+            <trans-unit id="event.status.rescheduled" resname="event.status.rescheduled">
+                <source>This event was rescheduled; the date shown is the new one.</source>
+                <target state="translated">Diese Veranstaltung wurde verlegt; der angegebene Termin ist der neue.</target>
+            </trans-unit>
+            <trans-unit id="event.status.postponed" resname="event.status.postponed">
+                <source>This event was postponed; the new date will follow.</source>
+                <target state="translated">Diese Veranstaltung wurde verschoben; der neue Termin folgt.</target>
+            </trans-unit>
+            <trans-unit id="event.status.moved_online" resname="event.status.moved_online">
+                <source>This event was moved online.</source>
+                <target state="translated">Diese Veranstaltung findet jetzt online statt.</target>
             </trans-unit>
             <trans-unit id="event.heading.coverage" resname="event.heading.coverage">
                 <source>Coverage</source>
@@ -90,6 +102,14 @@
             <trans-unit id="event.tickets.link" resname="event.tickets.link">
                 <source>Get your ticket</source>
                 <target state="translated">Sichern Sie sich Ihr Ticket</target>
+            </trans-unit>
+            <trans-unit id="event.tickets.closed.postponed" resname="event.tickets.closed.postponed">
+                <source>Registration will reopen once the new date is set.</source>
+                <target state="translated">Die Anmeldung öffnet wieder, sobald der neue Termin feststeht.</target>
+            </trans-unit>
+            <trans-unit id="event.tickets.closed.started" resname="event.tickets.closed.started">
+                <source>Registration has closed, as the event has started.</source>
+                <target state="translated">Die Anmeldung ist geschlossen, da die Veranstaltung begonnen hat.</target>
             </trans-unit>
             <trans-unit id="events.none.all" resname="events.none.all">
                 <source>There are no events yet.</source>

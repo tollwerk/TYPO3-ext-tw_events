@@ -9,6 +9,9 @@
     <p class="Session__context"><f:translate domain="tw_events.messages" key="session.type.{session.type}" />, <f:translate domain="tw_events.messages" key="session.at" />
         <f:if condition="{eventUri}"><f:then><a href="{eventUri}">{event.title}</a></f:then><f:else>{event.title}</f:else></f:if></p>
     <p class="Session__when"><twc:event.dateRange start="{session.startDate}" end="{session.endDate}" /></p>
+    <f:if condition="{event.notedStatus}">
+        <p class="Session__status Session__status--{event.notedStatus}"><strong><f:translate domain="tw_events.messages" key="event.status.{event.notedStatus}" /></strong></p>
+    </f:if>
     <f:if condition="{session.description}">
         <f:then><div class="Session__description e-content"{f:if(condition: lang, then: ' lang="{lang}"')}><f:format.html>{session.description}</f:format.html></div></f:then>
         <f:else if="{session.summary}"><p class="Session__summary p-summary"{f:if(condition: lang, then: ' lang="{lang}"')}>{session.summary}</p></f:else>

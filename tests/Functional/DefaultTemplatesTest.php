@@ -24,6 +24,7 @@ use Dom\Element;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Tollwerk\TwBase\StructuredData\StructuredDataGraph;
@@ -256,6 +257,106 @@ final class DefaultTemplatesTest extends FunctionalTestCase
 
         $links = $page->querySelectorAll('.Event__ticket-link[href="https://tickets.example.org/meetup-8"]');
         self::assertCount(1, $links);
+    }
+
+    /**
+     * Statuses, the note they show, and whether the event names its venue
+     *
+     * @return array<string, array{string, string|null, boolean}>
+     */
+    public static function statuses(): array
+    {
+        return [
+            'scheduled' => ['scheduled', null, true],
+            'rescheduled' => ['rescheduled', 'This event was rescheduled; the date shown is the new one.', true],
+            'postponed' => ['postponed', 'This event was postponed; the new date will follow.', true],
+            'moved online' => ['moved_online', 'This event was moved online.', false],
+            'cancelled' => ['cancelled', 'This event was cancelled.', true],
+        ];
+    }
+
+    /**
+     * The basics, the teaser and the page of a session note every status but "scheduled", and an event moved online
+     * names no venue
+     *
+     * @param string      $status Status
+     * @param string|null $note   Note, or NULL for none
+     * @param boolean     $venue  Whether the event names its venue
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the event cannot be changed
+     */
+    #[DataProvider('statuses')]
+    public function testStatusesShowWhatTheyChange(string $status, ?string $note, bool $venue): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_event')
+            ->update('tx_twevents_event', ['status' => $status], ['uid' => 1]);
+        $event = $this->get(EventRepository::class)->findByUid(1);
+        self::assertInstanceOf(Event::class, $event);
+        // The break, which has no description that would need the TypoScript of the frontend
+        $session = $this->get(SessionRepository::class)->findByUid(2);
+        $notes = ($note === null) ? [] : [$note];
+        $variables = ['event' => $event, 'session' => $session];
+
+        $basics = $this->render('<twc:event.part.basics event="{event}" />', $variables, true);
+        self::assertSame($notes, $this->texts($basics, '.Event__status'));
+        self::assertCount($venue ? 1 : 0, $basics->querySelectorAll('.Event__where'));
+        $teaser = $this->render('<twc:event.teaser event="{event}" />', $variables, true);
+        self::assertSame($notes, $this->texts($teaser, '.EventTeaser__status'));
+        self::assertCount($venue ? 1 : 0, $teaser->querySelectorAll('.EventTeaser__where'));
+        $location = $this->render('<twc:event.part.location event="{event}" />', $variables, true);
+        self::assertCount($venue ? 1 : 0, $location->querySelectorAll('#location'));
+        $page = $this->render('<twc:event.session event="{event}" session="{session}" />', $variables, true);
+        self::assertSame($notes, $this->texts($page, '.Session__status'));
+    }
+
+    /**
+     * Times, statuses, and why the released link to register does not show then
+     *
+     * @return array<string, array{string, string, list<string>}>
+     */
+    public static function closedRegistrations(): array
+    {
+        return [
+            'open' => ['2019-05-01 12:00', 'scheduled', []],
+            'postponed' => ['2019-05-01 12:00', 'postponed', ['Registration will reopen once the new date is set.']],
+            'started' => ['2019-05-15 19:00', 'scheduled', ['Registration has closed, as the event has started.']],
+        ];
+    }
+
+    /**
+     * The tickets say why the released link to register does not show
+     *
+     * @param string       $now     Time in Berlin
+     * @param string       $status  Status
+     * @param list<string> $reasons Expected reasons
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the event cannot be changed
+     * @throws DateInvalidTimeZoneException If the time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    #[DataProvider('closedRegistrations')]
+    public function testTicketsSayWhyTheLinkIsMissing(string $now, string $status, array $reasons): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_event')->update(
+            'tx_twevents_event',
+            ['status' => $status, 'ticket_url' => 'https://tickets.example.org/meetup-8'],
+            ['uid' => 1],
+        );
+        $this->simulateTime(new DateTimeImmutable($now, new DateTimeZone('Europe/Berlin')));
+        $event = $this->get(EventRepository::class)->findByUid(1);
+
+        $page = $this->render('<twc:event.part.tickets event="{event}" />', ['event' => $event], true);
+
+        self::assertSame($reasons, $this->texts($page, '.Event__ticket-closed'));
+        self::assertCount(($reasons === []) ? 1 : 0, $page->querySelectorAll('.Event__ticket-link'));
     }
 
     /**

@@ -58,6 +58,27 @@ final class Event extends AbstractEntity
     public const string PHASE_PAST = 'past';
 
     /**
+     * Status of an event that takes place as planned
+     *
+     * @var string
+     */
+    public const string STATUS_SCHEDULED = 'scheduled';
+
+    /**
+     * Status of an event that takes place at a new date, the one it shows
+     *
+     * @var string
+     */
+    public const string STATUS_RESCHEDULED = 'rescheduled';
+
+    /**
+     * Status of an event that takes place online instead of at its venue
+     *
+     * @var string
+     */
+    public const string STATUS_MOVED_ONLINE = 'moved_online';
+
+    /**
      * Status of a cancelled event
      *
      * @var string
@@ -125,7 +146,7 @@ final class Event extends AbstractEntity
      *
      * @var string
      */
-    protected string $status = 'scheduled';
+    protected string $status = self::STATUS_SCHEDULED;
 
     /**
      * Attendance: offline, online or mixed
@@ -634,6 +655,45 @@ final class Event extends AbstractEntity
         }
 
         return null;
+    }
+
+    /**
+     * Status that visitors need to know, as it changes the date or the place: every one but "scheduled"
+     *
+     * @return string Status, or an empty string if the event takes place as planned
+     */
+    public function getNotedStatus(): string
+    {
+        $noted = [self::STATUS_RESCHEDULED, self::STATUS_POSTPONED, self::STATUS_MOVED_ONLINE, self::STATUS_CANCELLED];
+
+        return \in_array($this->status, $noted, true) ? $this->status : '';
+    }
+
+    /**
+     * Venue where the event takes place, unless it moved online
+     *
+     * @return Organization|null Venue, or NULL without one
+     */
+    public function getVenue(): ?Organization
+    {
+        return ($this->status === self::STATUS_MOVED_ONLINE) ? null : $this->location;
+    }
+
+    /**
+     * Why the released link to register does not show
+     *
+     * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
+     *
+     * @return string "postponed" until the event has a new date, "started" once it has started, or an empty string
+     *                if the link shows or an editor holds it back
+     */
+    public function getRegistrationClosedReason(?DateTimeImmutable $now = null): string
+    {
+        if (!$this->getShowTicketLink() || $this->getIsRegistrationOpen($now)) {
+            return '';
+        }
+
+        return ($this->status === self::STATUS_POSTPONED) ? 'postponed' : 'started';
     }
 
     /**

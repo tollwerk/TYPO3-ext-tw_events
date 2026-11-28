@@ -392,7 +392,7 @@ final readonly class SchemaBuilder
      */
     private function locations(ServerRequestInterface $request, Event $event): ?array
     {
-        $location = $event->getLocation();
+        $location = $event->getVenue();
         $locations = [];
         if ($location instanceof Organization) {
             $locations[] = ['@id' => $this->place($request, $location)];

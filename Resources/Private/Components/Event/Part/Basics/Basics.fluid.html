@@ -1,13 +1,13 @@
 <f:argument name="event" type="Tollwerk\TwEvents\Domain\Model\Event" description="Event" />
 <f:argument name="hasPart" type="array" optional="1" default="{}" description="Parts the page shows, as keys with the value 1, such as &quot;location&quot;" />
-<f:comment>Date, time, status, website and summary of an event; the venue links the part with its location if the page shows it</f:comment>
+<f:comment>Date, time, status, venue, website and summary of an event; every status but &quot;scheduled&quot; shows, and an event moved online names no venue; the venue links the part with its location if the page shows it</f:comment>
 <div class="Event__basics" id="basics">
     <p class="Event__when"><twc:event.dateRange start="{event.startDate}" end="{event.endDate}" /></p>
-    <f:if condition="{event.isCancelled}">
-        <p class="Event__status"><strong><f:translate domain="tw_events.messages" key="event.cancelled" /></strong></p>
+    <f:if condition="{event.notedStatus}">
+        <p class="Event__status Event__status--{event.notedStatus}"><strong><f:translate domain="tw_events.messages" key="event.status.{event.notedStatus}" /></strong></p>
     </f:if>
-    <f:if condition="{event.location}">
-        <p class="Event__where"><f:translate domain="tw_events.messages" key="event.at" /> <f:if condition="{hasPart.location}"><f:then><a href="#location">{event.location.name}</a></f:then><f:else>{event.location.name}</f:else></f:if><f:if condition="{event.location.locality}">, {event.location.locality}</f:if></p>
+    <f:if condition="{event.venue}">
+        <p class="Event__where"><f:translate domain="tw_events.messages" key="event.at" /> <f:if condition="{hasPart.location}"><f:then><a href="#location">{event.venue.name}</a></f:then><f:else>{event.venue.name}</f:else></f:if><f:if condition="{event.venue.locality}">, {event.venue.locality}</f:if></p>
     </f:if>
     <f:if condition="{event.website}">
         <p class="Event__website"><a href="{event.website}" class="u-url"><f:translate domain="tw_events.messages" key="event.website" /></a></p>
