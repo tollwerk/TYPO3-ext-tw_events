@@ -47,6 +47,8 @@ use TYPO3\CMS\Extbase\Persistence\Repository;
  */
 final class PersonRepository extends Repository
 {
+    use TagsTables;
+
     /**
      * Alphabetical order
      *
@@ -93,6 +95,8 @@ final class PersonRepository extends Repository
     {
         $uids = $this->publicUids();
         $query = $this->createQuery();
+        // Profiles that become public, and speakers and organisers that are added, change the list
+        $this->tagTables($query, 'tx_twevents_session', 'tx_twevents_event');
 
         return $query->matching($query->in('uid', [0, ...$uids]))->execute();
     }

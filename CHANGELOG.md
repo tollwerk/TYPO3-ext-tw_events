@@ -14,6 +14,12 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Geändert
 
+- Eine Veranstaltung lebt auf ihrer eigenen Seite nur, solange Besucher der Site sie in der Sprache öffnen können und die Seite diese Veranstaltung zeigt. Ordner, Abstandhalter, Bereiche für Backend-Benutzer, Seiten anderer Sites, Seiten ohne Übersetzung in einer Sprache ohne Fallback und die Seite einer anderen Veranstaltung zählen nicht; die Veranstaltung steht dann auf der Seite der Veranstaltungen. `RecordUris::ownPage()` nimmt dafür den Request, `ownPageByUid()` ersetzt `reachablePage()`.
+- Als Seite der Plugins zählen über „Enthält Erweiterung“ nur Seiten, die Besucher öffnen können, keine Ordner.
+- Eine kopierte Veranstaltung übernimmt die eigene Seite nicht; die Seite bleibt beim Original.
+- Links auf Veranstaltungen, Sessions, Personen und Organisationen baut in Plugins der Linkbuilder von TYPO3. Eine Seite, die die eigene Seite einer Veranstaltung verlinkt oder sie nicht verlinkt, weil Besucher sie nicht öffnen können, bleibt nur im Cache, bis sich diese Seite ändert, beginnt oder endet.
+- Die Liste der Personen bleibt nur im Cache, bis sich Sessions oder Veranstaltungen ändern; die Auswahl-Plugins, bis sich einer der gewählten Datensätze ändert, auch einer, der beim Rendern versteckt war.
+- Eine Adresse mit Parametern für eine Veranstaltung, Session, Person oder Organisation, die fehlt oder versteckt ist, antwortet mit der Fehlerseite und 404 statt mit einer leeren Seite oder einer Ausnahme.
 - Die guidelines auf c1f5694 und weiter auf 9f231dc nachgezogen: phpcs, PHPStan, Rector und PHP-CS-Fixer prüfen auch `ext_localconf.php` und die Beispiele der Komponenten.
 - Neu geschrieben für TYPO3 14, bisher als Pfad-Paket in der Website des Accessibility Club entwickelt. Die Fassung davor liegt im Zweig `2.x`.
 - Das Foto einer Person zeigt den Zuschnitt `square` aus `tw_accounts`, die ganze Fotografie nur ohne Zuschnitt.

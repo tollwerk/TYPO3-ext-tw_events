@@ -87,7 +87,9 @@ final class OrganizationController extends AbstractRecordController
     public function selectionAction(): ResponseInterface
     {
         $organizations = [];
-        foreach ($this->uids('organizations') as $uid) {
+        $uids = $this->uids('organizations');
+        $this->tagRecords('tx_twevents_organization', $uids);
+        foreach ($uids as $uid) {
             $organization = $this->organizationRepository->findByUid($uid);
             if (!($organization instanceof Organization)) {
                 continue;

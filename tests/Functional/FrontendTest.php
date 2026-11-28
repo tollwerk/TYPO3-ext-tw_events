@@ -19,8 +19,11 @@ use Doctrine\DBAL\Exception as DBALException;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
 use Override;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
+use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -69,6 +72,14 @@ final class FrontendTest extends FunctionalTestCase
     #[Override]
     protected function setUp(): void
     {
+        // Cached pages stay in the database, to see their tags and lifetime; addresses need no cHash
+        $this->configurationToUseInTestInstance = [
+            'SYS' => [
+                'caching' => ['cacheConfigurations' => ['pages' => ['backend' => Typo3DatabaseBackend::class]]],
+                'features' => ['frontend.cache.autoTagging' => true],
+            ],
+            'FE' => ['cacheHash' => ['enforceValidation' => false]],
+        ];
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Frontend.csv');
         $sites = $this->instancePath . '/typo3conf/sites/events';
@@ -209,6 +220,99 @@ final class FrontendTest extends FunctionalTestCase
         $event = $this->page('/event/summit-2099');
         self::assertSame('Summit 2099', $this->itemName($event));
         self::assertStringContainsString('Opening', $event->body->textContent ?? '');
+    }
+
+    /**
+     * A page that links the page of an event stays in the cache only while that page stays as it is
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the page or the cache cannot be read
+     */
+    public function testLinksToThePageOfAnEventTagThePage(): void
+    {
+        $end = time() + 3600;
+        $pages = $this->get(ConnectionPool::class)->getConnectionForTable('pages');
+        $pages->update('pages', ['endtime' => $end], ['uid' => 5]);
+
+        self::assertStringContainsString('/event/summit-2099', $this->request('/initiative')->getBody()->__toString());
+        self::assertContains('pages_5', $this->cacheTags());
+        // Without the end of the page, the page would stay for a year
+        self::assertLessThan($end + 3600, $this->cacheExpiry());
+    }
+
+    /**
+     * The list of people and the chosen records keep the page in the cache only until their records change
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the cache cannot be read
+     */
+    public function testListsTagTheirTables(): void
+    {
+        $this->page('/people');
+        self::assertContains('tx_twevents_session', $this->cacheTags());
+        self::assertContains('tx_twevents_event', $this->cacheTags());
+
+        $this->get(ConnectionPool::class)->getConnectionForTable('cache_pages_tags')->truncate('cache_pages_tags');
+        self::assertStringNotContainsString('Awaited sponsor', $this->page('/initiative')->body->textContent ?? '');
+        self::assertContains('tx_twevents_organization_2', $this->cacheTags());
+    }
+
+    /**
+     * An address with parameters for a record that is missing answers with the error page
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testMissingRecordsAreNotFound(): void
+    {
+        $event = '/event?tx_twevents_event%5Baction%5D=show&tx_twevents_event%5Bcontroller%5D=Event'
+            . '&tx_twevents_event%5Bevent%5D=99';
+        $person = '/people?tx_twevents_person%5Baction%5D=show&tx_twevents_person%5Bcontroller%5D=Person'
+            . '&tx_twevents_person%5Bperson%5D=99';
+
+        self::assertSame(404, $this->request($event)->getStatusCode());
+        self::assertSame(404, $this->request($person)->getStatusCode());
+    }
+
+    /**
+     * Tags of the cached pages
+     *
+     * @return list<string>
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the cache cannot be read
+     */
+    private function cacheTags(): array
+    {
+        $tags = $this->get(ConnectionPool::class)->getConnectionForTable('cache_pages_tags')
+            ->select(['tag'], 'cache_pages_tags')->fetchFirstColumn();
+
+        return array_values(array_map(strval(...), array_filter($tags, \is_scalar(...))));
+    }
+
+    /**
+     * Earliest time a cached page expires
+     *
+     * @return integer Timestamp
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the cache cannot be read
+     */
+    private function cacheExpiry(): int
+    {
+        $expires = $this->get(ConnectionPool::class)->getConnectionForTable('cache_pages')
+            ->select(['expires'], 'cache_pages')->fetchFirstColumn();
+
+        $expires = array_map(intval(...), array_filter($expires, is_numeric(...)));
+
+        return ($expires === []) ? PHP_INT_MAX : min($expires);
     }
 
     /**

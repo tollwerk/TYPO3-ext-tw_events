@@ -17,6 +17,8 @@ namespace Tollwerk\TwEvents\Controller;
 
 use InvalidArgumentException;
 use Tollwerk\TwEvents\Page\RecordTitleProvider;
+use TYPO3\CMS\Core\Cache\CacheDataCollector;
+use TYPO3\CMS\Core\Cache\CacheTag;
 use TYPO3\CMS\Core\Error\Http\PageNotFoundException;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -130,6 +132,29 @@ abstract class AbstractRecordController extends ActionController
         }
 
         return array_values($uids);
+    }
+
+    /**
+     * Keep the page in the cache only until one of the chosen records changes
+     *
+     * TYPO3 tags the page only with the records a query returns. A chosen record that is hidden, scheduled or deleted
+     * while the page renders would leave no tag, and the page would not show it once it becomes visible.
+     *
+     * @param string             $table Table of the records
+     * @param list<positive-int> $uids  Uids of the chosen records
+     *
+     * @return void
+     */
+    protected function tagRecords(string $table, array $uids): void
+    {
+        $cache = $this->request->getAttribute('frontend.cache.collector');
+        if (!$cache instanceof CacheDataCollector) {
+            return;
+        }
+
+        foreach ($uids as $uid) {
+            $cache->addCacheTags(new CacheTag($table . '_' . $uid));
+        }
     }
 
     /**

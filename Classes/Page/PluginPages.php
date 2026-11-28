@@ -18,6 +18,7 @@ namespace Tollwerk\TwEvents\Page;
 use Doctrine\DBAL\Exception;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
@@ -57,6 +58,19 @@ final class PluginPages
      * @var string
      */
     public const string ORGANIZATIONS = 'organizations';
+
+    /**
+     * Types of pages that visitors cannot open: TYPO3 answers them with 404 or 403
+     *
+     * Folders often carry "Contains plugin" to mark where the records are.
+     *
+     * @var list<integer>
+     */
+    public const array UNREACHABLE = [
+        PageRepository::DOKTYPE_BE_USER_SECTION,
+        PageRepository::DOKTYPE_SPACER,
+        PageRepository::DOKTYPE_SYSFOLDER,
+    ];
 
     /**
      * Pages found so far, by site and module
@@ -115,6 +129,10 @@ final class PluginPages
                 $queryBuilder->expr()->eq(
                     'sys_language_uid',
                     $queryBuilder->createNamedParameter(0, Connection::PARAM_INT),
+                ),
+                $queryBuilder->expr()->notIn(
+                    'doktype',
+                    $queryBuilder->createNamedParameter(self::UNREACHABLE, Connection::PARAM_INT_ARRAY),
                 ),
             )
             ->orderBy('uid')

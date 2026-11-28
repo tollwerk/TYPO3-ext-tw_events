@@ -111,7 +111,9 @@ final class PersonController extends AbstractRecordController
     public function selectionAction(): ResponseInterface
     {
         $people = [];
-        foreach ($this->uids('people') as $uid) {
+        $uids = $this->uids('people');
+        $this->tagRecords('fe_users', $uids);
+        foreach ($uids as $uid) {
             $person = $this->personRepository->findByUid($uid);
             if (!($person instanceof Person)) {
                 continue;

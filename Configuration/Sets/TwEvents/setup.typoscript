@@ -1,4 +1,7 @@
 plugin.tx_twevents {
+    # A record that an address names but that is missing or hidden answers with the error page, not with an exception
+    mvc.showPageNotFoundIfTargetNotFoundException = 1
+
     view {
         templateRootPaths.0 = EXT:tw_events/Resources/Private/Templates/
         layoutRootPaths.0 = EXT:tw_events/Resources/Private/Layouts/

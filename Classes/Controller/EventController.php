@@ -138,16 +138,25 @@ final class EventController extends AbstractRecordController
      * @throws ContainerExceptionInterface If the settings of the site cannot be read
      * @throws AspectNotFoundException If the context has no time
      * @throws UnexpectedValueException If a page cannot be read
+     * @throws PropagateResponseException If the event of the address is missing
+     * @throws PageNotFoundException If there is no error page
+     * @throws InvalidArgumentException If the request is invalid
      */
     public function showAction(?Event $event = null): ResponseInterface
     {
         $page = $this->pageUid();
         if (!$event instanceof Event) {
+            // An address with the event of a record that is missing or hidden
+            $routing = $this->request->getAttribute('routing');
+            if (($routing instanceof PageArguments) && isset($routing->getArguments()['tx_twevents_event']['event'])) {
+                $this->notFound('The event is missing or hidden');
+            }
+
             $event = $this->eventRepository->findOneByPage($page);
             if (!$event instanceof Event) {
                 return $this->htmlResponse('');
             }
-        } elseif (!\in_array($this->recordUris->ownPage($event), [0, $page], true)) {
+        } elseif (!\in_array($this->recordUris->ownPage($this->request, $event), [0, $page], true)) {
             return $this->redirectToUri($this->recordUris->event($this->request, $event), null, 301);
         } else {
             $this->recordTitleProvider->setTitle($event->getTitle());
