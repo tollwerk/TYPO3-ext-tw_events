@@ -126,6 +126,22 @@ final class PersonRepository extends Repository
     }
 
     /**
+     * Whether the profile of a person is public, by the uid of the person, for callers without the model
+     *
+     * @param integer $uid Uid of the person
+     *
+     * @return boolean
+     *
+     * @throws DBALException If the database cannot be read
+     */
+    public function hasPublicProfileByUid(int $uid): bool
+    {
+        $finds = static fn(QueryBuilder $query): bool => false !== $query->setMaxResults(1)->executeQuery()->fetchOne();
+
+        return ($uid > 0) && array_any($this->publicQueries($uid), $finds);
+    }
+
+    /**
      * UIDs of the people with a public profile, without regard to whether the person is visible
      *
      * @return list<integer>

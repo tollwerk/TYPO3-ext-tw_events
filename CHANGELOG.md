@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Hinzugefügt
 
+- Frühere Adressen eines öffentlichen Profils leiten mit 301 auf die aktuelle weiter: Die Middleware `FormerProfileAddresses` sucht ein unbekanntes Segment unter der Seite der Personen in `tx_twaccounts_former_slugs` von `tw_accounts`. Ein privates Profil verrät seinen neuen Namen nicht.
 - `docs/datenschutz.md` nennt die Verknüpfungen mit Personen, was davon öffentlich wird und was beim Löschen eines Kontos geschieht.
 - Das Site-Set beschriftet sich und seine Einstellungen in `labels.xlf`, englisch und deutsch.
 - Deutsche Übersetzungen für das Frontend, das Backend und die Plugins.

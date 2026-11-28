@@ -373,6 +373,36 @@ final class FrontendTest extends FunctionalTestCase
     }
 
     /**
+     * A former address of a public profile leads to the current one; a private profile does not tell its new name
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the people cannot be changed
+     */
+    public function testFormerAddressesOfProfilesRedirect(): void
+    {
+        $people = $this->get(ConnectionPool::class)->getConnectionForTable('fe_users');
+        $people->update('fe_users', ['tx_twaccounts_former_slugs' => ['ada-byron']], ['uid' => 1]);
+        $people->insert('fe_users', [
+            'uid' => 3,
+            'pid' => 6,
+            'username' => 'person-0011223344556677',
+            'first_name' => 'Alan',
+            'last_name' => 'Turing',
+            'tx_twaccounts_slug' => 'alan-turing',
+            'tx_twaccounts_former_slugs' => ['alan-mathison'],
+        ]);
+
+        $response = $this->request('/people/ada-byron');
+        self::assertSame(301, $response->getStatusCode());
+        self::assertSame('http://localhost/people/ada-lovelace', $response->getHeaderLine('Location'));
+        self::assertSame(404, $this->request('/people/alan-mathison')->getStatusCode());
+        self::assertSame(404, $this->request('/organizations/ada-byron')->getStatusCode());
+    }
+
+    /**
      * JSON-LD of a page
      *
      * @param HTMLDocument $page Page
