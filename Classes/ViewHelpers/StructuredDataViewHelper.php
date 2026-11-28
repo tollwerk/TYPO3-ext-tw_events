@@ -33,7 +33,7 @@ use UnexpectedValueException;
  * Describes a record in the JSON-LD graph of the page
  *
  * The graph goes into the head of the page through tw-base. The record is the main entity of the page, which a
- * description of the page can refer to.
+ * description of the page can refer to, unless it only appears on the page, such as people chosen for its footer.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -65,6 +65,7 @@ final class StructuredDataViewHelper extends AbstractViewHelper
     public function initializeArguments(): void
     {
         $this->registerArgument('record', 'object', 'Event, session, person or organisation', true);
+        $this->registerArgument('main', 'bool', 'Whether the record is the main entity of the page', false, true);
     }
 
     /**
@@ -89,7 +90,7 @@ final class StructuredDataViewHelper extends AbstractViewHelper
                 $record instanceof Organization => $this->schemaBuilder->organization($request, $record),
                 default => null,
             };
-            if ($id !== null) {
+            if ($id !== null && $this->boolArgument('main')) {
                 $this->graph->usePageEntity($id);
             }
         }

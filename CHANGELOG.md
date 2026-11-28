@@ -11,6 +11,7 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 - Das Site-Set beschriftet sich und seine Einstellungen in `labels.xlf`, englisch und deutsch.
 - Deutsche Übersetzungen für das Frontend, das Backend und die Plugins.
 - Fluid-Komponenten unter `twc:event.*` mit der Priorität 40 und Beispielen für jede; die Templates der Plugins setzen sie zusammen, die Partials entfallen. Eine Website ersetzt das Markup jetzt je Komponente statt je Template.
+- Der ViewHelper `events:structuredData` nimmt mit `main="0"` einen Datensatz in das JSON-LD auf, ohne ihn zur Main Entity der Seite zu machen, etwa Personen im Fußbereich. `events:structuredData.itemList` listet auch Sessions, mit der Adresse ihrer Veranstaltung, wenn sie keine eigene Seite haben, und Beteiligungen als ihre Veranstaltung.
 - Löscht eine Person ihr Konto in `tw_accounts`, bleibt ihr Profil über `KeepProfileEvent`, wenn sie in einer Session spricht, eine Veranstaltung organisiert oder einen Bericht oder eine Notiz geschrieben hat; über `AccountDeletedEvent` verschwinden die Verweise einer gelöschten Person aus gelöschten Datensätzen.
 
 ### Geändert

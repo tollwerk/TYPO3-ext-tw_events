@@ -90,12 +90,13 @@ final readonly class SchemaBuilder
     ) {}
 
     /**
-     * Describe a list of events, people or organisations, each by its name and address
+     * Describe a list of events, sessions, people or organisations, each by its name and address
      *
-     * The list does not describe its records in full: their own pages do, and search engines follow the addresses.
+     * The list does not describe its records in full: their own pages do, and search engines follow the addresses. A
+     * session without a page of its own has the address of its event, and a participation stands for its event.
      *
      * @param ServerRequestInterface $request Current request
-     * @param iterable<mixed>        $records Events, people or organisations
+     * @param iterable<mixed>        $records Events, sessions, participations, people or organisations
      * @param string                 $name    Name of the list, or an empty string without one
      *
      * @return string|null Id of the list, or NULL for a list without entries
@@ -109,8 +110,10 @@ final readonly class SchemaBuilder
     {
         $items = [];
         foreach ($records as $record) {
+            $record = ($record instanceof Participation) ? $record->getEvent() : $record;
             [$itemName, $url] = match (true) {
                 $record instanceof Event => [$record->getTitle(), $this->recordUris->event($request, $record)],
+                $record instanceof Session => [$record->getTitle(), $this->sessionUri($request, $record)],
                 $record instanceof Person => [$record->getName(), $this->recordUris->person($request, $record)],
                 $record instanceof Organization => [
                     $record->getName(),
@@ -376,6 +379,26 @@ final readonly class SchemaBuilder
         $this->graph->register('EventSeries', $id, ['name' => $series->getTitle()]);
 
         return $id;
+    }
+
+    /**
+     * Address of a session, or that of its event if the session has no page of its own
+     *
+     * @param ServerRequestInterface $request Current request
+     * @param Session                $session Session
+     *
+     * @return string Address, or an empty string without one
+     *
+     * @throws Exception If the query for a page fails
+     * @throws InvalidRouteArgumentsException If an address cannot be built
+     * @throws UnexpectedValueException If a page cannot be read
+     */
+    private function sessionUri(ServerRequestInterface $request, Session $session): string
+    {
+        $url = $this->recordUris->session($request, $session);
+        $event = $session->getEvent();
+
+        return ($url === '' && $event instanceof Event) ? $this->recordUris->event($request, $event) : $url;
     }
 
     /**
