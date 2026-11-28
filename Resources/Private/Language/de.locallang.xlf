@@ -57,7 +57,7 @@
             </trans-unit>
             <trans-unit id="event.heading.organizers" resname="event.heading.organizers">
                 <source>Organisers</source>
-                <target state="translated">Organisationsteam</target>
+                <target state="translated">Organisierende</target>
             </trans-unit>
             <trans-unit id="event.heading.participations" resname="event.heading.participations">
                 <source>Supported by</source>
@@ -125,7 +125,7 @@
             </trans-unit>
             <trans-unit id="participation.as.supporter" resname="participation.as.supporter">
                 <source>Supporter</source>
-                <target state="translated">Unterstützer</target>
+                <target state="translated">Unterstützende</target>
             </trans-unit>
             <trans-unit id="participation.role.initiator" resname="participation.role.initiator">
                 <source>Initiators</source>
@@ -137,7 +137,7 @@
             </trans-unit>
             <trans-unit id="participation.role.supporter" resname="participation.role.supporter">
                 <source>Supporters</source>
-                <target state="translated">Unterstützer</target>
+                <target state="translated">Unterstützende</target>
             </trans-unit>
             <trans-unit id="person.heading.events" resname="person.heading.events">
                 <source>Organised events</source>

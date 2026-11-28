@@ -81,7 +81,7 @@
             </trans-unit>
             <trans-unit id="tabs.organizers" resname="tabs.organizers">
                 <source>Organisers &amp; organisations</source>
-                <target state="translated">Organisationsteam &amp; Organisationen</target>
+                <target state="translated">Organisierende &amp; Organisationen</target>
             </trans-unit>
             <trans-unit id="tabs.tickets" resname="tabs.tickets">
                 <source>Tickets</source>
@@ -169,7 +169,7 @@
             </trans-unit>
             <trans-unit id="tx_twevents_event.organizers" resname="tx_twevents_event.organizers">
                 <source>Organisers</source>
-                <target state="translated">Organisationsteam</target>
+                <target state="translated">Organisierende</target>
             </trans-unit>
             <trans-unit id="tx_twevents_event.page" resname="tx_twevents_event.page">
                 <source>Page of its own</source>
@@ -357,7 +357,7 @@
             </trans-unit>
             <trans-unit id="tx_twevents_participation.role.supporter" resname="tx_twevents_participation.role.supporter">
                 <source>Supporter</source>
-                <target state="translated">Unterstützer</target>
+                <target state="translated">Unterstützende</target>
             </trans-unit>
             <trans-unit id="tx_twevents_series" resname="tx_twevents_series">
                 <source>Series</source>

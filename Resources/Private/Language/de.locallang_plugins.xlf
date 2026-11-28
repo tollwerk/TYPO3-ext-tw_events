@@ -145,11 +145,11 @@
             </trans-unit>
             <trans-unit id="flexform.parts.organizers" resname="flexform.parts.organizers">
                 <source>Organisers</source>
-                <target state="translated">Organisationsteam</target>
+                <target state="translated">Organisierende</target>
             </trans-unit>
             <trans-unit id="flexform.parts.participations" resname="flexform.parts.participations">
                 <source>Initiators, sponsors and supporters</source>
-                <target state="translated">Initiatoren, Sponsoren und Unterstützer</target>
+                <target state="translated">Initiatoren, Sponsoren und Unterstützende</target>
             </trans-unit>
             <trans-unit id="flexform.parts.schedule" resname="flexform.parts.schedule">
                 <source>Schedule</source>
