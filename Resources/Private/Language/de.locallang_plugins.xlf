@@ -139,6 +139,10 @@
                 <source>Livestream</source>
                 <target state="translated">Livestream</target>
             </trans-unit>
+            <trans-unit id="flexform.parts.help" resname="flexform.parts.help">
+                <source>Leave empty to show the parts that the site settings name for the phase of the event, upcoming, running or past, in their order.</source>
+                <target state="translated">Leer lassen, um die Teile zu zeigen, die die Einstellungen der Site für die Phase der Veranstaltung nennen, bevorstehend, laufend oder vorbei, in ihrer Reihenfolge.</target>
+            </trans-unit>
             <trans-unit id="flexform.parts.location" resname="flexform.parts.location">
                 <source>Venue</source>
                 <target state="translated">Veranstaltungsort</target>

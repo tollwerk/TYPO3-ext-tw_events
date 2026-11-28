@@ -37,8 +37,11 @@
         <section class="Session__notes">
             <base:heading content="{f:translate(domain: 'tw_events.messages', key: 'session.heading.notes')}">
                 <f:for each="{session.notes}" as="note">
-                    <blockquote class="Note"><f:format.html>{note.content}</f:format.html>
-                        <f:if condition="{note.authorDisplayName}"><footer class="Note__author">{note.authorDisplayName}</footer></f:if></blockquote>
+                    <f:comment>A note of its own, not a quotation; the author follows the text</f:comment>
+                    <div class="Note">
+                        <div class="Note__content"><f:format.html>{note.content}</f:format.html></div>
+                        <f:if condition="{note.authorDisplayName}"><p class="Note__author"><f:translate domain="tw_events.messages" key="session.note.author" arguments="{0: note.authorDisplayName}" /></p></f:if>
+                    </div>
                 </f:for>
             </base:heading>
         </section>

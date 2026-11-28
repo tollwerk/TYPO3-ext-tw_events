@@ -203,6 +203,53 @@ final class DefaultTemplatesTest extends FunctionalTestCase
     }
 
     /**
+     * Pages, and how they show a range in New York
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function localRanges(): array
+    {
+        return [
+            'English' => ['en_US.UTF-8', 'May 15, 2019, 6:30 PM – 10:00 PM EDT', 'Wednesday, May 15'],
+            'German' => ['de_DE.UTF-8', '15. Mai 2019, 18:30 – 22:00 EDT', 'Mittwoch, 15. Mai'],
+        ];
+    }
+
+    /**
+     * Dates and times are in the language of the page and the time zone of the event
+     *
+     * @param string $locale Locale of the page
+     * @param string $range  Expected range
+     * @param string $day    Expected day of a programme
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DateInvalidTimeZoneException If the time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    #[DataProvider('localRanges')]
+    public function testDatesFollowTheLanguageOfThePage(string $locale, string $range, string $day): void
+    {
+        $newYork = new DateTimeZone('America/New_York');
+        $variables = [
+            'start' => new DateTimeImmutable('2019-05-15 18:30', $newYork),
+            'end' => new DateTimeImmutable('2019-05-15 22:00', $newYork),
+        ];
+
+        $page = $this->render('<twc:event.dateRange start="{start}" end="{end}" />', $variables, true, $locale);
+        self::assertSame([$range], $this->texts($page, 'body'));
+        $page = $this->render(
+            '{events:format.date(date: start, format: \'day\')}',
+            $variables,
+            true,
+            $locale,
+        );
+        self::assertSame([$day], $this->texts($page, 'body'));
+    }
+
+    /**
      * An event without an end keeps its livestream until the midnight after its start
      *
      * @return void
@@ -514,19 +561,24 @@ final class DefaultTemplatesTest extends FunctionalTestCase
      * @param string               $template  Path below "Resources/Private", such as "Templates/Event/Show.html"
      * @param array<string, mixed> $variables Variables
      * @param boolean              $isSource  Whether the template is the source itself instead of a path
+     * @param string               $locale    Locale of the page
      *
      * @return HTMLDocument
      *
      * @throws ContainerExceptionInterface If a service is missing
      * @throws InvalidArgumentException If the request is invalid
      */
-    private function render(string $template, array $variables, bool $isSource = false): HTMLDocument
-    {
+    private function render(
+        string $template,
+        array $variables,
+        bool $isSource = false,
+        string $locale = 'en_US.UTF-8',
+    ): HTMLDocument {
         $parameters = new ExtbaseRequestParameters()->setControllerExtensionName('TwEvents');
         $request = new Request(
             new ServerRequest('http://localhost/event')
                 ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
-                ->withAttribute('language', new SiteLanguage(0, 'en_US.UTF-8', new Uri('http://localhost/'), []))
+                ->withAttribute('language', new SiteLanguage(0, $locale, new Uri('http://localhost/'), []))
                 ->withAttribute('extbase', $parameters),
         );
         $context = $this->get(RenderingContextFactory::class)->create([], $request);

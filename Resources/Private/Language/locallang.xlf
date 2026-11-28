@@ -21,6 +21,18 @@
             <trans-unit id="coverage.type.video" resname="coverage.type.video">
                 <source>Video</source>
             </trans-unit>
+            <trans-unit id="format.date" resname="format.date">
+                <source>MMMM d, y</source>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
+            <trans-unit id="format.time" resname="format.time">
+                <source>h:mm a</source>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
+            <trans-unit id="format.day" resname="format.day">
+                <source>EEEE, MMMM d</source>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
             <trans-unit id="event.at" resname="event.at">
                 <source>At</source>
             </trans-unit>
@@ -164,6 +176,9 @@
             </trans-unit>
             <trans-unit id="session.heading.notes" resname="session.heading.notes">
                 <source>Notes</source>
+            </trans-unit>
+            <trans-unit id="session.note.author" resname="session.note.author">
+                <source>By %s</source>
             </trans-unit>
             <trans-unit id="session.heading.speakers" resname="session.heading.speakers">
                 <source>Speakers</source>

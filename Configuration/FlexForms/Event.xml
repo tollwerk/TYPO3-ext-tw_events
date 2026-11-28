@@ -7,7 +7,7 @@
                 <el>
                     <settings.parts>
                         <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts</label>
-                        <description>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.description</description>
+                        <description>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.help</description>
                         <config>
                             <type>select</type>
                             <renderType>selectCheckBox</renderType>

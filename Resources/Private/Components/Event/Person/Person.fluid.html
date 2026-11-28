@@ -27,7 +27,7 @@
                         <li class="SessionList__item h-event">
                             <f:variable name="uri" value="{events:uri.session(session: session)}" />
                             <f:variable name="lang" value="{events:session.language(session: session)}" />
-                            <f:if condition="{uri}"><f:then><a href="{uri}" class="u-url p-name"{f:if(condition: lang, then: ' lang="{lang}"')}>{session.title}</a></f:then><f:else><span class="p-name"{f:if(condition: lang, then: ' lang="{lang}"')}>{session.title}</span></f:else></f:if><f:if condition="{session.event}">, {session.event.title}<f:if condition="{session.startDate}">, <time class="dt-start" datetime="{session.startDate -> f:format.date(format: 'c')}">{session.startDate -> f:format.date(format: 'F j, Y')}</time></f:if></f:if>
+                            <f:if condition="{uri}"><f:then><a href="{uri}" class="u-url p-name"{f:if(condition: lang, then: ' lang="{lang}"')}>{session.title}</a></f:then><f:else><span class="p-name"{f:if(condition: lang, then: ' lang="{lang}"')}>{session.title}</span></f:else></f:if><f:if condition="{session.event}">, {session.event.title}<f:if condition="{session.startDate}">, <time class="dt-start" datetime="{session.startDate -> f:format.date(format: 'c')}">{events:format.date(date: session.startDate, format: 'date')}</time></f:if></f:if>
                         </li>
                     </f:for>
                 </ul>

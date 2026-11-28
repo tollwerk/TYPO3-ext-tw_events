@@ -1,0 +1,10 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:base="http://typo3.org/ns/Tollwerk/TwBase/ViewHelpers" xmlns:events="http://typo3.org/ns/Tollwerk/TwEvents/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>A small layout as sites have one: the content comes first, one level below the page, since the views of records name the heading of the first level</f:comment>
+<f:variable name="content"><base:heading.context.shift by="1"><f:cObject typoscriptObjectPath="lib.content" /></base:heading.context.shift></f:variable>
+<header><p>Events</p></header>
+<main>
+    <h1>{events:page.heading(default: data.title)}</h1>
+    <f:comment>Rendered markup of the content, whose templates escape their values</f:comment>
+    {content -> f:format.raw()}
+</main>
+</html>

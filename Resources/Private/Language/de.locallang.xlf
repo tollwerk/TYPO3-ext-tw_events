@@ -31,6 +31,21 @@
                 <source>Website of the event</source>
                 <target state="translated">Website der Veranstaltung</target>
             </trans-unit>
+            <trans-unit id="format.date" resname="format.date">
+                <source>MMMM d, y</source>
+                <target state="translated">d. MMMM y</target>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
+            <trans-unit id="format.time" resname="format.time">
+                <source>h:mm a</source>
+                <target state="translated">HH:mm</target>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
+            <trans-unit id="format.day" resname="format.day">
+                <source>EEEE, MMMM d</source>
+                <target state="translated">EEEE, d. MMMM</target>
+                <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
+            </trans-unit>
             <trans-unit id="event.at" resname="event.at">
                 <source>At</source>
                 <target state="translated">Ort:</target>
@@ -218,6 +233,10 @@
             <trans-unit id="session.heading.notes" resname="session.heading.notes">
                 <source>Notes</source>
                 <target state="translated">Anmerkungen</target>
+            </trans-unit>
+            <trans-unit id="session.note.author" resname="session.note.author">
+                <source>By %s</source>
+                <target state="translated">Von %s</target>
             </trans-unit>
             <trans-unit id="session.heading.speakers" resname="session.heading.speakers">
                 <source>Speakers</source>

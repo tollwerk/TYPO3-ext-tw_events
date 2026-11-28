@@ -25,6 +25,20 @@ Nach einem Update speichert der Upgrade-Wizard `twEvents_eventTimes` für besteh
 
 Nach einem Update gleicht der Upgrade-Wizard `twEvents_translationsFollowDefaultLanguage` bestehende Übersetzungen an: Beginn, Status, Ort, Adressen, Vortragende und andere Werte, die nicht von der Sprache abhängen, kommen dann aus der Standardsprache.
 
+## Benutzung
+
+1. Die Site bindet das Site-Set `tollwerk/tw-events` ein, als Abhängigkeit in `config/sites/<site>/config.yaml`. Es bringt TypoScript, die Routen der Datensätze und die Einstellungen `twEvents.*` mit.
+2. Veranstaltungen, Sessions und Organisationen liegen in Ordnern der Site. Die Repositories fragen ohne Einschränkung auf Ordner ab: **Eine Installation trägt eine Site mit Veranstaltungen.** Zwei Sites in einer Installation zeigten jeweils die Veranstaltungen, Personen und Organisationen der anderen und lieferten sie unter ihrer Domain aus. Personen sind Benutzer des Frontends aus `tw_accounts`, in dessen Ordner für Personen.
+3. Je eine Seite zeigt Veranstaltungen, Personen und Organisationen. Sie trägt in den Seiteneigenschaften unter „Enthält Erweiterung“ (`pages.module`) den Wert „Veranstaltungen“, „Personen“ oder „Organisationen“. Links auf Datensätze führen dorthin, und nur dort gelten ihre Routen, etwa `/event/meetup-8` und `/event/meetup-8/accessible-forms`. Ohne gekennzeichnete Seite haben die Datensätze keine Adresse.
+4. Auf diese Seiten kommen die Plugins:
+   - „Events: list“ zeigt bevorstehende, abgesagte oder vergangene Veranstaltungen, auf Wunsch einiger Serien.
+   - „Events: event“ zeigt auf der Seite der Veranstaltungen die Veranstaltung der Adresse und ihre Sessions. Eine Veranstaltung kann auch eine eigene Seite haben (Feld „Page of its own“), auf der das Plugin sie zeigt.
+   - „Events: people“ und „Events: organisations“ zeigen Listen und Profile.
+   - „Events: chosen people“ und „Events: chosen organisations“ zeigen gewählte Datensätze als Karten, auf jeder Seite.
+5. Die Einstellungen der Site legen fest, welche Teile eine Veranstaltung je nach Phase zeigt (`twEvents.parts.upcoming`, `running`, `past`) und welche Details die Karten der Organisierenden, Vortragenden und Sponsoren nennen (`twEvents.hosts.*`, `twEvents.speakers.*`, `twEvents.sponsors.*`). Wählt das Plugin „Events: event“ eigene Teile, gilt deren feste Reihenfolge für jede Phase.
+
+Änderungen zwischen den Versionen stehen im [CHANGELOG](CHANGELOG.md).
+
 ## Komponenten
 
 Die Oberfläche besteht aus Fluid-Komponenten, die `tw_events` unter `Tollwerk\Components` mit der **Priorität 40** anmeldet. Die Templates der Plugins setzen die strukturierten Daten und lesen die Details der Karten aus den Site-Einstellungen `twEvents.speakers`, `twEvents.hosts` und `twEvents.sponsors`; alles Markup steht in den Komponenten. Sie bekommen die Models von Extbase und bauen Links mit den ViewHelpers `events:uri.*`. Eine Website ändert das Markup, indem sie eine Komponente unter demselben Namen mit einer Priorität ab 100 ersetzt.

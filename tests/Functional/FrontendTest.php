@@ -16,11 +16,13 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Tests\Functional;
 
 use Doctrine\DBAL\Exception as DBALException;
+use Dom\Element;
 use Dom\HTMLDocument;
 use GdImage;
 use InvalidArgumentException;
 use JsonException;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
@@ -114,8 +116,13 @@ final class FrontendTest extends FunctionalTestCase
                 fallbackType: fallback
                 fallbacks: '0'
             YAML);
-        // Plugins render as content elements, whose TypoScript fluid_styled_content brings
-        file_put_contents($sites . '/setup.typoscript', "page = PAGE\npage.10 < styles.content.get\n");
+        // Plugins render as content elements, whose TypoScript fluid_styled_content brings, in a small layout
+        file_put_contents($sites . '/setup.typoscript', <<<'TYPOSCRIPT'
+            page = PAGE
+            page.10 = FLUIDTEMPLATE
+            page.10.file = EXT:tw_events/tests/Functional/Fixtures/Page/Page.html
+            lib.content < styles.content.get
+            TYPOSCRIPT);
     }
 
     /**
@@ -156,6 +163,11 @@ final class FrontendTest extends FunctionalTestCase
         foreach (['Meetup #8', 'Grace Hopper', 'Use labels.', 'Slides'] as $expected) {
             self::assertStringContainsString($expected, $text);
         }
+
+        // A note is no quotation, and its author stands outside its text
+        self::assertCount(0, $session->querySelectorAll('.Session__notes blockquote'));
+        self::assertSame('Use labels.', trim((string) $session->querySelector('.Note__content')?->textContent));
+        self::assertStringStartsWith('By ', (string) $session->querySelector('.Note > .Note__author')?->textContent);
 
         self::assertSame(404, $this->request('/event/summit/accessible-forms')->getStatusCode());
     }
@@ -449,6 +461,55 @@ final class FrontendTest extends FunctionalTestCase
         $organization = $this->page('/de/organizations/tollwerk');
         self::assertNotNull($organization->querySelector('.Organization__participations'));
         self::assertNotNull($organization->querySelector('.Organization__events'));
+    }
+
+    /**
+     * Pages of every kind
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function pages(): array
+    {
+        return [
+            'list of events' => ['/event', 'Events'],
+            'event' => ['/event/meetup-8', 'Meetup #8'],
+            'session' => ['/event/meetup-8/accessible-forms', 'Accessible forms'],
+            'list of people' => ['/people', 'People'],
+            'profile' => ['/people/grace-hopper', 'Grace Hopper'],
+            'list of organisations' => ['/organizations', 'Organizations'],
+            'organisation' => ['/organizations/tollwerk', 'tollwerk'],
+        ];
+    }
+
+    /**
+     * Every page has one main landmark, one heading of the first level that names its record, and no gaps between
+     * the levels of its headings
+     *
+     * @param string $path    Path
+     * @param string $heading Heading of the first level
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    #[DataProvider('pages')]
+    public function testPagesHaveLandmarksAndAHierarchyOfHeadings(string $path, string $heading): void
+    {
+        $page = $this->page($path);
+
+        self::assertCount(1, $page->querySelectorAll('main'));
+        $first = array_map(
+            static fn(Element $element): string => trim((string) $element->textContent),
+            iterator_to_array($page->querySelectorAll('h1')),
+        );
+        self::assertSame([$heading], $first);
+        $level = 1;
+        foreach ($page->querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6') as $element) {
+            $next = (int) substr($element->tagName, 1);
+            $message = $path . ': ' . $element->tagName . ' ' . $element->textContent;
+            self::assertLessThanOrEqual($level + 1, $next, $message);
+            $level = $next;
+        }
     }
 
     /**

@@ -105,6 +105,9 @@
             <trans-unit id="flexform.parts.livestream" resname="flexform.parts.livestream">
                 <source>Livestream</source>
             </trans-unit>
+            <trans-unit id="flexform.parts.help" resname="flexform.parts.help">
+                <source>Leave empty to show the parts that the site settings name for the phase of the event, upcoming, running or past, in their order.</source>
+            </trans-unit>
             <trans-unit id="flexform.parts.location" resname="flexform.parts.location">
                 <source>Venue</source>
             </trans-unit>

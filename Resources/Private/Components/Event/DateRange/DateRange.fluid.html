@@ -5,8 +5,8 @@
 <f:if condition="{start}">
     <f:variable name="sameDay" value="{f:if(condition: '{end -> f:format.date(format: \'Y-m-d\')} == {start -> f:format.date(format: \'Y-m-d\')}', then: 1, else: 0)}" />
     <f:variable name="otherZone" value="{f:if(condition: '{end} && !{timeOnly} && ({end -> f:format.date(format: \'T\')} != {start -> f:format.date(format: \'T\')})', then: 1, else: 0)}" />
-    <time class="dt-start" datetime="{start -> f:format.date(format: 'c')}">{f:if(condition: timeOnly, else: '{start -> f:format.date(format: \'F j, Y\')}, ')}{start -> f:format.date(format: 'g:i a')}</time><f:if condition="{otherZone}"> <f:render section="Zone" arguments="{time: start}" /></f:if><f:if condition="{end}">
-        – <time class="dt-end" datetime="{end -> f:format.date(format: 'c')}">{f:if(condition: '{timeOnly} || {sameDay}', else: '{end -> f:format.date(format: \'F j, Y\')}, ')}{end -> f:format.date(format: 'g:i a')}</time></f:if>
+    <time class="dt-start" datetime="{start -> f:format.date(format: 'c')}">{f:if(condition: timeOnly, else: '{events:format.date(date: start, format: \'date\')}, ')}{events:format.date(date: start, format: 'time')}</time><f:if condition="{otherZone}"> <f:render section="Zone" arguments="{time: start}" /></f:if><f:if condition="{end}">
+        – <time class="dt-end" datetime="{end -> f:format.date(format: 'c')}">{f:if(condition: '{timeOnly} || {sameDay}', else: '{events:format.date(date: end, format: \'date\')}, ')}{events:format.date(date: end, format: 'time')}</time></f:if>
     <f:if condition="{timeOnly}"><f:else><f:if condition="{otherZone}"><f:then><f:render section="Zone" arguments="{time: end}" /></f:then><f:else><f:render section="Zone" arguments="{time: start}" /></f:else></f:if></f:else></f:if>
 </f:if>
 
