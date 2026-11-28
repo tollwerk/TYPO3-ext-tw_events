@@ -19,6 +19,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Exception;
 use InvalidArgumentException;
 use Psr\Http\Message\ServerRequestInterface;
+use Tollwerk\TwBase\Routing\PageUri;
 use Tollwerk\TwBase\StructuredData\StructuredDataGraph;
 use Tollwerk\TwEvents\Domain\Model\Coverage;
 use Tollwerk\TwEvents\Domain\Model\Event;
@@ -73,12 +74,14 @@ final readonly class SchemaBuilder
      * @param RecordUris          $recordUris       Addresses of records
      * @param LinkFactory         $linkFactory      Links, such as to files
      * @param PersonRepository    $personRepository People, for whether a profile is public
+     * @param PageUri             $pageUri          Address of the page, the base of the ids of its nodes
      */
     public function __construct(
         private StructuredDataGraph $graph,
         private RecordUris $recordUris,
         private LinkFactory $linkFactory,
         private PersonRepository $personRepository,
+        private PageUri $pageUri,
     ) {}
 
     /**
@@ -122,7 +125,7 @@ final readonly class SchemaBuilder
         }
 
         // Lists are numbered by their order on the page
-        $page = (string) $request->getUri()->withQuery('')->withFragment('');
+        $page = (string) $this->pageUri->of($request);
         $id = $page . '#list-' . (\count($this->graph->ofType('ItemList')) + 1);
         $this->graph->register('ItemList', $id, array_filter([
             'name' => $name,
@@ -631,7 +634,7 @@ final readonly class SchemaBuilder
             return $url . '#' . explode('-', $name, 2)[0];
         }
 
-        return (string) $request->getUri()->withQuery('')->withFragment($name);
+        return (string) $this->pageUri->of($request)->withFragment($name);
     }
 
     /**
