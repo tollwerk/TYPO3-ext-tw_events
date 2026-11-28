@@ -16,11 +16,16 @@ declare(strict_types=1);
 use Tollwerk\TwEvents\Controller\EventController;
 use Tollwerk\TwEvents\Controller\OrganizationController;
 use Tollwerk\TwEvents\Controller\PersonController;
+use Tollwerk\TwEvents\Domain\LocalTime;
+use Tollwerk\TwEvents\Hook\EventTimesHook;
 use Tollwerk\TwEvents\Tca\LatitudeEvaluation;
 use Tollwerk\TwEvents\Tca\LongitudeEvaluation;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') || die();
+
+// Stored times are wall-clock times, which TYPO3 reads and writes in the time zone of PHP
+LocalTime::requireUtc(date_default_timezone_get());
 
 ExtensionUtility::configurePlugin('TwEvents', 'EventList', [EventController::class => 'list']);
 ExtensionUtility::configurePlugin('TwEvents', 'Event', [EventController::class => 'show, session']);
@@ -37,6 +42,10 @@ ExtensionUtility::configurePlugin(
 $configuration = $GLOBALS['TYPO3_CONF_VARS'] ?? null;
 if (is_array($configuration)) {
     $GLOBALS['TYPO3_CONF_VARS'] = array_replace_recursive($configuration, [
-        'SC_OPTIONS' => ['tce' => ['formevals' => [LatitudeEvaluation::class => '', LongitudeEvaluation::class => '']]],
+        'SC_OPTIONS' => [
+            'tce' => ['formevals' => [LatitudeEvaluation::class => '', LongitudeEvaluation::class => '']],
+            // Events store when they start and are over, for lists in any time zone
+            't3lib/class.t3lib_tcemain.php' => ['processDatamapClass' => ['tw_events' => EventTimesHook::class]],
+        ],
     ]);
 }

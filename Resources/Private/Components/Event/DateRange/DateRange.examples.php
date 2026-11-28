@@ -33,6 +33,14 @@ return [
                 'end' => new DateTimeImmutable('2099-06-02 18:00', new DateTimeZone('Europe/Berlin')),
             ],
         ],
+        'acrossSummerTime' => [
+            'label' => 'Across the end of summer time',
+            'group' => 'Variants',
+            'arguments' => [
+                'start' => new DateTimeImmutable('2099-10-24 10:00', new DateTimeZone('Europe/Berlin')),
+                'end' => new DateTimeImmutable('2099-10-26 18:00', new DateTimeZone('Europe/Berlin')),
+            ],
+        ],
         'timeOnly' => [
             'label' => 'Times only',
             'group' => 'Variants',

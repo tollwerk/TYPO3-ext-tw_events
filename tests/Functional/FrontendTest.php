@@ -24,6 +24,7 @@ use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
+use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\File;
@@ -73,6 +74,8 @@ final class FrontendTest extends FunctionalTestCase
      * @return void
      *
      * @throws RuntimeException If the folder of the site configuration cannot be created
+     * @throws ContainerExceptionInterface If the wizard is not available
+     * @throws DBALException If the events cannot be read or written
      */
     #[Override]
     protected function setUp(): void
@@ -89,6 +92,8 @@ final class FrontendTest extends FunctionalTestCase
         ];
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Frontend.csv');
+        // Events written past DataHandler need their points in time, as after the upgrade wizard
+        $this->get(EventTimesUpgradeWizard::class)->executeUpdate();
         $sites = $this->instancePath . '/typo3conf/sites/events';
         GeneralUtility::mkdir_deep($sites);
         file_put_contents($sites . '/config.yaml', <<<'YAML'

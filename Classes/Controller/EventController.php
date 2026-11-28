@@ -21,6 +21,7 @@ use Doctrine\DBAL\Exception;
 use InvalidArgumentException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
+use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Model\Session;
 use Tollwerk\TwEvents\Domain\Repository\EventRepository;
@@ -162,7 +163,7 @@ final class EventController extends AbstractRecordController
             $this->recordTitleProvider->setTitle($event->getTitle());
         }
 
-        $now = new DateTimeImmutable();
+        $now = LocalTime::now();
         // Parts such as the tickets and the livestream depend on the phase, whether chosen or not
         $this->cacheUntilNextPhase($event, $now);
         $this->shownEvent->show($event);
@@ -199,7 +200,7 @@ final class EventController extends AbstractRecordController
 
         $this->recordTitleProvider->setTitle($session->getTitle());
         // The structured data of the event offer the tickets only until it starts
-        $this->cacheUntilNextPhase($event, new DateTimeImmutable());
+        $this->cacheUntilNextPhase($event, LocalTime::now());
         $this->shownEvent->show($event, $session);
         $this->view->assignMultiple(['event' => $event, 'session' => $session]);
 

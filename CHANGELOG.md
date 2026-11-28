@@ -15,6 +15,15 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Geändert
 
+- PHP muss in UTC laufen (`$GLOBALS['TYPO3_CONF_VARS']['SYS']['phpTimeZone'] = 'UTC'`); sonst bricht `tw_events` beim Start mit einer `TimeZoneException` ab. Sonst verschob TYPO3 Uhrzeiten in der Stunde der Umstellung auf Sommerzeit der Zone des Servers.
+- Veranstaltungen speichern beim Speichern über DataHandler in `start_at` und `over_at`, wann sie beginnen und vorbei sind, als Zeitpunkte. Die Listen filtern und sortieren danach, auch Veranstaltungen in verschiedenen Zeitzonen, sowie die Sessions und Beteiligungen auf den Profilen. Der Upgrade-Wizard `twEvents_eventTimes` speichert sie für bestehende Veranstaltungen.
+- Eine Veranstaltung ohne Ende läuft bis Mitternacht nach ihrem Beginn in ihrer Zone, statt mit dem Beginn zu enden: Livestream, Tickets, Phase, Listen und Cache folgen dem.
+- Eine Veranstaltung ohne Beginn und Ende gilt als bevorstehend und steht am Ende der Liste, statt in keiner Liste.
+- Phase, Tickets, Livestream und Listen rechnen mit der Zeit des Context, sodass die Vorschau mit simulierter Zeit sie zeigt wie zu dieser Zeit.
+- Zeitzonen, die es nur noch als Verweis auf eine andere gibt, etwa `Europe/Kiev`, gelten weiter, statt auf `Europe/Berlin` zu fallen.
+- Ein Zeitraum über die Umstellung der Sommerzeit nennt die Abkürzung der Zone bei Beginn und Ende.
+- Der Ablauf gliedert nach Tagen, sobald die Sessions an mehr als einem Tag liegen, auch ohne Ende der Veranstaltung; Sessions ohne Beginn stehen immer unter „Not scheduled yet“.
+
 - Werte, die nicht von der Sprache abhängen, gelten in allen Übersetzungen wie in der Standardsprache (`l10n_mode` `exclude`): Beginn, Ende, Zeitzone, Hauptsprache, Status, Serie, Ort, Organisierende, eigene Seite, Website, Hashtag und Tickets einer Veranstaltung; Typ, Sprache, Beginn, Dauer und Vortragende einer Session; Adresse, Koordinaten und Kontakte einer Organisation; Organisation und Rolle einer Beteiligung; Typ, Adresse und Autorin oder Autor von Berichten und Notizen. Der Upgrade-Wizard `twEvents_translationsFollowDefaultLanguage` gleicht bestehende Übersetzungen an.
 - Eine übersetzte Organisation zeigt in ihrer Sprache weiter die Veranstaltungen an ihrem Ort und die, die sie unterstützt hat.
 - Die Felder für Ort, Organisation und Serie und die Auswahl der Plugins bieten nur Datensätze der Standardsprache an, nicht ihre Übersetzungen.

@@ -9,6 +9,8 @@ services:
     exclude:
       - '../Classes/Domain/Model/*'
       - '../Classes/Domain/LocalTime.php'
+      - '../Classes/Exception.php'
+      - '../Classes/Exception/*'
 
   # The page title providers of TYPO3 are fetched from the container
   Tollwerk\TwEvents\Page\RecordTitleProvider:
@@ -16,6 +18,10 @@ services:
 
   # Sitemaps and other objects that TYPO3 creates with arguments fetch the addresses of records from the container
   Tollwerk\TwEvents\Page\RecordUris:
+    public: true
+
+  # TYPO3 creates the hooks of DataHandler with GeneralUtility::makeInstance()
+  Tollwerk\TwEvents\Hook\EventTimesHook:
     public: true
 
   # TYPO3 creates the evaluations of fields with GeneralUtility::makeInstance()

@@ -8,7 +8,12 @@ CREATE TABLE tx_twevents_event (
 	# The link to register shows unless an editor holds it back
 	show_ticket_link smallint unsigned DEFAULT '1' NOT NULL,
 	# The uid of a single page, not a list
-	page int(10) unsigned DEFAULT '0' NOT NULL
+	page int(10) unsigned DEFAULT '0' NOT NULL,
+	# Start and end as Unix timestamps, which DataHandler stores from start, end and time zone, for lists in any time
+	# zone; not in the TCA, see EventTimes
+	start_at bigint DEFAULT '253402300799' NOT NULL,
+	over_at bigint DEFAULT '0' NOT NULL,
+	KEY list (over_at, start_at)
 );
 
 CREATE TABLE tx_twevents_session (

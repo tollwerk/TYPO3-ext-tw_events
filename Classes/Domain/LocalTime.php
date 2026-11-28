@@ -18,6 +18,11 @@ namespace Tollwerk\TwEvents\Domain;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
+use InvalidArgumentException;
+use Tollwerk\TwEvents\Exception\TimeZoneException;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Times of events, which are stored as local times of their time zone
@@ -62,24 +67,54 @@ final class LocalTime
     }
 
     /**
-     * A time as the database stores it: its wall-clock time in its own time zone, without zone
+     * The time now, as the context of TYPO3 says, which the preview of the backend can set to another time
      *
-     * TYPO3 writes times to the database in the time zone of the server, so the wall-clock time is placed there.
-     *
-     * @param DateTimeImmutable $time Time in the time zone of its event
-     *
-     * @return DateTime Time to compare with stored times
+     * @return DateTimeImmutable
      */
-    public static function stored(DateTimeImmutable $time): DateTime
+    public static function now(): DateTimeImmutable
     {
-        $format = 'Y-m-d H:i:s';
-        $stored = DateTime::createFromFormat($format, $time->format($format));
+        try {
+            $now = GeneralUtility::makeInstance(Context::class)->getPropertyFromAspect('date', 'full');
+        } catch (AspectNotFoundException|InvalidArgumentException) {
+            $now = null;
+        }
 
-        return ($stored === false) ? DateTime::createFromImmutable($time) : $stored;
+        return ($now instanceof DateTimeImmutable) ? $now : new DateTimeImmutable();
+    }
+
+    /**
+     * Stop unless PHP runs in UTC
+     *
+     * TYPO3 reads and writes the stored wall-clock times in the time zone of PHP. A time in the gap of the change to
+     * summer time of that zone moves by an hour, even for an event in a zone that has the hour; in UTC there is no gap.
+     *
+     * @param string $timezone Time zone of PHP
+     *
+     * @return void
+     *
+     * @throws TimeZoneException If PHP does not run in UTC
+     */
+    public static function requireUtc(string $timezone): void
+    {
+        if (\in_array($timezone, ['UTC', 'Etc/UTC'], true)) {
+            return;
+        }
+
+        throw new TimeZoneException(
+            \sprintf(
+                'tw_events needs PHP to run in UTC, not in %s: set %s to \'UTC\'.',
+                $timezone,
+                '$GLOBALS[\'TYPO3_CONF_VARS\'][\'SYS\'][\'phpTimeZone\']',
+            ),
+            1795907001,
+        );
     }
 
     /**
      * A time zone, or the default for an unknown one
+     *
+     * Zones that exist only as a link to another, such as Europe/Kiev or US/Eastern, count; offsets such as +01:00 do
+     * not.
      *
      * @param string $timezone Identifier of the time zone
      *
@@ -87,7 +122,8 @@ final class LocalTime
      */
     public static function zone(string $timezone): DateTimeZone
     {
-        $zone = \in_array($timezone, DateTimeZone::listIdentifiers(), true) ? timezone_open($timezone) : false;
+        $known = \in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
+        $zone = $known ? timezone_open($timezone) : false;
 
         return ($zone instanceof DateTimeZone) ? $zone : new DateTimeZone(self::DEFAULT_TIMEZONE);
     }

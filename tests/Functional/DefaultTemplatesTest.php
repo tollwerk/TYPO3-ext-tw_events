@@ -15,6 +15,10 @@ declare(strict_types=1);
 
 namespace Tollwerk\TwEvents\Tests\Functional;
 
+use DateInvalidTimeZoneException;
+use DateMalformedStringException;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use Dom\Element;
 use Dom\HTMLDocument;
@@ -29,6 +33,8 @@ use Tollwerk\TwEvents\Domain\Repository\EventRepository;
 use Tollwerk\TwEvents\Domain\Repository\OrganizationRepository;
 use Tollwerk\TwEvents\Domain\Repository\PersonRepository;
 use Tollwerk\TwEvents\Domain\Repository\SessionRepository;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\DateTimeAspect;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\Uri;
@@ -112,7 +118,8 @@ final class DefaultTemplatesTest extends FunctionalTestCase
     }
 
     /**
-     * A programme of several days lists sessions without a start under a heading of their own
+     * A programme on one day lists sessions without a start under a heading of their own, even if the event lasts
+     * longer
      *
      * @return void
      *
@@ -125,7 +132,7 @@ final class DefaultTemplatesTest extends FunctionalTestCase
 
         $page = $this->render('<twc:event.part.schedule event="{event}" />', ['event' => $event], true);
 
-        self::assertSame(['Schedule', 'Monday, June 1', 'Not scheduled yet'], $this->texts($page, 'h1, h2, h3'));
+        self::assertSame(['Schedule', 'Not scheduled yet'], $this->texts($page, 'h1, h2, h3'));
         self::assertSame(
             ['schedule-2099-06-01', 'schedule-unscheduled'],
             array_map(
@@ -133,6 +140,122 @@ final class DefaultTemplatesTest extends FunctionalTestCase
                 iterator_to_array($page->querySelectorAll('.Schedule__day')),
             ),
         );
+    }
+
+    /**
+     * A programme shows its days once the sessions fall on several, even if the event names no end
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the event cannot be changed
+     */
+    public function testSessionsOnSeveralDaysShowTheDays(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_event')
+            ->update('tx_twevents_event', ['end' => null, 'sessions' => 3], ['uid' => 2]);
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_session')->insert('tx_twevents_session', [
+            'uid' => 11,
+            'pid' => 6,
+            'event' => 2,
+            'title' => 'Day two keynote',
+            'slug' => 'day-two-keynote',
+            'type' => 'talk',
+            'start' => '2099-06-02 09:00:00',
+            'duration' => 45,
+        ]);
+        $event = $this->get(EventRepository::class)->findByUid(2);
+
+        $page = $this->render('<twc:event.part.schedule event="{event}" />', ['event' => $event], true);
+
+        self::assertSame(
+            ['Schedule', 'Monday, June 1', 'Tuesday, June 2', 'Not scheduled yet'],
+            $this->texts($page, 'h1, h2, h3'),
+        );
+    }
+
+    /**
+     * Across the end of summer time, start and end each name the abbreviation of their time zone
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DateInvalidTimeZoneException If the time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    public function testRangeAcrossSummerTimeNamesBothZones(): void
+    {
+        $berlin = new DateTimeZone('Europe/Berlin');
+        $variables = [
+            'start' => new DateTimeImmutable('2099-10-24 10:00', $berlin),
+            'end' => new DateTimeImmutable('2099-10-26 18:00', $berlin),
+        ];
+
+        $page = $this->render('<twc:event.dateRange start="{start}" end="{end}" />', $variables, true);
+        self::assertSame(['CEST', 'CET'], $this->texts($page, 'abbr'));
+
+        $variables['end'] = new DateTimeImmutable('2099-10-24 18:00', $berlin);
+        $page = $this->render('<twc:event.dateRange start="{start}" end="{end}" />', $variables, true);
+        self::assertSame(['CEST'], $this->texts($page, 'abbr'));
+    }
+
+    /**
+     * An event without an end keeps its livestream until the midnight after its start
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the event cannot be changed
+     * @throws DateInvalidTimeZoneException If the time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    public function testLivestreamLastsUntilMidnightWithoutEnd(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_event')->update(
+            'tx_twevents_event',
+            ['end' => null, 'livestream_url' => 'https://stream.example.org/meetup'],
+            ['uid' => 1],
+        );
+        $berlin = new DateTimeZone('Europe/Berlin');
+
+        $this->simulateTime(new DateTimeImmutable('2019-05-15 21:00', $berlin));
+        $event = $this->get(EventRepository::class)->findByUid(1);
+        $page = $this->render('<twc:event.part.livestream event="{event}" />', ['event' => $event], true);
+        self::assertCount(1, $page->querySelectorAll('#livestream a[href="https://stream.example.org/meetup"]'));
+
+        $this->simulateTime(new DateTimeImmutable('2019-05-16 00:30', $berlin));
+        $page = $this->render('<twc:event.part.livestream event="{event}" />', ['event' => $event], true);
+        self::assertCount(0, $page->querySelectorAll('#livestream'));
+    }
+
+    /**
+     * The preview at a simulated time shows the event as it is then, with the link to register
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws DBALException If the event cannot be changed
+     * @throws DateInvalidTimeZoneException If the time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    public function testPhaseFollowsTheTimeOfTheContext(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('tx_twevents_event')->update(
+            'tx_twevents_event',
+            ['ticket_url' => 'https://tickets.example.org/meetup-8'],
+            ['uid' => 1],
+        );
+        $this->simulateTime(new DateTimeImmutable('2019-05-01 12:00', new DateTimeZone('Europe/Berlin')));
+        $event = $this->get(EventRepository::class)->findByUid(1);
+
+        $page = $this->render('<twc:event.part.tickets event="{event}" />', ['event' => $event], true);
+
+        $links = $page->querySelectorAll('.Event__ticket-link[href="https://tickets.example.org/meetup-8"]');
+        self::assertCount(1, $links);
     }
 
     /**
@@ -268,6 +391,20 @@ final class DefaultTemplatesTest extends FunctionalTestCase
         self::assertSame(['https://example.org/#part'], $this->texts($page, '.inside'));
         // The request has no site, so the event has no address and gets an id on the page
         self::assertSame('http://localhost/event#event-2', $graph->mainEntity());
+    }
+
+    /**
+     * Let the context say another time, as the preview of the backend does
+     *
+     * @param DateTimeImmutable $time Time
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If the context is missing
+     */
+    private function simulateTime(DateTimeImmutable $time): void
+    {
+        $this->get(Context::class)->setAspect('date', new DateTimeAspect($time));
     }
 
     /**

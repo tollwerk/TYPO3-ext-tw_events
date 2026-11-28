@@ -17,6 +17,7 @@ namespace Tollwerk\TwEvents\Domain\Model;
 
 use DateTime;
 use DateTimeImmutable;
+use Tollwerk\TwEvents\Domain\EventTimes;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use TYPO3\CMS\Extbase\Attribute\ORM\Lazy;
 use TYPO3\CMS\Extbase\Domain\Model\FileReference;
@@ -262,7 +263,7 @@ final class Event extends AbstractEntity
      * Whether people can register: the link is released, the event has not started yet, and it is neither cancelled
      * nor postponed
      *
-     * @param DateTimeImmutable|null $now Time, or NULL for now
+     * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
      *
      * @return boolean
      */
@@ -576,6 +577,16 @@ final class Event extends AbstractEntity
     }
 
     /**
+     * When the event is over: at its end, or without one at the midnight after its start, in its time zone
+     *
+     * @return DateTimeImmutable|null Time, or NULL without start and end
+     */
+    public function getOverDate(): ?DateTimeImmutable
+    {
+        return EventTimes::over($this->getStartDate(), $this->getEndDate());
+    }
+
+    /**
      * Whether the event is over
      *
      * @return boolean
@@ -588,17 +599,17 @@ final class Event extends AbstractEntity
     /**
      * Phase of the event at a time: "upcoming" before it starts, "running" while it lasts and "past" after it ends
      *
-     * An event without a start is upcoming, an event without an end ends when it starts.
+     * An event without a start is upcoming, an event without an end lasts until the midnight after its start.
      *
-     * @param DateTimeImmutable|null $now Time, or NULL for now
+     * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
      *
      * @return string Phase
      */
     public function getPhase(?DateTimeImmutable $now = null): string
     {
-        $now ??= new DateTimeImmutable();
+        $now ??= LocalTime::now();
         $start = $this->getStartDate();
-        $end = $this->getEndDate() ?? $start;
+        $end = $this->getOverDate();
         if (($end instanceof DateTimeImmutable) && ($end < $now)) {
             return self::PHASE_PAST;
         }
@@ -609,14 +620,14 @@ final class Event extends AbstractEntity
     /**
      * Time the event enters its next phase
      *
-     * @param DateTimeImmutable|null $now Time, or NULL for now
+     * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
      *
      * @return DateTimeImmutable|null Time, or NULL if the event is over or has no start
      */
     public function getNextPhaseChange(?DateTimeImmutable $now = null): ?DateTimeImmutable
     {
-        $now ??= new DateTimeImmutable();
-        foreach ([$this->getStartDate(), $this->getEndDate() ?? $this->getStartDate()] as $change) {
+        $now ??= LocalTime::now();
+        foreach ([$this->getStartDate(), $this->getOverDate()] as $change) {
             if (($change instanceof DateTimeImmutable) && ($change >= $now)) {
                 return $change;
             }
@@ -656,6 +667,18 @@ final class Event extends AbstractEntity
         });
 
         return $sessions;
+    }
+
+    /**
+     * Whether the sessions fall on more than one day, so that the programme shows them by day
+     *
+     * @return boolean
+     */
+    public function getIsProgrammeMultiDay(): bool
+    {
+        $days = array_map(static fn(Session $session): string => $session->getDay(), $this->getProgramme());
+
+        return \count(array_unique(array_filter($days, static fn(string $day): bool => $day !== ''))) > 1;
     }
 
     /**

@@ -16,13 +16,12 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Domain\Repository;
 
 use DateTimeImmutable;
-use Doctrine\DBAL\Exception as DBALException;
 use Override;
+use Tollwerk\TwEvents\Domain\EventTimes;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Model\Organization;
 use Tollwerk\TwEvents\Domain\Model\Person;
-use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Persistence\Generic\Qom\ConstraintInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
@@ -51,17 +50,7 @@ final class EventRepository extends Repository
      * @var array<non-empty-string, QueryInterface::ORDER_*>
      */
     #[Override]
-    protected $defaultOrderings = ['start' => QueryInterface::ORDER_DESCENDING];
-
-    /**
-     * Constructor
-     *
-     * @param ConnectionPool $connectionPool Connections, for the time zones of the events
-     */
-    public function __construct(private readonly ConnectionPool $connectionPool)
-    {
-        parent::__construct();
-    }
+    protected $defaultOrderings = ['startAt' => QueryInterface::ORDER_DESCENDING];
 
     /**
      * Find records in every folder
@@ -78,7 +67,9 @@ final class EventRepository extends Repository
     /**
      * Events of a list
      *
-     * An event is over once its end, or without one its start, has passed in its time zone, as for its phase.
+     * An event is over once its end, or without one the midnight after its start, has passed, as for its phase. Lists
+     * sort by the start as a point in time, so that events in different time zones keep their order; events without a
+     * start come last.
      *
      * @param string                 $scope  "upcoming" for events that are not over and not cancelled, soonest first;
      *                                       "cancelled" for cancelled events that are not over, soonest first; "past"
@@ -91,7 +82,6 @@ final class EventRepository extends Repository
      * @return QueryResultInterface<integer, Event>
      *
      * @throws InvalidQueryException If the query is invalid
-     * @throws DBALException If the time zones of the events cannot be read
      */
     public function findForList(
         string $scope,
@@ -101,14 +91,14 @@ final class EventRepository extends Repository
     ): QueryResultInterface {
         $query = $this->createQuery();
         $this->tagTables($query);
-        $now ??= new DateTimeImmutable();
+        $now ??= LocalTime::now();
         $constraints = [];
         if (($scope === 'upcoming') || ($scope === 'cancelled')) {
             $constraints[] = $this->overOrNot($query, $now, false);
             $constraints[] = ($scope === 'cancelled')
                 ? $query->equals('status', Event::STATUS_CANCELLED)
                 : $query->logicalNot($query->equals('status', Event::STATUS_CANCELLED));
-            $query->setOrderings(['start' => QueryInterface::ORDER_ASCENDING]);
+            $query->setOrderings(['startAt' => QueryInterface::ORDER_ASCENDING]);
         } elseif ($scope === 'past') {
             $constraints[] = $this->overOrNot($query, $now, true);
         }
@@ -142,7 +132,6 @@ final class EventRepository extends Repository
      *                                change by time
      *
      * @throws InvalidQueryException If the query is invalid
-     * @throws DBALException If the time zones of the events cannot be read
      */
     public function findNextListChange(
         string $scope,
@@ -155,7 +144,7 @@ final class EventRepository extends Repository
 
         $query = $this->createQuery();
         $this->tagTables($query);
-        $now ??= new DateTimeImmutable();
+        $now ??= LocalTime::now();
         $constraints = [$this->overOrNot($query, $now, false)];
         if ($scope === 'upcoming') {
             $constraints[] = $query->logicalNot($query->equals('status', Event::STATUS_CANCELLED));
@@ -170,7 +159,7 @@ final class EventRepository extends Repository
         // Ends in different time zones only compare as points in time
         $change = null;
         foreach ($query->matching($query->logicalAnd(...$constraints))->execute() as $event) {
-            $end = $event->getEndDate() ?? $event->getStartDate();
+            $end = $event->getOverDate();
             if ((!($end instanceof DateTimeImmutable)) || ($change instanceof DateTimeImmutable && ($end >= $change))) {
                 continue;
             }
@@ -232,10 +221,10 @@ final class EventRepository extends Repository
     }
 
     /**
-     * Events that are over, or that are not: their end, or without one their start, has passed in their time zone
+     * Events that are over, or that are not: their end, or without one the midnight after their start, has passed
      *
-     * The database holds the wall-clock times of the events, so the time compares with them in each time zone in use.
-     * Both conditions name the missing end, as the negation of a comparison with NULL matches nothing.
+     * Events store when they are over as a point in time, so events in all time zones compare with the same time. An
+     * event without start and end is never over.
      *
      * @param QueryInterface<Event> $query Query
      * @param DateTimeImmutable     $now   Time
@@ -244,47 +233,19 @@ final class EventRepository extends Repository
      * @return ConstraintInterface
      *
      * @throws InvalidQueryException If the query is invalid
-     * @throws DBALException If the time zones of the events cannot be read
      */
     private function overOrNot(QueryInterface $query, DateTimeImmutable $now, bool $over): ConstraintInterface
     {
-        $zones = [];
-        foreach ($this->timezones() as $timezone) {
-            $local = LocalTime::stored($now->setTimezone(LocalTime::zone($timezone)));
-            $zones[] = $query->logicalAnd(
-                $query->equals('timezone', $timezone),
-                $query->logicalOr(
-                    $query->logicalAnd(
-                        $query->logicalNot($query->equals('end', null)),
-                        $over ? $query->lessThan('end', $local) : $query->greaterThanOrEqual('end', $local),
-                    ),
-                    $query->logicalAnd(
-                        $query->equals('end', null),
-                        $over ? $query->lessThan('start', $local) : $query->greaterThanOrEqual('start', $local),
-                    ),
-                ),
+        $now = $now->getTimestamp();
+
+        return $over
+            ? $query->logicalAnd(
+                $query->greaterThan('overAt', EventTimes::NEVER_OVER),
+                $query->lessThan('overAt', $now),
+            )
+            : $query->logicalOr(
+                $query->equals('overAt', EventTimes::NEVER_OVER),
+                $query->greaterThanOrEqual('overAt', $now),
             );
-        }
-
-        // Without events, no event is over or not
-        return ($zones === []) ? $query->equals('uid', 0) : $query->logicalOr(...$zones);
-    }
-
-    /**
-     * Time zones of the events
-     *
-     * @return list<string>
-     *
-     * @throws DBALException If the query fails
-     */
-    private function timezones(): array
-    {
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('tx_twevents_event');
-        $queryBuilder->getRestrictions()->removeAll();
-        $timezones = $queryBuilder->selectLiteral('DISTINCT timezone')->from('tx_twevents_event')
-            ->executeQuery()
-            ->fetchFirstColumn();
-
-        return array_values(array_map(strval(...), array_filter($timezones, \is_scalar(...))));
     }
 }

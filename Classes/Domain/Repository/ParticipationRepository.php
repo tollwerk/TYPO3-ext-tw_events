@@ -45,7 +45,7 @@ final class ParticipationRepository extends Repository
      * @var array<non-empty-string, QueryInterface::ORDER_*>
      */
     #[Override]
-    protected $defaultOrderings = ['event.start' => QueryInterface::ORDER_DESCENDING];
+    protected $defaultOrderings = ['event.startAt' => QueryInterface::ORDER_DESCENDING];
 
     /**
      * Find records in every folder

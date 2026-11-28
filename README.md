@@ -12,6 +12,17 @@ composer require tollwerk/tw-events
 
 Die Fassung für ältere Versionen von TYPO3 liegt im Zweig `2.x`.
 
+PHP muss in UTC laufen, sonst bricht `tw_events` beim Start mit einer Erklärung ab:
+
+```php
+// config/system/settings.php
+'SYS' => ['phpTimeZone' => 'UTC'],
+```
+
+Beginn und Ende stehen in der Datenbank als Uhrzeit in der Zeitzone der Veranstaltung, und TYPO3 liest und schreibt sie in der Zeitzone von PHP. In einer Zone mit Sommerzeit verschiebt sich dabei jede Uhrzeit in der Stunde der Umstellung um eine Stunde, auch bei einer Veranstaltung in einer Zone, die diese Stunde hat; UTC hat keine Umstellung.
+
+Nach einem Update speichert der Upgrade-Wizard `twEvents_eventTimes` für bestehende Veranstaltungen, wann sie beginnen und vorbei sind. Die Listen filtern und sortieren danach; DataHandler hält die Werte beim Speichern aktuell. Wer Veranstaltungen an DataHandler vorbei in die Datenbank schreibt, etwa bei einem Import, lässt den Wizard danach erneut laufen.
+
 Nach einem Update gleicht der Upgrade-Wizard `twEvents_translationsFollowDefaultLanguage` bestehende Übersetzungen an: Beginn, Status, Ort, Adressen, Vortragende und andere Werte, die nicht von der Sprache abhängen, kommen dann aus der Standardsprache.
 
 ## Komponenten

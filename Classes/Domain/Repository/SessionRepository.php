@@ -45,7 +45,11 @@ final class SessionRepository extends Repository
      * @var array<non-empty-string, QueryInterface::ORDER_*>
      */
     #[Override]
-    protected $defaultOrderings = ['start' => QueryInterface::ORDER_DESCENDING];
+    protected $defaultOrderings = [
+        // Events in different time zones compare by the start as a point in time, sessions of one event by theirs
+        'event.startAt' => QueryInterface::ORDER_DESCENDING,
+        'start' => QueryInterface::ORDER_DESCENDING,
+    ];
 
     /**
      * Find records in every folder

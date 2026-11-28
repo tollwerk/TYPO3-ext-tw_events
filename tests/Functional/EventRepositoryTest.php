@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerExceptionInterface;
 use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Repository\EventRepository;
+use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -66,6 +67,9 @@ final class EventRepositoryTest extends FunctionalTestCase
      * Set up the events: Meetup #8 is over, Summit 2099 is cancelled and ends on 2 June 2099 at 18:00
      *
      * @return void
+     *
+     * @throws ContainerExceptionInterface If the wizard is not available
+     * @throws DBALException If the events cannot be read or written
      */
     #[Override]
     protected function setUp(): void
@@ -74,6 +78,7 @@ final class EventRepositoryTest extends FunctionalTestCase
         // The repository runs outside of a request; a request left by another test would make it a frontend query
         unset($GLOBALS['TYPO3_REQUEST']);
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Frontend.csv');
+        $this->storeEventTimes();
     }
 
     /**
@@ -128,8 +133,14 @@ final class EventRepositoryTest extends FunctionalTestCase
                 ['Without end', 'In New York'],
                 ['Meetup #8'],
             ],
-            'after the start of an event without end' => [
-                '2030-03-01 18:30',
+            'while an event without end lasts until midnight' => [
+                '2030-03-01 23:30',
+                'Europe/Berlin',
+                ['Without end', 'In New York'],
+                ['Meetup #8'],
+            ],
+            'after the midnight after the start of an event without end' => [
+                '2030-03-02 00:30',
                 'Europe/Berlin',
                 ['In New York'],
                 ['Without end', 'Meetup #8'],
@@ -150,7 +161,7 @@ final class EventRepositoryTest extends FunctionalTestCase
     }
 
     /**
-     * An event is over once its end, or without one its start, has passed in its time zone, as for its phase
+     * An event is over once its end, or without one the midnight after its start, has passed, as for its phase
      *
      * @param string       $now      Time
      * @param string       $timezone Time zone of the time
@@ -179,7 +190,7 @@ final class EventRepositoryTest extends FunctionalTestCase
         self::assertSame($upcoming, $this->titles($repository->findForList('upcoming', [], 0, $time)));
         self::assertSame($past, $this->titles($repository->findForList('past', [], 0, $time)));
         foreach ($repository->findForList('upcoming', [], 0, $time) as $event) {
-            self::assertSame('upcoming', $event->getPhase($time));
+            self::assertNotSame('past', $event->getPhase($time));
         }
     }
 
@@ -199,9 +210,54 @@ final class EventRepositoryTest extends FunctionalTestCase
         $berlin = new DateTimeZone('Europe/Berlin');
 
         $change = $repository->findNextListChange('upcoming', [], new DateTimeImmutable('2030-03-01 17:00', $berlin));
-        self::assertSame('2030-03-01T18:00:00+01:00', $change?->format('c'));
+        self::assertSame('2030-03-02T00:00:00+01:00', $change?->format('c'));
         $change = $repository->findNextListChange('upcoming', [], new DateTimeImmutable('2030-03-02 21:30', $berlin));
         self::assertSame('2030-03-02T21:00:00-05:00', $change?->format('c'));
+    }
+
+    /**
+     * Upcoming events sort by when they start, also across time zones; events without start and end are upcoming,
+     * after all others
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If the repository is not available
+     * @throws InvalidQueryException If the query is invalid
+     * @throws DBALException If the events cannot be added
+     * @throws DateInvalidTimeZoneException If a time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    public function testUpcomingEventsSortByTheirStartInAnyTimeZone(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable('tx_twevents_event');
+        $events = [
+            [20, 'Summer party, date to follow', null, 'Europe/Berlin'],
+            [21, 'Berlin meetup', '2030-12-03 18:30:00', 'Europe/Berlin'],
+            [22, 'Turku meetup', '2030-12-03 19:00:00', 'Europe/Helsinki'],
+        ];
+        foreach ($events as [$uid, $title, $start, $timezone]) {
+            $connection->insert('tx_twevents_event', [
+                'uid' => $uid,
+                'pid' => 6,
+                'title' => $title,
+                'slug' => 'event-' . $uid,
+                'start' => $start,
+                'end' => null,
+                'timezone' => $timezone,
+            ]);
+        }
+        $this->storeEventTimes();
+        $time = new DateTimeImmutable('2030-12-01 12:00', new DateTimeZone('Europe/Berlin'));
+        $repository = $this->get(EventRepository::class);
+
+        // Turku starts at 17:00 UTC, Berlin at 17:30 UTC
+        self::assertSame(
+            ['Turku meetup', 'Berlin meetup', 'Summer party, date to follow'],
+            $this->titles($repository->findForList('upcoming', [], 0, $time)),
+        );
+        self::assertSame(['Turku meetup'], $this->titles($repository->findForList('upcoming', [], 1, $time)));
+        $past = $this->titles($repository->findForList('past', [], 0, $time));
+        self::assertNotContains('Summer party, date to follow', $past);
     }
 
     /**
@@ -211,6 +267,7 @@ final class EventRepositoryTest extends FunctionalTestCase
      * @return void
      *
      * @throws DBALException If the events cannot be added
+     * @throws ContainerExceptionInterface If the wizard is not available
      */
     private function addEventsInTimeZones(): void
     {
@@ -233,6 +290,20 @@ final class EventRepositoryTest extends FunctionalTestCase
             'end' => '2030-03-02 21:00:00',
             'timezone' => 'America/New_York',
         ]);
+        $this->storeEventTimes();
+    }
+
+    /**
+     * Store when the events start and are over, as DataHandler does when it saves them
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If the wizard is not available
+     * @throws DBALException If the events cannot be read or written
+     */
+    private function storeEventTimes(): void
+    {
+        $this->get(EventTimesUpgradeWizard::class)->executeUpdate();
     }
 
     /**
