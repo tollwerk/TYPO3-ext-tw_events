@@ -1226,16 +1226,16 @@
         },
         {
             "name": "jkphl/antibot",
-            "version": "v2.2.1",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jkphl/antibot.git",
-                "reference": "682c595b9aac41954f67200fa66473eaa69d41e0"
+                "reference": "fdb3c87e73ee83679a3e654f5c1534a952dc748e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jkphl/antibot/zipball/682c595b9aac41954f67200fa66473eaa69d41e0",
-                "reference": "682c595b9aac41954f67200fa66473eaa69d41e0",
+                "url": "https://api.github.com/repos/jkphl/antibot/zipball/fdb3c87e73ee83679a3e654f5c1534a952dc748e",
+                "reference": "fdb3c87e73ee83679a3e654f5c1534a952dc748e",
                 "shasum": ""
             },
             "require": {
@@ -1285,8 +1285,8 @@
                 "issues": "https://github.com/jkphl/antibot/issues",
                 "source": "https://github.com/jkphl/antibot"
             },
-            "time": "2026-11-27T15:20:11+00:00",
-            "published-time": "2026-11-27T15:26:15+00:00"
+            "time": "2026-11-28T17:01:17+00:00",
+            "published-time": "2026-11-28T17:01:26+00:00"
         },
         {
             "name": "lolli42/finediff",
@@ -5994,12 +5994,12 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-accounts.git",
-                "reference": "04e1b2fba36918ed469f5a555202ed15ded2c73c"
+                "reference": "4c0e859c4179f1ba8a1ee89be0dbc2229efd9596"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=04e1b2fba36918ed469f5a555202ed15ded2c73c",
-                "reference": "04e1b2fba36918ed469f5a555202ed15ded2c73c",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=4c0e859c4179f1ba8a1ee89be0dbc2229efd9596",
+                "reference": "4c0e859c4179f1ba8a1ee89be0dbc2229efd9596",
                 "shasum": ""
             },
             "require": {
@@ -6062,7 +6062,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/issues"
             },
-            "time": "2026-11-28T14:41:22+01:00"
+            "time": "2026-11-28T20:30:41+01:00"
         },
         {
             "name": "tollwerk/tw-antibot",
@@ -6070,16 +6070,16 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-antibot.git",
-                "reference": "23b4018d03948f2b36752d487fdbc2b2b4d03a6d"
+                "reference": "e4629f0fee36b04655f82f2119754a696f026068"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-antibot/repository/archive.zip?sha=23b4018d03948f2b36752d487fdbc2b2b4d03a6d",
-                "reference": "23b4018d03948f2b36752d487fdbc2b2b4d03a6d",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-antibot/repository/archive.zip?sha=e4629f0fee36b04655f82f2119754a696f026068",
+                "reference": "e4629f0fee36b04655f82f2119754a696f026068",
                 "shasum": ""
             },
             "require": {
-                "jkphl/antibot": "^2.2.1",
+                "jkphl/antibot": "^3.0",
                 "php": "^8.5",
                 "psr/http-message": "^2.0",
                 "psr/log": "^3.0",
@@ -6145,7 +6145,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-antibot/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-antibot/-/issues"
             },
-            "time": "2026-11-27T20:11:51+01:00"
+            "time": "2026-11-28T18:02:13+01:00"
         },
         {
             "name": "tollwerk/tw-base",
@@ -6227,15 +6227,17 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-fields.git",
-                "reference": "a5a7688e46328297f7d81a79c7ba45ab6897cf17"
+                "reference": "f4b92bc9db6c1983b5a30367d9ed3834de6bde2b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-fields/repository/archive.zip?sha=a5a7688e46328297f7d81a79c7ba45ab6897cf17",
-                "reference": "a5a7688e46328297f7d81a79c7ba45ab6897cf17",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-fields/repository/archive.zip?sha=f4b92bc9db6c1983b5a30367d9ed3834de6bde2b",
+                "reference": "f4b92bc9db6c1983b5a30367d9ed3834de6bde2b",
                 "shasum": ""
             },
             "require": {
+                "egulias/email-validator": "^4.0",
+                "ext-intl": "*",
                 "php": "^8.5",
                 "tollwerk/tw-base": "^14.0",
                 "typo3/cms-core": "^14.3",
@@ -6290,7 +6292,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-fields/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-fields/-/issues"
             },
-            "time": "2026-11-27T14:46:26+01:00"
+            "time": "2026-11-28T15:36:12+01:00"
         },
         {
             "name": "typo3/class-alias-loader",
@@ -13373,12 +13375,12 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/guidelines.git",
-                "reference": "f332805f5fcad46045fa13d0abfe975e715b700a"
+                "reference": "9f231dcea115426c972ab218f40286de4a5f8a1a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Fguidelines/repository/archive.zip?sha=f332805f5fcad46045fa13d0abfe975e715b700a",
-                "reference": "f332805f5fcad46045fa13d0abfe975e715b700a",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Fguidelines/repository/archive.zip?sha=9f231dcea115426c972ab218f40286de4a5f8a1a",
+                "reference": "9f231dcea115426c972ab218f40286de4a5f8a1a",
                 "shasum": ""
             },
             "require": {
@@ -13447,7 +13449,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/guidelines/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/guidelines/-/issues"
             },
-            "time": "2026-11-25T20:28:51+01:00"
+            "time": "2026-11-28T21:14:57+01:00"
         },
         {
             "name": "tomasvotruba/type-coverage",

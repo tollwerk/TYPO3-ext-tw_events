@@ -20,7 +20,10 @@ return [
         'default' => [
             'label' => 'Default',
             'arguments' => [
-                'events' => [['record' => 'tx_twevents_event', 'uid' => 3], ['record' => 'tx_twevents_event', 'uid' => 1]],
+                'events' => [
+                    ['record' => 'tx_twevents_event', 'uid' => 3],
+                    ['record' => 'tx_twevents_event', 'uid' => 1],
+                ],
             ],
         ],
         'empty' => [

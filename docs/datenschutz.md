@@ -1,0 +1,23 @@
+# Datenschutz
+
+`tw_events` speichert selbst keine Konten. Personen sind Website-Benutzer aus [`tw-accounts`](https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts); `tw_events` verknüpft sie mit Veranstaltungen und veröffentlicht ihre Profile. Was `tw-accounts` über eine Person speichert und wie es Konten löscht, steht in dessen `docs/datenschutz.md`.
+
+## Verknüpfungen mit Personen
+
+- **Vortragende** einer Session (`tx_twevents_session_speaker_mm`) und **Organisierende** einer Veranstaltung (`tx_twevents_event_organizer_mm`), von der Redaktion im Backend gesetzt.
+- **Autorinnen und Autoren** von Berichten (`tx_twevents_coverage`) und Notizen (`tx_twevents_note`): ein Verweis auf die Person oder ein Name als Text in `author_name`.
+- **Organisationen** (`tx_twevents_organization`) mit Name, Anschrift, Koordinaten, Website, Mailadresse, Telefonnummer und Profilen in sozialen Netzwerken. Das sind meist Firmen und Vereine; ist eine Organisation eine Einzelperson, sind es ihre Daten.
+
+## Was öffentlich wird
+
+Eine Person hat eine öffentliche Profilseite und steht in der Liste der Personen, wenn sie in einer sichtbaren Session spricht, eine sichtbare Veranstaltung organisiert oder in `tw-accounts` „Öffentliches Profil“ gewählt hat. Dann zeigen die Seiten ihren Namen und, je nach den Einstellungen der Site (`twEvents.hosts.*`, `twEvents.speakers.*`), ihr Foto, ihre Texte und die Links zu Website und sozialen Netzwerken, nie ihre Mailadresse. Das JSON-LD der Seiten nennt Name, Adresse der Profilseite, Kurzbeschreibung, Foto und dieselben Links (`sameAs`). Berichte und Notizen nennen ihre Autorin oder ihren Autor mit Namen. Organisationen zeigen die Angaben, die die Einstellungen `twEvents.sponsors.*` vorsehen.
+
+Zweck ist das Programm einer Veranstaltung: wer spricht, wer organisiert, wer berichtet. Die Redaktion entscheidet, wen sie verknüpft; die Person selbst entscheidet in `tw-accounts` über die Inhalte ihres Profils.
+
+## Löschen
+
+Löscht eine Person ihr Konto, fragt `tw-accounts` mit dem Event `KeepProfileEvent`, ob ihr Profil bleibt. `tw_events` behält es, solange die Person in einer Session spricht, eine Veranstaltung organisiert oder einen Bericht oder eine Notiz geschrieben hat, auch in versteckten Datensätzen; dann bleibt das Profil ohne Konto. Sonst löscht `tw-accounts` das Profil, und `tw_events` entfernt mit `AccountDeletedEvent` die Verweise aus gelöschten Datensätzen: die Verknüpfungen als Vortragende und Organisierende und den Verweis auf die Autorin oder den Autor. Weitergehende Löschwünsche, etwa das Entfernen aus einem vergangenen Programm, erfüllt die Redaktion im Backend.
+
+## Log
+
+`tw_events` schreibt keine personenbezogenen Daten in das Log.

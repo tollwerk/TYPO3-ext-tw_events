@@ -6,12 +6,15 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Hinzugefügt
 
+- `docs/datenschutz.md` nennt die Verknüpfungen mit Personen, was davon öffentlich wird und was beim Löschen eines Kontos geschieht.
+- Das Site-Set beschriftet sich und seine Einstellungen in `labels.xlf`, englisch und deutsch.
 - Deutsche Übersetzungen für das Frontend, das Backend und die Plugins.
 - Fluid-Komponenten unter `twc:event.*` mit der Priorität 40 und Beispielen für jede; die Templates der Plugins setzen sie zusammen, die Partials entfallen. Eine Website ersetzt das Markup jetzt je Komponente statt je Template.
 - Löscht eine Person ihr Konto in `tw_accounts`, bleibt ihr Profil über `KeepProfileEvent`, wenn sie in einer Session spricht, eine Veranstaltung organisiert oder einen Bericht oder eine Notiz geschrieben hat; über `AccountDeletedEvent` verschwinden die Verweise einer gelöschten Person aus gelöschten Datensätzen.
 
 ### Geändert
 
+- Die guidelines auf c1f5694 und weiter auf 9f231dc nachgezogen: phpcs, PHPStan, Rector und PHP-CS-Fixer prüfen auch `ext_localconf.php` und die Beispiele der Komponenten.
 - Neu geschrieben für TYPO3 14, bisher als Pfad-Paket in der Website des Accessibility Club entwickelt. Die Fassung davor liegt im Zweig `2.x`.
 - Das Foto einer Person zeigt den Zuschnitt `square` aus `tw_accounts`, die ganze Fotografie nur ohne Zuschnitt.
 - Die IDs von Listen und Datensätzen ohne eigene Seite im JSON-LD gehen von der Adresse aus, die `PageUri` von `tw_base` mit dem Router baut, wie die IDs der Templates; so passen sie zueinander, auch wenn die erste Anfrage nach dem Leeren des Caches einen Schrägstrich am Ende oder `?id=` hatte.

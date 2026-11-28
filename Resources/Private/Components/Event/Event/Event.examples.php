@@ -21,7 +21,16 @@ return [
             'label' => 'Past event',
             'arguments' => [
                 'event' => ['record' => 'tx_twevents_event', 'uid' => 1],
-                'parts' => ['basics', 'description', 'schedule', 'speakers', 'organizers', 'participations', 'location', 'coverage'],
+                'parts' => [
+                    'basics',
+                    'description',
+                    'schedule',
+                    'speakers',
+                    'organizers',
+                    'participations',
+                    'location',
+                    'coverage',
+                ],
                 'hasPart' => ['location' => 1],
             ],
         ],

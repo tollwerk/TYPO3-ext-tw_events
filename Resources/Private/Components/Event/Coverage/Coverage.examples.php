@@ -20,7 +20,10 @@ return [
         'default' => [
             'label' => 'Slides and a recap',
             'arguments' => [
-                'coverage' => [['record' => 'tx_twevents_coverage', 'uid' => 1], ['record' => 'tx_twevents_coverage', 'uid' => 2]],
+                'coverage' => [
+                    ['record' => 'tx_twevents_coverage', 'uid' => 1],
+                    ['record' => 'tx_twevents_coverage', 'uid' => 2],
+                ],
             ],
         ],
     ],

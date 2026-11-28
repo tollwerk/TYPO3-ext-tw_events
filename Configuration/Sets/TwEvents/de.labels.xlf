@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:tw_events/Configuration/Sets/TwEvents/labels.xlf" product-name="tw_events">
+        <header/>
+        <body>
+            <trans-unit id="label" resname="label">
+                <source>Events</source>
+                <target state="translated">Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents" resname="categories.twEvents">
+                <source>Events</source>
+                <target state="translated">Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.parts" resname="categories.twEvents.parts">
+                <source>Parts of an event by phase</source>
+                <target state="translated">Teile einer Veranstaltung nach Phase</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.hosts" resname="categories.twEvents.hosts">
+                <source>Hosts of an event</source>
+                <target state="translated">Gastgebende einer Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.speakers" resname="categories.twEvents.speakers">
+                <source>Speakers of an event and a session</source>
+                <target state="translated">Vortragende einer Veranstaltung und einer Session</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.sponsors" resname="categories.twEvents.sponsors">
+                <source>Sponsors of an event</source>
+                <target state="translated">Sponsoren einer Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.parts.upcoming" resname="settings.twEvents.parts.upcoming">
+                <source>Before the event</source>
+                <target state="translated">Vor der Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.parts.upcoming" resname="settings.description.twEvents.parts.upcoming">
+                <source>Parts that an event plugin without a choice of parts shows before the event starts, in their order: basics, description, tickets, livestream, schedule, coverage, downloads, speakers, location, organizers, participations</source>
+                <target state="translated">Teile, die ein Plugin für Veranstaltungen ohne Auswahl der Teile zeigt, bevor die Veranstaltung beginnt, in ihrer Reihenfolge: basics, description, tickets, livestream, schedule, coverage, downloads, speakers, location, organizers, participations</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.parts.running" resname="settings.twEvents.parts.running">
+                <source>While the event lasts</source>
+                <target state="translated">Während der Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.parts.running" resname="settings.description.twEvents.parts.running">
+                <source>Parts that an event plugin without a choice of parts shows while the event lasts, in their order</source>
+                <target state="translated">Teile, die ein Plugin für Veranstaltungen ohne Auswahl der Teile zeigt, während die Veranstaltung läuft, in ihrer Reihenfolge</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.parts.past" resname="settings.twEvents.parts.past">
+                <source>After the event</source>
+                <target state="translated">Nach der Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.parts.past" resname="settings.description.twEvents.parts.past">
+                <source>Parts that an event plugin without a choice of parts shows after the event ends, in their order</source>
+                <target state="translated">Teile, die ein Plugin für Veranstaltungen ohne Auswahl der Teile zeigt, nachdem die Veranstaltung endet, in ihrer Reihenfolge</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.hosts.photo" resname="settings.twEvents.hosts.photo">
+                <source>Photo</source>
+                <target state="translated">Foto</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.hosts.photo" resname="settings.description.twEvents.hosts.photo">
+                <source>Whether the hosts show their photo</source>
+                <target state="translated">Ob die Gastgebenden ihr Foto zeigen</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.hosts.texts" resname="settings.twEvents.hosts.texts">
+                <source>Texts</source>
+                <target state="translated">Texte</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.hosts.texts" resname="settings.description.twEvents.hosts.texts">
+                <source>Texts of the hosts, in their order: summary, teaser, biography</source>
+                <target state="translated">Texte der Gastgebenden, in ihrer Reihenfolge: summary, teaser, biography</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.hosts.contacts" resname="settings.twEvents.hosts.contacts">
+                <source>Addresses</source>
+                <target state="translated">Adressen</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.hosts.contacts" resname="settings.description.twEvents.hosts.contacts">
+                <source>Addresses of the hosts, in their order: website, mastodon, linkedin, github, twitter, facebook, instagram</source>
+                <target state="translated">Adressen der Gastgebenden, in ihrer Reihenfolge: website, mastodon, linkedin, github, twitter, facebook, instagram</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.speakers.photo" resname="settings.twEvents.speakers.photo">
+                <source>Photo</source>
+                <target state="translated">Foto</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.speakers.photo" resname="settings.description.twEvents.speakers.photo">
+                <source>Whether the speakers show their photo</source>
+                <target state="translated">Ob die Vortragenden ihr Foto zeigen</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.speakers.texts" resname="settings.twEvents.speakers.texts">
+                <source>Texts</source>
+                <target state="translated">Texte</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.speakers.texts" resname="settings.description.twEvents.speakers.texts">
+                <source>Texts of the speakers, in their order: summary, teaser, biography</source>
+                <target state="translated">Texte der Vortragenden, in ihrer Reihenfolge: summary, teaser, biography</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.speakers.contacts" resname="settings.twEvents.speakers.contacts">
+                <source>Addresses</source>
+                <target state="translated">Adressen</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.speakers.contacts" resname="settings.description.twEvents.speakers.contacts">
+                <source>Addresses of the speakers, in their order: website, mastodon, linkedin, github, twitter, facebook, instagram</source>
+                <target state="translated">Adressen der Vortragenden, in ihrer Reihenfolge: website, mastodon, linkedin, github, twitter, facebook, instagram</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.sponsors.logo" resname="settings.twEvents.sponsors.logo">
+                <source>Logo</source>
+                <target state="translated">Logo</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.sponsors.logo" resname="settings.description.twEvents.sponsors.logo">
+                <source>Whether the sponsors show their logo</source>
+                <target state="translated">Ob die Sponsoren ihr Logo zeigen</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.sponsors.address" resname="settings.twEvents.sponsors.address">
+                <source>Address</source>
+                <target state="translated">Anschrift</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.sponsors.address" resname="settings.description.twEvents.sponsors.address">
+                <source>Whether the sponsors show their address</source>
+                <target state="translated">Ob die Sponsoren ihre Anschrift zeigen</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.sponsors.contacts" resname="settings.twEvents.sponsors.contacts">
+                <source>Addresses</source>
+                <target state="translated">Adressen</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.sponsors.contacts" resname="settings.description.twEvents.sponsors.contacts">
+                <source>Addresses of the sponsors, in their order: website, email, phone, mastodon, linkedin, twitter, facebook</source>
+                <target state="translated">Adressen der Sponsoren, in ihrer Reihenfolge: website, email, phone, mastodon, linkedin, twitter, facebook</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.sponsors.description" resname="settings.twEvents.sponsors.description">
+                <source>Description</source>
+                <target state="translated">Beschreibung</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.sponsors.description" resname="settings.description.twEvents.sponsors.description">
+                <source>Whether the sponsors show their description</source>
+                <target state="translated">Ob die Sponsoren ihre Beschreibung zeigen</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
