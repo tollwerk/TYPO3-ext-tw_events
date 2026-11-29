@@ -13,6 +13,8 @@
 
 declare(strict_types=1);
 
+use Tollwerk\TwEvents\Tca\MilestoneItems;
+use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') || die();
@@ -37,3 +39,29 @@ foreach (
         $flexForm,
     );
 }
+
+// Content on the page of an event shows from one of its points in time until another, see MilestoneItems
+$visibility = static fn(string $edge): array => [
+    'exclude' => true,
+    'label' => 'tw_events.db:tt_content.tx_twevents_visible_' . $edge,
+    'description' => 'tw_events.db:tt_content.tx_twevents_visible_' . $edge . '.description',
+    'config' => [
+        'type' => 'select',
+        'renderType' => 'selectSingle',
+        'items' => [
+            ['label' => '', 'value' => ''],
+        ],
+        'itemsProcFunc' => MilestoneItems::class . '->addItems',
+        'default' => '',
+    ],
+];
+ExtensionManagementUtility::addTCAcolumns('tt_content', [
+    'tx_twevents_visible_from' => $visibility('from'),
+    'tx_twevents_visible_until' => $visibility('until'),
+]);
+ExtensionManagementUtility::addFieldsToPalette(
+    'tt_content',
+    'access',
+    '--linebreak--, tx_twevents_visible_from, tx_twevents_visible_until',
+    'after:endtime',
+);

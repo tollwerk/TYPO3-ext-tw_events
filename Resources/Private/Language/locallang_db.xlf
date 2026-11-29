@@ -57,6 +57,9 @@
             <trans-unit id="tabs.location" resname="tabs.location">
                 <source>Location</source>
             </trans-unit>
+            <trans-unit id="tabs.milestones" resname="tabs.milestones">
+                <source>Points in time</source>
+            </trans-unit>
             <trans-unit id="tabs.programme" resname="tabs.programme">
                 <source>Programme</source>
             </trans-unit>
@@ -65,6 +68,30 @@
             </trans-unit>
             <trans-unit id="tabs.tickets" resname="tabs.tickets">
                 <source>Tickets</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visibility.end" resname="tt_content.tx_twevents_visibility.end">
+                <source>End</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visibility.event" resname="tt_content.tx_twevents_visibility.event">
+                <source>Event</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visibility.start" resname="tt_content.tx_twevents_visibility.start">
+                <source>Start</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visibility.unset" resname="tt_content.tx_twevents_visibility.unset">
+                <source>not set at this event</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visible_from" resname="tt_content.tx_twevents_visible_from">
+                <source>Visible from</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visible_from.description" resname="tt_content.tx_twevents_visible_from.description">
+                <source>Only on the page of an event: the content shows from this point in time on. Empty: from the start.</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visible_until" resname="tt_content.tx_twevents_visible_until">
+                <source>Visible until</source>
+            </trans-unit>
+            <trans-unit id="tt_content.tx_twevents_visible_until.description" resname="tt_content.tx_twevents_visible_until.description">
+                <source>Only on the page of an event: the content disappears at this point in time. Empty: never.</source>
             </trans-unit>
             <trans-unit id="twitter" resname="twitter">
                 <source>X (Twitter)</source>
@@ -192,8 +219,50 @@
             <trans-unit id="tx_twevents_event.main_language.site" resname="tx_twevents_event.main_language.site">
                 <source>Language of the site</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_event.milestones" resname="tx_twevents_event.milestones">
+                <source>Points in time</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_event.milestones.description" resname="tx_twevents_event.milestones.description">
+                <source>Content on the page of the event shows relative to these, for example from the start of ticket sales until the start of the event. The start and end of the event count without an entry.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_event.milestones.new" resname="tx_twevents_event.milestones.new">
+                <source>Add point in time</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_event.title" resname="tx_twevents_event.title">
                 <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone" resname="tx_twevents_milestone">
+                <source>Point in time</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.end" resname="tx_twevents_milestone.end">
+                <source>End</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.end.description" resname="tx_twevents_milestone.end.description">
+                <source>Local time at the event, in its time zone. Without an end, it lasts indefinitely.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind" resname="tx_twevents_milestone.kind">
+                <source>Kind</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind.announcement" resname="tx_twevents_milestone.kind.announcement">
+                <source>Announcement</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind.call_for_proposals" resname="tx_twevents_milestone.kind.call_for_proposals">
+                <source>Call for Proposals</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind.call_for_workshops" resname="tx_twevents_milestone.kind.call_for_workshops">
+                <source>Call for Workshops</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind.custom" resname="tx_twevents_milestone.kind.custom">
+                <source>Other, with its own name</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.kind.tickets" resname="tx_twevents_milestone.kind.tickets">
+                <source>Ticket sales</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.start" resname="tx_twevents_milestone.start">
+                <source>Start</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_milestone.title" resname="tx_twevents_milestone.title">
+                <source>Name</source>
             </trans-unit>
             <trans-unit id="tx_twevents_note" resname="tx_twevents_note">
                 <source>Note</source>

@@ -26,3 +26,15 @@ CREATE TABLE tx_twevents_organization (
 	latitude decimal(9,6) DEFAULT NULL,
 	longitude decimal(9,6) DEFAULT NULL
 );
+
+CREATE TABLE tx_twevents_milestone (
+	# A value of MilestoneKind
+	kind varchar(32) DEFAULT 'announcement' NOT NULL,
+	KEY event (event, sys_language_uid)
+);
+
+CREATE TABLE tt_content (
+	# A point in time of the event on the page and its edge, such as "tickets.start", see MilestoneItems
+	tx_twevents_visible_from varchar(64) DEFAULT '' NOT NULL,
+	tx_twevents_visible_until varchar(64) DEFAULT '' NOT NULL
+);

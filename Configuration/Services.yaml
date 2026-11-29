@@ -24,6 +24,10 @@ services:
   Tollwerk\TwEvents\Hook\EventTimesHook:
     public: true
 
+  # TYPO3 creates the item processors of fields with GeneralUtility::makeInstance()
+  Tollwerk\TwEvents\Tca\MilestoneItems:
+    public: true
+
   # TYPO3 creates the evaluations of fields with GeneralUtility::makeInstance()
   Tollwerk\TwEvents\Tca\LatitudeEvaluation:
     public: true

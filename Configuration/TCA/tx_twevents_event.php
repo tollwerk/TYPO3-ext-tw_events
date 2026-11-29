@@ -42,6 +42,8 @@ return [
                 --div--;core.form.tabs:general,
                     --palette--;;name, --palette--;;address, --palette--;;schedule, --palette--;;state,
                     summary, description,
+                --div--;tw_events.db:tabs.milestones,
+                    milestones,
                 --div--;tw_events.db:tabs.location,
                     location, location_description,
                 --div--;tw_events.db:tabs.organizers,
@@ -189,6 +191,19 @@ return [
             'config' => [
                 'type' => 'text',
                 'enableRichtext' => true,
+            ],
+        ],
+        'milestones' => [
+            'label' => 'tw_events.db:tx_twevents_event.milestones',
+            'description' => 'tw_events.db:tx_twevents_event.milestones.description',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_twevents_milestone',
+                'foreign_field' => 'event',
+                'foreign_default_sortby' => 'start ASC',
+                'appearance' => [
+                    'newRecordLinkTitle' => 'tw_events.db:tx_twevents_event.milestones.new',
+                ],
             ],
         ],
         'location' => [
