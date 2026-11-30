@@ -17,6 +17,7 @@ namespace Tollwerk\TwEvents\Tca;
 
 use Doctrine\DBAL\Exception as DBALException;
 use Tollwerk\TwEvents\Domain\MilestoneKind;
+use Tollwerk\TwEvents\Domain\MilestoneRecords;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
@@ -67,8 +68,13 @@ final readonly class MilestoneItems
      *
      * @param ConnectionPool         $connectionPool Database
      * @param LanguageServiceFactory $languages      Languages of the backend
+     * @param MilestoneRecords       $records        Points in time of the events
      */
-    public function __construct(private ConnectionPool $connectionPool, private LanguageServiceFactory $languages) {}
+    public function __construct(
+        private ConnectionPool $connectionPool,
+        private LanguageServiceFactory $languages,
+        private MilestoneRecords $records,
+    ) {}
 
     /**
      * Add the start and end of every point in time to the items of the field
@@ -186,7 +192,7 @@ final readonly class MilestoneItems
         }
 
         return [
-            'uid' => self::int($row['uid'] ?? 0),
+            'uid' => $this->int($row['uid'] ?? 0),
             'start' => self::time($row['start'] ?? null),
             'end' => self::time($row['end'] ?? null),
         ];
@@ -203,24 +209,13 @@ final readonly class MilestoneItems
      */
     private function milestones(int $event): array
     {
-        $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_milestone');
-        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $rows = $query->select('uid', 'kind', 'title', 'start', 'end')->from('tx_twevents_milestone')
-            ->where(
-                $query->expr()->eq('event', $query->createNamedParameter($event, Connection::PARAM_INT)),
-                $query->expr()->eq('sys_language_uid', $query->createNamedParameter(0, Connection::PARAM_INT)),
-            )
-            ->orderBy('start')
-            ->executeQuery()
-            ->fetchAllAssociative();
-
-        return array_map(static fn(array $row): array => [
-            'uid' => self::int($row['uid'] ?? 0),
-            'kind' => \is_string($row['kind'] ?? null) ? $row['kind'] : '',
-            'title' => \is_string($row['title'] ?? null) ? $row['title'] : '',
-            'start' => self::time($row['start'] ?? null),
-            'end' => self::time($row['end'] ?? null),
-        ], $rows);
+        return array_map(static fn(array $milestone): array => [
+            'uid' => $milestone['uid'],
+            'kind' => $milestone['kind'],
+            'title' => $milestone['title'],
+            'start' => self::time($milestone['start']),
+            'end' => self::time($milestone['end']),
+        ], $this->records->of([$event]));
     }
 
     /**
@@ -230,7 +225,7 @@ final readonly class MilestoneItems
      *
      * @return integer Integer, 0 if the value is none
      */
-    private static function int(mixed $value): int
+    private function int(mixed $value): int
     {
         return is_numeric($value) ? (int) $value : 0;
     }

@@ -44,6 +44,8 @@ return [
                     summary, description,
                 --div--;tw_events.db:tabs.milestones,
                     milestones,
+                --div--;tw_events.db:tabs.calls,
+                    calls,
                 --div--;tw_events.db:tabs.location,
                     location, location_description,
                 --div--;tw_events.db:tabs.organizers,
@@ -204,6 +206,21 @@ return [
                 'foreign_default_sortby' => 'start ASC',
                 'appearance' => [
                     'newRecordLinkTitle' => 'tw_events.db:tx_twevents_event.milestones.new',
+                ],
+            ],
+        ],
+        'calls' => [
+            'l10n_mode' => 'exclude',
+            'label' => 'tw_events.db:tx_twevents_event.calls',
+            'description' => 'tw_events.db:tx_twevents_event.calls.description',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_twevents_call',
+                'foreign_field' => 'event',
+                'foreign_default_sortby' => 'start ASC',
+                'appearance' => [
+                    'collapseAll' => true,
+                    'newRecordLinkTitle' => 'tw_events.db:tx_twevents_event.calls.new',
                 ],
             ],
         ],

@@ -38,6 +38,10 @@ services:
   Tollwerk\TwEvents\Tca\MilestoneItems:
     public: true
 
+  # TYPO3 creates the conditions of fields with GeneralUtility::makeInstance()
+  Tollwerk\TwEvents\Tca\CallConditions:
+    public: true
+
   # TYPO3 creates the evaluations of fields with GeneralUtility::makeInstance()
   Tollwerk\TwEvents\Tca\LatitudeEvaluation:
     public: true

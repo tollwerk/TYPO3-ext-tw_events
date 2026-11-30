@@ -61,10 +61,13 @@ final class MilestoneTimes
     /**
      * Constructor
      *
-     * @param ConnectionPool $connectionPool Database
+     * @param ConnectionPool   $connectionPool Database
+     * @param MilestoneRecords $records        Points in time of the events
      */
-    public function __construct(private readonly ConnectionPool $connectionPool)
-    {
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly MilestoneRecords $records,
+    ) {
         $this->times = new WeakMap();
     }
 
@@ -194,7 +197,7 @@ final class MilestoneTimes
             ]);
         }
 
-        foreach ($this->milestones(array_keys($owners)) as $milestone) {
+        foreach ($this->records->of(array_keys($owners)) as $milestone) {
             [$page, $zone] = $owners[$milestone['event']] ?? [0, null];
             if (!($zone instanceof DateTimeZone)) {
                 continue;
@@ -255,42 +258,6 @@ final class MilestoneTimes
             'start' => self::text($row['start'] ?? ''),
             'end' => self::text($row['end'] ?? ''),
             'timezone' => self::text($row['timezone'] ?? ''),
-        ], $rows);
-    }
-
-    /**
-     * Points in time of events in the default language, ordered by start
-     *
-     * @param list<integer> $events Uids of the events
-     *
-     * @return list<array{uid: integer, event: integer, kind: string, start: string, end: string}> Points in time
-     *
-     * @throws DBALException If they cannot be read
-     */
-    private function milestones(array $events): array
-    {
-        if ($events === []) {
-            return [];
-        }
-
-        $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_milestone');
-        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $rows = $query->select('uid', 'event', 'kind', 'start', 'end')->from('tx_twevents_milestone')
-            ->where(
-                $query->expr()->in('event', $query->createNamedParameter($events, Connection::PARAM_INT_ARRAY)),
-                $query->expr()->eq('sys_language_uid', $query->createNamedParameter(0, Connection::PARAM_INT)),
-            )
-            ->orderBy('start')
-            ->addOrderBy('uid')
-            ->executeQuery()
-            ->fetchAllAssociative();
-
-        return array_map(static fn(array $row): array => [
-            'uid' => self::int($row['uid'] ?? 0),
-            'event' => self::int($row['event'] ?? 0),
-            'kind' => self::text($row['kind'] ?? ''),
-            'start' => self::text($row['start'] ?? ''),
-            'end' => self::text($row['end'] ?? ''),
         ], $rows);
     }
 

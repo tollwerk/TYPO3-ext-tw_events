@@ -63,6 +63,10 @@
                 <source>Address</source>
                 <target state="translated">Adresse</target>
             </trans-unit>
+            <trans-unit id="tabs.calls" resname="tabs.calls">
+                <source>Calls</source>
+                <target state="translated">Calls</target>
+            </trans-unit>
             <trans-unit id="tabs.links_coverage" resname="tabs.links_coverage">
                 <source>Links &amp; coverage</source>
                 <target state="translated">Links &amp; Berichte</target>
@@ -127,6 +131,98 @@
                 <source>X (Twitter)</source>
                 <target state="translated">X (Twitter)</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call" resname="tx_twevents_call">
+                <source>Call for proposals</source>
+                <target state="translated">Call für Beiträge</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.end" resname="tx_twevents_call.end">
+                <source>End</source>
+                <target state="translated">Ende</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.end.description" resname="tx_twevents_call.end.description">
+                <source>Local time at the event, in its time zone. Without an end, the call stays open, such as for a meetup.</source>
+                <target state="translated">Ortszeit der Veranstaltung, in ihrer Zeitzone. Ohne Ende bleibt der Call offen, etwa bei einem Meetup.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.jury" resname="tx_twevents_call.jury">
+                <source>Jury</source>
+                <target state="translated">Jury</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.jury.description" resname="tx_twevents_call.jury.description">
+                <source>Group of website users who rate the proposals of this anonymous call.</source>
+                <target state="translated">Gruppe der Website-Benutzer, die die Beiträge dieses anonymen Calls bewerten.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
+                <source>Start</source>
+                <target state="translated">Beginn</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.template" resname="tx_twevents_call.template">
+                <source>Template</source>
+                <target state="translated">Vorlage</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.template.description" resname="tx_twevents_call.template.description">
+                <source>Name, kind, selection, conditions and texts of the call. Templates are records in any folder, for one event after the other.</source>
+                <target state="translated">Name, Art, Auswahl, Bedingungen und Texte des Calls. Vorlagen sind Datensätze in einem beliebigen Ordner, für eine Veranstaltung nach der anderen.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template" resname="tx_twevents_call_template">
+                <source>Call template</source>
+                <target state="translated">Call-Vorlage</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.description" resname="tx_twevents_call_template.description">
+                <source>Information</source>
+                <target state="translated">Informationen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.description.description" resname="tx_twevents_call_template.description.description">
+                <source>Shown above the form: conditions, dates and what the call is looking for. Placeholders take the dates of each event: {event.title}, {event.start}, {event.end}, {call.start} and {call.end}.</source>
+                <target state="translated">Steht über dem Formular: Bedingungen, Termine und was der Call sucht. Platzhalter setzen die Daten der jeweiligen Veranstaltung ein: {event.title}, {event.start}, {event.end}, {call.start} und {call.end}.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.kind" resname="tx_twevents_call_template.kind">
+                <source>Proposals for</source>
+                <target state="translated">Beiträge für</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.kind.description" resname="tx_twevents_call_template.kind.description">
+                <source>An accepted proposal becomes a session of this type.</source>
+                <target state="translated">Ein angenommener Beitrag wird eine Session dieses Typs.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.kind.talk" resname="tx_twevents_call_template.kind.talk">
+                <source>Talks</source>
+                <target state="translated">Vorträge</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.kind.workshop" resname="tx_twevents_call_template.kind.workshop">
+                <source>Workshops</source>
+                <target state="translated">Workshops</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.remote" resname="tx_twevents_call_template.remote">
+                <source>Remote presentations possible</source>
+                <target state="translated">Remote vortragen möglich</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.response_days" resname="tx_twevents_call_template.response_days">
+                <source>Days to accept</source>
+                <target state="translated">Tage für die Zusage</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.response_days.description" resname="tx_twevents_call_template.response_days.description">
+                <source>Counted from the notification of a selected proposal; without an answer by then, it counts as declined.</source>
+                <target state="translated">Ab der Benachrichtigung über einen ausgewählten Beitrag; ohne Antwort bis dahin gilt er als abgesagt.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.selection" resname="tx_twevents_call_template.selection">
+                <source>Selection</source>
+                <target state="translated">Auswahl</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.selection.anonymous" resname="tx_twevents_call_template.selection.anonymous">
+                <source>Anonymous, with a jury</source>
+                <target state="translated">Anonym, mit Jury</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.selection.open" resname="tx_twevents_call_template.selection.open">
+                <source>Open: the editors choose</source>
+                <target state="translated">Offen: die Redaktion wählt aus</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.title" resname="tx_twevents_call_template.title">
+                <source>Name</source>
+                <target state="translated">Name</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.title.description" resname="tx_twevents_call_template.title.description">
+                <source>Such as “Call for Presentations”.</source>
+                <target state="translated">Etwa „Call for Presentations“.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_coverage" resname="tx_twevents_coverage">
                 <source>Coverage</source>
                 <target state="translated">Bericht</target>
@@ -182,6 +278,18 @@
             <trans-unit id="tx_twevents_event.attendance_mode.online" resname="tx_twevents_event.attendance_mode.online">
                 <source>Online</source>
                 <target state="translated">Online</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_event.calls" resname="tx_twevents_event.calls">
+                <source>Calls for proposals</source>
+                <target state="translated">Calls für Beiträge</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_event.calls.description" resname="tx_twevents_event.calls.description">
+                <source>Each call takes its texts from a template. Its period is the point in time “Call for Proposals” or “Call for Workshops” of the event, instead of a point in time of this kind.</source>
+                <target state="translated">Jeder Call nimmt seine Texte aus einer Vorlage. Sein Zeitraum ist der Zeitpunkt „Call for Proposals“ oder „Call for Workshops“ der Veranstaltung, statt eines Zeitpunkts dieser Art.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_event.calls.new" resname="tx_twevents_event.calls.new">
+                <source>Add call</source>
+                <target state="translated">Call hinzufügen</target>
             </trans-unit>
             <trans-unit id="tx_twevents_event.downloads" resname="tx_twevents_event.downloads">
                 <source>Downloads</source>

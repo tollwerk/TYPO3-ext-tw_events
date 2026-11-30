@@ -19,17 +19,22 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use Dom\HTMLDocument;
+use Exception;
 use InvalidArgumentException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
 use RuntimeException;
+use Tollwerk\TwEvents\Tca\CallConditions;
 use Tollwerk\TwEvents\Tca\MilestoneItems;
+use TYPO3\CMS\Backend\Form\FormDataCompiler;
+use TYPO3\CMS\Backend\Form\FormDataGroup\TcaDatabaseRecord;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\VisibilityAspect;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -40,7 +45,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  * The fixture has an event in 2099 on the page "Summit" whose ticket sales started in 2020, whose Call for Proposals
  * starts in 2098 and which has a party of its own in 2022. A second record of the same kind of point in time starts
  * later and counts as little as a second event on the same page. A meetup in 2020 has no end. The Summit 2100 on a
- * page of its own is announced in 2098.
+ * page of its own is announced in 2098. The Summit has a Call for Presentations from 2020 until 2099, which counts
+ * instead of its record of this kind.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -59,6 +65,7 @@ final class MilestonesTest extends FunctionalTestCase
     private const array SHOWN = [
         'Always',
         'During ticket sales',
+        'During the Call for Proposals',
         'Until the Call for Workshops ends',
         'From the party',
     ];
@@ -69,7 +76,6 @@ final class MilestonesTest extends FunctionalTestCase
      * @var list<string>
      */
     private const array HIDDEN = [
-        'During the Call for Proposals',
         'Until ticket sales start',
         'After the event',
         'From the Call for Workshops',
@@ -245,8 +251,9 @@ final class MilestonesTest extends FunctionalTestCase
     {
         // An hour from now, as the wall-clock time of the event
         $next = new DateTimeImmutable()->setTimestamp(time() + 3600)->setTimezone(new DateTimeZone('Europe/Berlin'));
-        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_milestone')
-            ->update('tx_twevents_milestone', ['start' => $next->format('Y-m-d H:i:s')], ['uid' => 2]);
+        // The start of the Call for Presentations
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_call')
+            ->update('tx_twevents_call', ['start' => $next->format('Y-m-d H:i:s')], ['uid' => 1]);
 
         $this->page('/summit');
         $expires = $this->get(ConnectionPool::class)->getConnectionForTable('cache_pages')
@@ -273,6 +280,53 @@ final class MilestonesTest extends FunctionalTestCase
         self::assertArrayNotHasKey('custom-5.start', $items);
 
         self::assertSame('Start', $this->items(3)['tickets.start'] ?? null);
+        self::assertSame('Start (2020-01-01 10:00)', $items['call_for_proposals.start'] ?? null);
+    }
+
+    /**
+     * A call asks for a jury if its template selects anonymously
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the template cannot be read
+     */
+    public function testCallsOfAnonymousTemplatesHaveAJury(): void
+    {
+        $conditions = $this->get(CallConditions::class);
+
+        self::assertTrue($conditions->isAnonymous(['record' => ['template' => ['1']]]));
+        self::assertFalse($conditions->isAnonymous(['record' => ['template' => 2]]));
+        self::assertFalse($conditions->isAnonymous(['record' => []]));
+    }
+
+    /**
+     * The form of a call shows the field of the jury only for a template that selects anonymously
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws Exception If the form cannot be compiled
+     */
+    public function testFormOfACallAsksForTheJuryOfAnAnonymousTemplate(): void
+    {
+        $user = $this->setUpBackendUser(1);
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($user);
+        $request = new ServerRequest('http://localhost/typo3/')
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        $fields = function (int $uid) use ($request): array {
+            $form = $this->get(FormDataCompiler::class)->compile(
+                ['request' => $request, 'tableName' => 'tx_twevents_call', 'vanillaUid' => $uid, 'command' => 'edit'],
+                $this->get(TcaDatabaseRecord::class),
+            );
+            $tca = \is_array($form['processedTca'] ?? null) ? $form['processedTca'] : [];
+
+            return \is_array($tca['columns'] ?? null) ? array_keys($tca['columns']) : [];
+        };
+
+        self::assertContains('jury', $fields(1));
+        self::assertNotContains('jury', $fields(2));
+        unset($GLOBALS['BE_USER'], $GLOBALS['LANG']);
     }
 
     /**

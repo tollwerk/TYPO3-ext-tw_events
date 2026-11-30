@@ -38,6 +38,16 @@ CREATE TABLE tx_twevents_milestone (
 	KEY event (event, sys_language_uid)
 );
 
+CREATE TABLE tx_twevents_call_template (
+	# Values of CallKind and CallSelection
+	kind varchar(16) DEFAULT 'talk' NOT NULL,
+	selection varchar(16) DEFAULT 'open' NOT NULL
+);
+
+CREATE TABLE tx_twevents_call (
+	KEY event (event)
+);
+
 CREATE TABLE tt_content (
 	# A point in time of the event on the page and its edge, such as "tickets.start", see MilestoneItems
 	tx_twevents_visible_from varchar(64) DEFAULT '' NOT NULL,
