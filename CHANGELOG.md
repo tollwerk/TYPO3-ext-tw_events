@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Hinzugefügt
 
+- Benannte Zeitpunkte einer Veranstaltung in der Tabelle `tx_twevents_milestone`: Ankündigung, Ticketverkauf, Call for Proposals, Call for Workshops und eigene mit Namen, mit Beginn und Ende in Ortszeit. Inhaltselemente auf der Seite einer Veranstaltung erscheinen im Frontend ab einem Zeitpunkt und verschwinden zu einem anderen (`tt_content.tx_twevents_visible_from` und `tx_twevents_visible_until`), über die erzwungene Query-Restriction `MilestoneRestriction`. Der Listener `CacheUntilNextMilestone` hält die Seite höchstens bis zum nächsten Zeitpunkt im Cache.
 - Frühere Adressen eines öffentlichen Profils leiten mit 301 auf die aktuelle weiter: Die Middleware `FormerProfileAddresses` sucht ein unbekanntes Segment unter der Seite der Personen in `tx_twaccounts_former_slugs` von `tw_accounts`. Ein privates Profil verrät seinen neuen Namen nicht.
 - `docs/datenschutz.md` nennt die Verknüpfungen mit Personen, was davon öffentlich wird und was beim Löschen eines Kontos geschieht.
 - Das Site-Set beschriftet sich und seine Einstellungen in `labels.xlf`, englisch und deutsch.

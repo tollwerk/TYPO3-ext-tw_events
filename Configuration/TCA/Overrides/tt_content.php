@@ -43,6 +43,7 @@ foreach (
 // Content on the page of an event shows from one of its points in time until another, see MilestoneItems
 $visibility = static fn(string $edge): array => [
     'exclude' => true,
+    'l10n_mode' => 'exclude',
     'label' => 'tw_events.db:tt_content.tx_twevents_visible_' . $edge,
     'description' => 'tw_events.db:tt_content.tx_twevents_visible_' . $edge . '.description',
     'config' => [

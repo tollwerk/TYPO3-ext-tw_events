@@ -1,0 +1,30 @@
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot","sorting"
+,1,0,"Accessibility Club","/",1,1,1
+,2,1,"Summit","/summit",1,0,2
+,3,1,"Other","/other",1,0,3
+,4,1,"Meetup","/meetup",1,0,4
+"tx_twevents_event"
+,"uid","pid","title","slug","start","end","timezone","page"
+,1,1,"Summit","summit","2099-06-01 09:00:00","2099-06-02 18:00:00","Europe/Berlin",2
+,2,1,"Summit, a second record","summit-2","2020-06-01 09:00:00","2020-06-02 18:00:00","Europe/Berlin",2
+,3,1,"Meetup","meetup","2020-05-15 18:30:00",\NULL,"America/New_York",4
+"tx_twevents_milestone"
+,"uid","pid","event","kind","title","start","end"
+,1,1,1,"tickets","","2020-01-01 10:00:00","2099-05-31 23:59:00"
+,2,1,1,"call_for_proposals","","2098-01-01 10:00:00","2098-02-01 23:59:00"
+,3,1,1,"tickets","","2095-01-01 10:00:00","2021-01-01 10:00:00"
+,4,1,1,"custom","Party","2022-01-01 20:00:00",\NULL
+,5,1,2,"call_for_workshops","","2020-01-01 10:00:00",\NULL
+"tt_content"
+,"uid","pid","CType","header","colPos","sorting","tx_twevents_visible_from","tx_twevents_visible_until"
+,1,2,"header","Always",0,1,"",""
+,2,2,"header","During ticket sales",0,2,"tickets.start","tickets.end"
+,3,2,"header","During the Call for Proposals",0,3,"call_for_proposals.start","call_for_proposals.end"
+,4,2,"header","Until ticket sales start",0,4,"","tickets.start"
+,5,2,"header","After the event",0,5,"event.end",""
+,6,2,"header","From the Call for Workshops",0,6,"call_for_workshops.start",""
+,7,2,"header","Until the Call for Workshops ends",0,7,"","call_for_workshops.end"
+,8,2,"header","From the party",0,8,"custom-4.start",""
+,9,3,"header","Elsewhere",0,1,"tickets.start","tickets.start"
+,10,4,"header","After the meetup",0,1,"event.end",""

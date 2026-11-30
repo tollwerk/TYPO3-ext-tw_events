@@ -24,6 +24,10 @@ services:
   Tollwerk\TwEvents\Hook\EventTimesHook:
     public: true
 
+  # The restriction of content, which TYPO3 creates without the container, reads the points in time once per request
+  Tollwerk\TwEvents\Domain\MilestoneTimes:
+    public: true
+
   # TYPO3 creates the item processors of fields with GeneralUtility::makeInstance()
   Tollwerk\TwEvents\Tca\MilestoneItems:
     public: true
