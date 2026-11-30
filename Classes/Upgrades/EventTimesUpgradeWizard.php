@@ -151,7 +151,9 @@ final class EventTimesUpgradeWizard implements UpgradeWizardInterface, Repeatabl
             ++$count;
         }
 
-        $this->output->writeln(\sprintf('%d events store when they start and are over.', $count));
+        $this->output->writeln(
+            \sprintf('%d events store when they start, are over, are announced and sell tickets.', $count),
+        );
 
         return true;
     }
@@ -169,7 +171,7 @@ final class EventTimesUpgradeWizard implements UpgradeWizardInterface, Repeatabl
         $query->getRestrictions()->removeAll();
 
         return array_values(
-            $query->select('uid', 'start', 'end', 'timezone', 'start_at', 'over_at')
+            $query->select('uid', 'l10n_parent', 'start', 'end', 'timezone', ...EventTimes::COLUMNS)
                 ->from(self::TABLE)
                 ->executeQuery()
                 ->fetchAllAssociative(),

@@ -19,6 +19,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use Psr\Http\Message\ServerRequestInterface;
+use Tollwerk\TwEvents\Database\EventAnnouncementRestriction;
 use Tollwerk\TwEvents\Tca\MilestoneItems;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -79,6 +80,27 @@ final class MilestoneTimes
     public function pages(ServerRequestInterface $request): array
     {
         return array_keys($this->times($request));
+    }
+
+    /**
+     * Pages whose event is not announced yet
+     *
+     * @param ServerRequestInterface $request Request
+     * @param DateTimeImmutable      $now     Time
+     *
+     * @return list<integer> Uids of the pages
+     *
+     * @throws DBALException If the events cannot be read
+     */
+    public function unannounced(ServerRequestInterface $request, DateTimeImmutable $now): array
+    {
+        $announcement = MilestoneKind::Announcement->value . '.start';
+        $pages = array_filter(
+            $this->times($request),
+            static fn(array $times): bool => ($times[$announcement] ?? $now) > $now,
+        );
+
+        return array_keys($pages);
     }
 
     /**
@@ -215,7 +237,9 @@ final class MilestoneTimes
     private function events(): array
     {
         $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_event');
-        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        // Also events that are not announced yet, whose pages wait for their announcement
+        $query->getRestrictions()->removeAll()->removeByType(EventAnnouncementRestriction::class)
+            ->add(new DeletedRestriction());
         $rows = $query->select('uid', 'page', 'start', 'end', 'timezone')->from('tx_twevents_event')
             ->where(
                 $query->expr()->gt('page', $query->createNamedParameter(0, Connection::PARAM_INT)),

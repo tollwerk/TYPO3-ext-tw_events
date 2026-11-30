@@ -11,5 +11,6 @@
 ,"uid","pid","uid_local","uid_foreign","tablenames","fieldname","sorting_foreign"
 ,1,6,1,3,"tx_twevents_event","downloads",1
 "tx_twevents_event"
-,"uid","pid","title","slug","series","start","end","timezone","status","attendance_mode","summary","description","location","location_description","ticket_url","show_ticket_link","ticket_description","livestream_url","downloads"
-,3,6,"Meetup #9","meetup-9",1,"2099-09-17 18:30:00","2099-09-17 22:00:00","Europe/Berlin","scheduled","mixed","Another evening of accessibility.","<p>Talks &amp; drinks.</p>",1,"<p>Ring the bell at the side door.</p>","https://tickets.example.org/meetup-9",1,"<p>Free of charge.</p>","https://stream.example.org/meetup-9",1
+,"uid","pid","title","slug","series","start","end","timezone","status","attendance_mode","summary","description","location","location_description","ticket_url","show_ticket_link","ticket_description","livestream_url","downloads","sales_start_at","sales_end_at"
+,3,6,"Meetup #9","meetup-9",1,"2099-09-17 18:30:00","2099-09-17 22:00:00","Europe/Berlin","scheduled","mixed","Another evening of accessibility.","<p>Talks &amp; drinks.</p>",1,"<p>Ring the bell at the side door.</p>","https://tickets.example.org/meetup-9",1,"<p>Free of charge.</p>","https://stream.example.org/meetup-9",1,0,0
+,4,6,"Meetup #10","meetup-10",1,"2099-09-17 18:30:00","2099-09-17 22:00:00","Europe/Berlin","scheduled","mixed","Another evening of accessibility.","<p>Talks &amp; drinks.</p>",1,"<p>Ring the bell at the side door.</p>","https://tickets.example.org/meetup-10",1,"<p>Free of charge.</p>","https://stream.example.org/meetup-9",1,4070944800,0

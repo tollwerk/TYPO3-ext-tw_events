@@ -243,7 +243,7 @@ final class EventController extends AbstractRecordController
     }
 
     /**
-     * Keep the page in the cache until the event enters its next phase at most
+     * Keep the page in the cache until the event enters its next phase, or its ticket sales start or end, at most
      *
      * @param Event             $event Event
      * @param DateTimeImmutable $now   Time of the request
@@ -254,7 +254,7 @@ final class EventController extends AbstractRecordController
      */
     private function cacheUntilNextPhase(Event $event, DateTimeImmutable $now): void
     {
-        $change = $event->getNextPhaseChange($now);
+        $change = $event->getNextChange($now);
         if (!($change instanceof DateTimeImmutable)) {
             return;
         }

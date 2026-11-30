@@ -126,6 +126,14 @@
                 <source>Registration has closed, as the event has started.</source>
                 <target state="translated">Die Anmeldung ist geschlossen, da die Veranstaltung begonnen hat.</target>
             </trans-unit>
+            <trans-unit id="event.tickets.closed.ended" resname="event.tickets.closed.ended">
+                <source>Registration has closed.</source>
+                <target state="translated">Die Anmeldung ist geschlossen.</target>
+            </trans-unit>
+            <trans-unit id="event.tickets.closed.upcoming" resname="event.tickets.closed.upcoming">
+                <source>Registration opens on %s.</source>
+                <target state="translated">Die Anmeldung öffnet am %s.</target>
+            </trans-unit>
             <trans-unit id="events.none.all" resname="events.none.all">
                 <source>There are no events yet.</source>
                 <target state="translated">Es gibt noch keine Veranstaltungen.</target>

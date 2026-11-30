@@ -25,6 +25,8 @@ use Psr\Container\ContainerExceptionInterface;
 use RuntimeException;
 use Tollwerk\TwEvents\Tca\MilestoneItems;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\VisibilityAspect;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -37,7 +39,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  *
  * The fixture has an event in 2099 on the page "Summit" whose ticket sales started in 2020, whose Call for Proposals
  * starts in 2098 and which has a party of its own in 2022. A second record of the same kind of point in time starts
- * later and counts as little as a second event on the same page. A meetup in 2020 has no end.
+ * later and counts as little as a second event on the same page. A meetup in 2020 has no end. The Summit 2100 on a
+ * page of its own is announced in 2098.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -197,6 +200,39 @@ final class MilestonesTest extends FunctionalTestCase
     }
 
     /**
+     * Before its announcement, an event and its page show nowhere in the frontend, but in a preview of hidden records
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the records cannot be read
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testEventsAndTheirPagesShowFromTheirAnnouncement(): void
+    {
+        $response = $this->executeFrontendSubRequest(new InternalRequest('http://localhost/summit-2100'));
+        self::assertSame(404, $response->getStatusCode());
+
+        $request = new ServerRequest('http://localhost/');
+        $type = 'applicationType';
+        $GLOBALS['TYPO3_REQUEST'] = $request->withAttribute($type, SystemEnvironmentBuilder::REQUESTTYPE_FE);
+        self::assertSame([1, 2, 3], $this->uids('tx_twevents_event'));
+        self::assertSame([1, 2, 3, 4], $this->uids('pages'));
+        // Extbase removes all restrictions and adds its own
+        self::assertSame([1, 2, 3], $this->uids('tx_twevents_event', true));
+
+        // The context of TYPO3, which the sub-request of the frontend replaced in the container of the test
+        $context = GeneralUtility::makeInstance(Context::class);
+        $context->setAspect('visibility', new VisibilityAspect(true, true));
+        self::assertSame([1, 2, 3, 4], $this->uids('tx_twevents_event'));
+        self::assertSame([1, 2, 3, 4, 5], $this->uids('pages'));
+        $context->setAspect('visibility', new VisibilityAspect());
+
+        $GLOBALS['TYPO3_REQUEST'] = $request->withAttribute($type, SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        self::assertSame([1, 2, 3, 4], $this->uids('tx_twevents_event'));
+    }
+
+    /**
      * The page stays in the cache until its event reaches the next point in time, up to the second after it
      *
      * @return void
@@ -286,6 +322,29 @@ final class MilestonesTest extends FunctionalTestCase
             ->fetchFirstColumn();
 
         return array_map(static fn(mixed $header): string => \is_string($header) ? $header : '', $headers);
+    }
+
+    /**
+     * Uids of the records of a table, queried with the default restrictions or the enforced ones
+     *
+     * @param string  $table     Table
+     * @param boolean $removeAll Whether to remove all restrictions that queries can remove
+     *
+     * @return list<integer> Uids in their order
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the records cannot be read
+     */
+    private function uids(string $table, bool $removeAll = false): array
+    {
+        $query = $this->get(ConnectionPool::class)->getQueryBuilderForTable($table);
+        if ($removeAll) {
+            $query->getRestrictions()->removeAll();
+        }
+
+        $uids = $query->select('uid')->from($table)->orderBy('uid')->executeQuery()->fetchFirstColumn();
+
+        return array_map(static fn(mixed $uid): int => is_numeric($uid) ? (int) $uid : 0, $uids);
     }
 
     /**

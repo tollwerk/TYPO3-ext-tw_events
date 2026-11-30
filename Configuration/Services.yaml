@@ -28,6 +28,12 @@ services:
   Tollwerk\TwEvents\Domain\MilestoneTimes:
     public: true
 
+  # The restrictions of queries, which TYPO3 creates without the container, fetch the request of the frontend, each
+  # time with the context of the current request
+  Tollwerk\TwEvents\Database\FrontendScope:
+    public: true
+    shared: false
+
   # TYPO3 creates the item processors of fields with GeneralUtility::makeInstance()
   Tollwerk\TwEvents\Tca\MilestoneItems:
     public: true

@@ -751,6 +751,16 @@ final readonly class SchemaBuilder
             $offer['description'] = $description;
         }
 
+        // The ticket sales from the named points in time of the event
+        $sales = ['validFrom' => $event->getTicketSalesStart(), 'validThrough' => $event->getTicketSalesEnd()];
+        foreach ($sales as $property => $time) {
+            if (!($time instanceof DateTimeImmutable)) {
+                continue;
+            }
+
+            $offer[$property] = $time->format('c');
+        }
+
         return ($offer === []) ? null : ['@type' => 'Offer', ...$offer];
     }
 

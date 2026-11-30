@@ -16,7 +16,9 @@ declare(strict_types=1);
 use Tollwerk\TwEvents\Controller\EventController;
 use Tollwerk\TwEvents\Controller\OrganizationController;
 use Tollwerk\TwEvents\Controller\PersonController;
+use Tollwerk\TwEvents\Database\EventAnnouncementRestriction;
 use Tollwerk\TwEvents\Database\MilestoneRestriction;
+use Tollwerk\TwEvents\Database\PageAnnouncementRestriction;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Hook\EventTimesHook;
 use Tollwerk\TwEvents\Tca\LatitudeEvaluation;
@@ -46,9 +48,19 @@ if (is_array($configuration)) {
         'SC_OPTIONS' => [
             'tce' => ['formevals' => [LatitudeEvaluation::class => '', LongitudeEvaluation::class => '']],
             // Events store when they start and are over, for lists in any time zone
-            't3lib/class.t3lib_tcemain.php' => ['processDatamapClass' => ['tw_events' => EventTimesHook::class]],
+            't3lib/class.t3lib_tcemain.php' => [
+                'processDatamapClass' => ['tw_events' => EventTimesHook::class],
+                'processCmdmapClass' => ['tw_events' => EventTimesHook::class],
+            ],
         ],
-        // Content on the page of an event shows from one of its points in time until another
-        'DB' => ['additionalQueryRestrictions' => [MilestoneRestriction::class => []]],
+        // Content on the page of an event shows from one of its points in time until another, and events with their
+        // pages from their announcement
+        'DB' => [
+            'additionalQueryRestrictions' => [
+                MilestoneRestriction::class => [],
+                EventAnnouncementRestriction::class => [],
+                PageAnnouncementRestriction::class => [],
+            ],
+        ],
     ]);
 }

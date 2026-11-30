@@ -19,9 +19,7 @@ use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
 use Override;
 use Psr\Http\Message\ServerRequestInterface;
-use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Domain\MilestoneTimes;
-use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
 use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\EnforceableQueryRestrictionInterface;
@@ -36,8 +34,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * page without an event. The restriction is enforced: Content areas of containers fetch their children without the
  * default restrictions, and they must not show content before its time either. In the backend it restricts nothing.
  *
- * TYPO3 creates the restriction for every query, also before the container of services exists, so it reads the
- * points in time only when it restricts content in the frontend.
+ * TYPO3 creates the restriction for every query, also before the container of services exists, so it fetches its
+ * services only when it restricts content, see FrontendScope.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -81,8 +79,9 @@ final readonly class MilestoneRestriction implements QueryRestrictionInterface, 
     public function buildExpression(array $queriedTables, ExpressionBuilder $expressionBuilder): CompositeExpression
     {
         $aliases = array_keys($queriedTables, self::TABLE, true);
-        $request = $aliases === [] ? null : $this->frontendRequest();
-        if (!$request instanceof ServerRequestInterface) {
+        $scope = $aliases === [] ? null : GeneralUtility::makeInstance(FrontendScope::class);
+        $request = $scope?->request();
+        if (!$scope instanceof FrontendScope || !$request instanceof ServerRequestInterface) {
             return $expressionBuilder->and();
         }
 
@@ -92,7 +91,7 @@ final readonly class MilestoneRestriction implements QueryRestrictionInterface, 
             return $expressionBuilder->and();
         }
 
-        $now = LocalTime::now();
+        $now = $scope->now();
         $reached = [];
         foreach ($pages as $page) {
             $reached[$page] = array_map($expressionBuilder->literal(...), $times->reached($request, $page, $now));
@@ -150,18 +149,5 @@ final readonly class MilestoneRestriction implements QueryRestrictionInterface, 
         }
 
         return $expressionBuilder->or(...$alternatives);
-    }
-
-    /**
-     * The current request, if it is one of the frontend
-     *
-     * @return ServerRequestInterface|null Request, or NULL outside the frontend
-     */
-    private function frontendRequest(): ?ServerRequestInterface
-    {
-        $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
-        $type = $request instanceof ServerRequestInterface ? $request->getAttribute('applicationType') : null;
-
-        return \is_int($type) && ($type & SystemEnvironmentBuilder::REQUESTTYPE_FE) !== 0 ? $request : null;
     }
 }

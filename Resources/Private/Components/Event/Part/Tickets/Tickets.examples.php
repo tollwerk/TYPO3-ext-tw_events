@@ -23,5 +23,11 @@ return [
                 'event' => ['record' => 'tx_twevents_event', 'uid' => 3],
             ],
         ],
+        'upcoming' => [
+            'label' => 'Ticket sales ahead',
+            'arguments' => [
+                'event' => ['record' => 'tx_twevents_event', 'uid' => 4],
+            ],
+        ],
     ],
 ];

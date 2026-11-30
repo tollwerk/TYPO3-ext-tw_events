@@ -96,6 +96,12 @@
             <trans-unit id="event.tickets.closed.started" resname="event.tickets.closed.started">
                 <source>Registration has closed, as the event has started.</source>
             </trans-unit>
+            <trans-unit id="event.tickets.closed.ended" resname="event.tickets.closed.ended">
+                <source>Registration has closed.</source>
+            </trans-unit>
+            <trans-unit id="event.tickets.closed.upcoming" resname="event.tickets.closed.upcoming">
+                <source>Registration opens on %s.</source>
+            </trans-unit>
             <trans-unit id="events.none.all" resname="events.none.all">
                 <source>There are no events yet.</source>
             </trans-unit>

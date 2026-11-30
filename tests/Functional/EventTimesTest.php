@@ -173,6 +173,67 @@ final class EventTimesTest extends FunctionalTestCase
     }
 
     /**
+     * Saving, copying and deleting named points in time stores when the event is announced and sells tickets
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the events cannot be read
+     * @throws DateInvalidTimeZoneException If a time zone is invalid
+     * @throws DateMalformedStringException If a date is invalid
+     */
+    public function testNamedPointsInTimeStoreTheirTimes(): void
+    {
+        $new = $this->process([
+            'tx_twevents_milestone' => [
+                'NEW1' => ['pid' => 1, 'kind' => 'announcement', 'start' => '2099-01-10T10:00:00'],
+                'NEW2' => [
+                    'pid' => 1,
+                    'kind' => 'tickets',
+                    'start' => '2099-02-01T10:00:00',
+                    'end' => '2099-05-31T23:59:00',
+                ],
+                'NEW3' => [
+                    'pid' => 1,
+                    'kind' => 'tickets',
+                    'start' => '2099-03-01T10:00:00',
+                    'end' => '2099-03-02T10:00:00',
+                ],
+            ],
+            'tx_twevents_event' => [1 => ['milestones' => 'NEW1,NEW2,NEW3']],
+        ]);
+        $announced = [
+            'announce_at' => $this->timestamp('2099-01-10 10:00', 'Europe/Berlin'),
+            'sales_start_at' => $this->timestamp('2099-02-01 10:00', 'Europe/Berlin'),
+            'sales_end_at' => $this->timestamp('2099-05-31 23:59', 'Europe/Berlin'),
+        ];
+        self::assertSame($announced, $this->namedTimes(1));
+        $nextChange = $this->get(EventTimes::class)->nextChange(new DateTimeImmutable('2099-01-20T00:00:00Z'));
+        self::assertSame($announced['sales_start_at'], $nextChange);
+
+        $dataHandler = $this->get(DataHandler::class);
+        $dataHandler->start([], ['tx_twevents_event' => [1 => ['copy' => 1]]]);
+        $dataHandler->process_cmdmap();
+        $copies = $dataHandler->copyMappingArray_merged['tx_twevents_event'] ?? null;
+        self::assertIsArray($copies);
+        $copy = $copies[1] ?? null;
+        self::assertIsInt($copy);
+        self::assertSame($announced, $this->namedTimes($copy));
+
+        $dataHandler = $this->get(DataHandler::class);
+        $dataHandler->start([], ['tx_twevents_milestone' => [($new['NEW2'] ?? 0) => ['delete' => 1]]]);
+        $dataHandler->process_cmdmap();
+        self::assertSame(
+            [
+                ...$announced,
+                'sales_start_at' => $this->timestamp('2099-03-01 10:00', 'Europe/Berlin'),
+                'sales_end_at' => $this->timestamp('2099-03-02 10:00', 'Europe/Berlin'),
+            ],
+            $this->namedTimes(1),
+        );
+    }
+
+    /**
      * Events written past DataHandler need the wizard, which stores their times once
      *
      * @return void
@@ -240,6 +301,31 @@ final class EventTimesTest extends FunctionalTestCase
             'start_at' => is_numeric($row['start_at'] ?? null) ? (int) $row['start_at'] : -1,
             'over_at' => is_numeric($row['over_at'] ?? null) ? (int) $row['over_at'] : -1,
         ];
+    }
+
+    /**
+     * Points in time of an event as stored from its named points in time
+     *
+     * @param integer $uid Uid of the event
+     *
+     * @return array<string, integer> Announcement, start and end of the ticket sales, -1 if unreadable
+     *
+     * @throws DBALException If the event cannot be read
+     * @throws ContainerExceptionInterface If the database is missing
+     */
+    private function namedTimes(int $uid): array
+    {
+        $columns = ['announce_at', 'sales_start_at', 'sales_end_at'];
+        $row = $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event')
+            ->select($columns, 'tx_twevents_event', ['uid' => $uid])
+            ->fetchAssociative();
+        self::assertIsArray($row);
+        $times = [];
+        foreach ($columns as $column) {
+            $times[$column] = is_numeric($row[$column] ?? null) ? (int) $row[$column] : -1;
+        }
+
+        return $times;
     }
 
     /**

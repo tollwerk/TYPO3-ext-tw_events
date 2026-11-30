@@ -128,6 +128,20 @@ final class Event extends AbstractEntity
     protected ?DateTime $end = null;
 
     /**
+     * When the ticket sales start, as a timestamp from the named points in time, or 0 without them
+     *
+     * @var integer
+     */
+    protected int $salesStartAt = EventTimes::NOT_SET;
+
+    /**
+     * When the ticket sales end, as a timestamp from the named points in time, or 0 without an end
+     *
+     * @var integer
+     */
+    protected int $salesEndAt = EventTimes::NOT_SET;
+
+    /**
      * Time zone
      *
      * @var string
@@ -281,8 +295,8 @@ final class Event extends AbstractEntity
     }
 
     /**
-     * Whether people can register: the link is released, the event has not started yet, and it is neither cancelled
-     * nor postponed
+     * Whether people can register: the link is released, the event has not started yet, it is neither cancelled nor
+     * postponed, and its ticket sales, if it names them, run
      *
      * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
      *
@@ -290,9 +304,32 @@ final class Event extends AbstractEntity
      */
     public function getIsRegistrationOpen(?DateTimeImmutable $now = null): bool
     {
+        $now ??= LocalTime::now();
+
         return $this->getShowTicketLink()
             && !\in_array($this->status, [self::STATUS_CANCELLED, self::STATUS_POSTPONED], true)
-            && ($this->getPhase($now) === self::PHASE_UPCOMING);
+            && ($this->getPhase($now) === self::PHASE_UPCOMING)
+            && ($this->salesPhase($now) === 'running');
+    }
+
+    /**
+     * Start of the ticket sales, from the named points in time
+     *
+     * @return DateTimeImmutable|null Start in the time zone of the event, or NULL if the event names none
+     */
+    public function getTicketSalesStart(): ?DateTimeImmutable
+    {
+        return $this->localTimestamp($this->salesStartAt);
+    }
+
+    /**
+     * End of the ticket sales, from the named points in time
+     *
+     * @return DateTimeImmutable|null End in the time zone of the event, or NULL if the event names none
+     */
+    public function getTicketSalesEnd(): ?DateTimeImmutable
+    {
+        return $this->localTimestamp($this->salesEndAt);
     }
 
     /**
@@ -639,6 +676,24 @@ final class Event extends AbstractEntity
     }
 
     /**
+     * Next time that the page of the event changes: when it enters its next phase, or its ticket sales start or end
+     *
+     * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
+     *
+     * @return DateTimeImmutable|null Time, or NULL if nothing changes any more
+     */
+    public function getNextChange(?DateTimeImmutable $now = null): ?DateTimeImmutable
+    {
+        $now ??= LocalTime::now();
+        $changes = array_filter(
+            [$this->getNextPhaseChange($now), $this->getTicketSalesStart(), $this->getTicketSalesEnd()],
+            static fn(?DateTimeImmutable $change): bool => $change instanceof DateTimeImmutable && $change >= $now,
+        );
+
+        return $changes === [] ? null : min($changes);
+    }
+
+    /**
      * Time the event enters its next phase
      *
      * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
@@ -684,16 +739,22 @@ final class Event extends AbstractEntity
      *
      * @param DateTimeImmutable|null $now Time, or NULL for now as the context says
      *
-     * @return string "postponed" until the event has a new date, "started" once it has started, or an empty string
-     *                if the link shows or an editor holds it back
+     * @return string "postponed" until the event has a new date, "started" once it has started, "ended" once its ticket
+     *                sales have ended, "upcoming" until they start, or an empty string if the link shows or an editor
+     *                holds it back
      */
     public function getRegistrationClosedReason(?DateTimeImmutable $now = null): string
     {
+        $now ??= LocalTime::now();
         if (!$this->getShowTicketLink() || $this->getIsRegistrationOpen($now)) {
             return '';
         }
 
-        return ($this->status === self::STATUS_POSTPONED) ? 'postponed' : 'started';
+        if ($this->status === self::STATUS_POSTPONED) {
+            return 'postponed';
+        }
+
+        return ($this->getPhase($now) === self::PHASE_UPCOMING) ? $this->salesPhase($now) : 'started';
     }
 
     /**
@@ -807,5 +868,40 @@ final class Event extends AbstractEntity
             'mixed' => 'MixedEventAttendanceMode',
             default => 'OfflineEventAttendanceMode',
         };
+    }
+
+    /**
+     * Whether the ticket sales are ahead, run or have ended; without them, they run until the event starts
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return string "upcoming", "running" or "ended"
+     */
+    private function salesPhase(DateTimeImmutable $now): string
+    {
+        $start = $this->getTicketSalesStart();
+        if ($start instanceof DateTimeImmutable && $start > $now) {
+            return 'upcoming';
+        }
+
+        $end = $this->getTicketSalesEnd();
+
+        return ($end instanceof DateTimeImmutable && $end <= $now) ? 'ended' : 'running';
+    }
+
+    /**
+     * A stored timestamp in the time zone of the event
+     *
+     * @param integer $timestamp Timestamp, or 0 without one
+     *
+     * @return DateTimeImmutable|null Time, or NULL without one
+     */
+    private function localTimestamp(int $timestamp): ?DateTimeImmutable
+    {
+        if ($timestamp === EventTimes::NOT_SET) {
+            return null;
+        }
+
+        return new DateTimeImmutable()->setTimestamp($timestamp)->setTimezone(LocalTime::zone($this->timezone));
     }
 }

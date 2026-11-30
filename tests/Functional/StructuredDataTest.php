@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Tollwerk\TwEvents\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
 use Override;
@@ -22,11 +23,13 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use Tollwerk\TwBase\StructuredData\StructuredDataGraph;
+use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Model\Participation;
 use Tollwerk\TwEvents\Domain\Model\Session;
 use Tollwerk\TwEvents\Domain\Repository\PersonRepository;
 use Tollwerk\TwEvents\StructuredData\SchemaBuilder;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Routing\InvalidRouteArgumentsException;
@@ -158,6 +161,39 @@ final class StructuredDataTest extends FunctionalTestCase
                 'url' => 'http://localhost/event/meetup-8',
             ]],
             $graph->get($participations)['itemListElement'] ?? null,
+        );
+    }
+
+    /**
+     * The offer of an event names its ticket sales, and the address of the tickets only while they run
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws SiteNotFoundException If the site is missing
+     * @throws DBALException If the event cannot be written
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws InvalidRouteArgumentsException If an address cannot be built
+     * @throws UnexpectedValueException If the event cannot be read
+     */
+    public function testOfferNamesTheTicketSales(): void
+    {
+        $start = new DateTimeImmutable('2098-01-01T10:00:00+01:00');
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event')->update(
+            'tx_twevents_event',
+            ['status' => 'scheduled', 'sales_start_at' => $start->getTimestamp()],
+            ['uid' => 2],
+        );
+        $event = $this->get(PersistenceManager::class)->getObjectByIdentifier(2, Event::class);
+        self::assertInstanceOf(Event::class, $event);
+        $graph = $this->get(StructuredDataGraph::class);
+        $graph->reset();
+
+        $id = $this->get(SchemaBuilder::class)->event($this->request(), $event);
+
+        self::assertSame(
+            ['@type' => 'Offer', 'validFrom' => '2098-01-01T10:00:00+01:00'],
+            $graph->get($id)['offers'] ?? null,
         );
     }
 

@@ -13,6 +13,11 @@ CREATE TABLE tx_twevents_event (
 	# zone; not in the TCA, see EventTimes
 	start_at bigint DEFAULT '253402300799' NOT NULL,
 	over_at bigint DEFAULT '0' NOT NULL,
+	# When the event is announced and when its ticket sales start and end, from its named points in time, or 0 without
+	# them; see EventTimes
+	announce_at bigint DEFAULT '0' NOT NULL,
+	sales_start_at bigint DEFAULT '0' NOT NULL,
+	sales_end_at bigint DEFAULT '0' NOT NULL,
 	KEY list (over_at, start_at)
 );
 

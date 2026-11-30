@@ -194,6 +194,7 @@ return [
             ],
         ],
         'milestones' => [
+            'l10n_mode' => 'exclude',
             'label' => 'tw_events.db:tx_twevents_event.milestones',
             'description' => 'tw_events.db:tx_twevents_event.milestones.description',
             'config' => [
@@ -204,6 +205,17 @@ return [
                 'appearance' => [
                     'newRecordLinkTitle' => 'tw_events.db:tx_twevents_event.milestones.new',
                 ],
+            ],
+        ],
+        // When the ticket sales start and end, which EventTimes stores from the points in time, for the model
+        'sales_start_at' => [
+            'config' => [
+                'type' => 'passthrough',
+            ],
+        ],
+        'sales_end_at' => [
+            'config' => [
+                'type' => 'passthrough',
             ],
         ],
         'location' => [
