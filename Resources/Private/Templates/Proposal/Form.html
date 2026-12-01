@@ -27,8 +27,10 @@
                 </f:if>
             </f:then>
             <f:else>
+                <f:comment>A page that visitors cannot reach gives no address, and then no link</f:comment>
+                <f:variable name="signInUri" value="{f:if(condition: signIn, then: '{f:uri.page(pageUid: signIn, additionalParams: {redirect: redirect})}')}" />
                 <p class="Proposals__sign-in"><f:translate domain="tw_events.messages" key="proposal.signIn" />
-                    <f:if condition="{signIn}"><f:link.page pageUid="{signIn}" additionalParams="{redirect: redirect}"><f:translate domain="tw_events.messages" key="proposal.signIn.link" /></f:link.page></f:if></p>
+                    <f:if condition="{signInUri}"><a href="{signInUri}"><f:translate domain="tw_events.messages" key="proposal.signIn.link" /></a></f:if></p>
             </f:else>
         </f:if>
     </f:if>
@@ -52,7 +54,8 @@
             <p><f:translate domain="tw_events.messages" key="proposal.missing" /></p>
             <ul>
                 <f:for each="{missing}" as="detail">
-                    <li><f:if condition="{account}"><f:then><f:link.page pageUid="{account}" section="{detail.target}"><f:translate domain="tw_accounts.messages" key="{detail.label}" /></f:link.page></f:then><f:else><f:translate domain="tw_accounts.messages" key="{detail.label}" /></f:else></f:if></li>
+                    <f:variable name="detailUri" value="{f:if(condition: account, then: '{f:uri.page(pageUid: account, section: detail.target)}')}" />
+                    <li><f:if condition="{detailUri}"><f:then><a href="{detailUri}"><f:translate domain="tw_accounts.messages" key="{detail.label}" /></a></f:then><f:else><f:translate domain="tw_accounts.messages" key="{detail.label}" /></f:else></f:if></li>
                 </f:for>
             </ul>
         </div>
