@@ -16,9 +16,11 @@
     @param string done What just succeeded: "submitted", "changed" or "withdrawn"
     @param Tollwerk\TwEvents\Call\Proposal editing Own proposal the person changes
     @param Tollwerk\TwEvents\Call\Proposal withdrawing Own proposal the person wants to withdraw
+    @param int jury Page of the jury, if the person belongs to the jury of the call; 0 otherwise
     @param array own Own proposals in the call, each with whether the person can still change, withdraw or step back from it, and its further speakers and invitations if the person submitted it
 </f:comment>
 <section class="Proposals" aria-labelledby="proposals-title">
+    <f:if condition="{jury}"><p class="Proposals__jury"><f:translate domain="tw_events.messages" key="proposal.jury" /> <a href="{f:uri.page(pageUid: jury, additionalParams: {tx_twevents_jury: {call: call.uid}})}"><f:translate domain="tw_events.messages" key="proposal.jury.link" /></a></p></f:if>
     <f:if condition="{done}"><twc:form.notice variant="success"><p id="proposals-status"><f:translate domain="tw_events.messages" key="proposal.done.{done}" /></p></twc:form.notice></f:if>
     <f:if condition="{editing}">
         <f:then>

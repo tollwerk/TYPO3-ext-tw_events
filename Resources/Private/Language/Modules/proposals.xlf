@@ -33,14 +33,26 @@
             <trans-unit id="column.title" resname="column.title">
                 <source>Title</source>
             </trans-unit>
+            <trans-unit id="decided" resname="decided">
+                <source>The jury is closed: the list follows its order.</source>
+            </trans-unit>
+            <trans-unit id="decimal" resname="decimal">
+                <source>.</source>
+            </trans-unit>
             <trans-unit id="column.status" resname="column.status">
                 <source>Status</source>
             </trans-unit>
             <trans-unit id="column.duration" resname="column.duration">
                 <source>Duration</source>
             </trans-unit>
+            <trans-unit id="column.mean" resname="column.mean">
+                <source>Mean rating</source>
+            </trans-unit>
             <trans-unit id="column.person" resname="column.person">
                 <source>Speakers</source>
+            </trans-unit>
+            <trans-unit id="column.rank" resname="column.rank">
+                <source>Place</source>
             </trans-unit>
             <trans-unit id="column.submitted" resname="column.submitted">
                 <source>Submitted</source>

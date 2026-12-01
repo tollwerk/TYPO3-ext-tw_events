@@ -576,6 +576,12 @@
             <trans-unit id="proposal.invoice.required" resname="proposal.invoice.required">
                 <source>Who wants the ticket revenue must be able to issue a proper invoice.</source>
             </trans-unit>
+            <trans-unit id="proposal.jury" resname="proposal.jury">
+                <source>You belong to the jury of this call.</source>
+            </trans-unit>
+            <trans-unit id="proposal.jury.link" resname="proposal.jury.link">
+                <source>To the page of the jury</source>
+            </trans-unit>
             <trans-unit id="proposal.missing" resname="proposal.missing">
                 <source>Your profile introduces you with your proposal. Before you submit one, please complete it:</source>
             </trans-unit>

@@ -2,7 +2,7 @@
     The proposals in a folder, by call
     @param int page Uid of the folder; 0 if none is chosen
     @param bool allowed Whether the user may see the proposals in the folder
-    @param array calls Calls with their event, the title of their template, whether they hide their people, whether they store only the day, and their proposals
+    @param array calls Calls with their event, the title of their template, whether they hide their people, whether they store only the day, whether their jury is closed, and their proposals with their places and means once it is
 </f:comment>
 <f:layout name="Module" />
 <f:section name="Content">
@@ -16,25 +16,30 @@
                 <section class="mb-4" aria-labelledby="call-{call.call}">
                     <h2 id="call-{call.call}">{call.event}: <f:if condition="{call.template}"><f:then>{call.template}</f:then><f:else><f:translate key="tw_events.modules.proposals:call.none" /></f:else></f:if></h2>
                     <f:if condition="{call.anonymous}"><p><f:translate key="tw_events.modules.proposals:anonymous" /></p></f:if>
+                    <f:if condition="{call.decided}"><p><f:translate key="tw_events.modules.proposals:decided" /></p></f:if>
                     <div class="table-fit">
                         <table class="table table-striped table-hover">
                             <thead>
                                 <tr>
+                                    <f:if condition="{call.decided}"><th scope="col"><f:translate key="tw_events.modules.proposals:column.rank" /></th></f:if>
                                     <th scope="col"><f:translate key="tw_events.modules.proposals:column.title" /></th>
                                     <th scope="col"><f:translate key="tw_events.modules.proposals:column.status" /></th>
                                     <th scope="col"><f:translate key="tw_events.modules.proposals:column.duration" /></th>
                                     <th scope="col"><f:translate key="tw_events.modules.proposals:column.person" /></th>
                                     <th scope="col"><f:translate key="tw_events.modules.proposals:column.submitted" /></th>
+                                    <f:if condition="{call.decided}"><th scope="col"><f:translate key="tw_events.modules.proposals:column.mean" /></th></f:if>
                                 </tr>
                             </thead>
                             <tbody>
                                 <f:for each="{call.proposals}" as="proposal">
                                     <tr>
+                                        <f:if condition="{call.decided}"><td><f:if condition="{proposal.rank}">{proposal.rank}</f:if></td></f:if>
                                         <th scope="row"><a href="{proposal.edit}">{proposal.title}</a></th>
                                         <td><f:translate key="tw_events.db:tx_twevents_proposal.status.{proposal.status}" /></td>
                                         <td><f:if condition="{proposal.duration}"><f:translate key="tw_events.modules.proposals:duration" arguments="{0: proposal.duration}" /></f:if></td>
                                         <td><f:if condition="{call.anonymous}"><f:then><f:translate key="tw_events.modules.proposals:person.anonymous" /></f:then><f:else if="{proposal.speakers}"><ul class="list-unstyled mb-0"><f:if condition="{proposal.personEdit}"><li><a href="{proposal.personEdit}">{proposal.name}</a></li></f:if><f:for each="{proposal.speakers}" as="speaker"><li><a href="{speaker.edit}">{speaker.name}</a></li></f:for></ul></f:else><f:else if="{proposal.personEdit}"><a href="{proposal.personEdit}">{proposal.name}</a></f:else></f:if></td>
                                         <td><f:if condition="{call.day}"><f:then><time datetime="{proposal.submitted -> f:format.date(format: 'Y-m-d')}">{proposal.submitted -> f:format.date(format: 'd.m.Y')}</time></f:then><f:else><time datetime="{proposal.submitted -> f:format.date(format: 'c')}">{proposal.submitted -> f:format.date(format: 'd.m.Y H:i')}</time></f:else></f:if></td>
+                                        <f:if condition="{call.decided}"><td><f:if condition="{proposal.mean} !== null"><f:format.number decimals="1" decimalSeparator="{f:translate(key: 'tw_events.modules.proposals:decimal')}">{proposal.mean}</f:format.number></f:if></td></f:if>
                                     </tr>
                                 </f:for>
                             </tbody>

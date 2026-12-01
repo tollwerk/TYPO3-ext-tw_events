@@ -29,7 +29,9 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
  *
  * Every proposal lies in the folder of its event. The list names the person who submitted it and the further
  * speakers in an open call, and in an anonymous call once it is revealed; before, the backend has no key to the
- * identities and shows none. Times are in the time zone of the event; an anonymous call stores only the day.
+ * identities and shows none. Times are in the time zone of the event; an anonymous call stores only the day. Once
+ * the jury of a call is closed, the list follows its order and shows the mean of the ratings; before, it shows
+ * nothing of the ratings.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -58,6 +60,7 @@ final readonly class ProposalRows
      *     template: string,
      *     anonymous: boolean,
      *     day: boolean,
+     *     decided: boolean,
      *     proposals: list<array{
      *         uid: integer,
      *         title: string,
@@ -66,7 +69,9 @@ final readonly class ProposalRows
      *         person: integer,
      *         name: string,
      *         speakers: list<array{person: integer, name: string}>,
-     *         submitted: DateTimeImmutable
+     *         submitted: DateTimeImmutable,
+     *         rank: integer,
+     *         mean: float|null
      *     }>
      * }>
      *
@@ -86,6 +91,7 @@ final readonly class ProposalRows
         }
 
         $names = $this->names($people);
+        $means = $this->means($rows);
         $calls = [];
         foreach ($rows as $row) {
             $call = $this->int($row['call_uid'] ?? null);
@@ -96,6 +102,7 @@ final readonly class ProposalRows
                 'template' => $this->text($row['template_title'] ?? null),
                 'anonymous' => $anonymous,
                 'day' => $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value,
+                'decided' => $this->isDecided($row),
                 'proposals' => [],
             ];
             $person = $anonymous ? 0 : $this->int($row['person'] ?? null);
@@ -114,7 +121,17 @@ final readonly class ProposalRows
                 'submitted' => new DateTimeImmutable()
                     ->setTimestamp($this->int($row['crdate'] ?? null))
                     ->setTimezone(LocalTime::zone($this->text($row['timezone'] ?? null))),
+                'rank' => $this->isDecided($row) ? $this->int($row['jury_rank'] ?? null) : 0,
+                'mean' => $means[$uid] ?? null,
             ];
+        }
+
+        foreach ($calls as $call => $proposals) {
+            if (!$proposals['decided']) {
+                continue;
+            }
+
+            usort($calls[$call]['proposals'], $this->byRank(...));
         }
 
         return array_values($calls);
@@ -141,11 +158,13 @@ final readonly class ProposalRows
                 'proposals.duration',
                 'proposals.crdate',
                 'proposals.call_uid',
+                'proposals.jury_rank',
                 'events.title AS event_title',
                 'events.timezone',
                 'templates.title AS template_title',
                 'templates.selection',
                 'calls.revealed',
+                'calls.decided',
                 'people.person',
             )
             ->from('tx_twevents_proposal', 'proposals')
@@ -247,6 +266,74 @@ final readonly class ProposalRows
         }
 
         return $names;
+    }
+
+    /**
+     * Means of the ratings of the proposals in calls whose jury is closed
+     *
+     * @param list<array<string, mixed>> $rows Proposals
+     *
+     * @return array<integer, float> Means by proposal
+     *
+     * @throws DBALException If they cannot be read
+     */
+    private function means(array $rows): array
+    {
+        $proposals = [];
+        foreach ($rows as $row) {
+            if (!$this->isDecided($row)) {
+                continue;
+            }
+
+            $proposals[] = $this->int($row['uid'] ?? null);
+        }
+
+        if ($proposals === []) {
+            return [];
+        }
+
+        $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_rating');
+        $records = $query->select('proposal')->addSelectLiteral('AVG(rating) AS mean')->from('tx_twevents_rating')
+            ->where($query->expr()->in(
+                'proposal',
+                $query->createNamedParameter($proposals, Connection::PARAM_INT_ARRAY),
+            ))
+            ->groupBy('proposal')
+            ->executeQuery()
+            ->fetchAllAssociative();
+        $means = [];
+        foreach ($records as $record) {
+            $mean = $record['mean'] ?? null;
+            $means[$this->int($record['proposal'] ?? null)] = is_numeric($mean) ? round((float) $mean, 1) : 0.0;
+        }
+
+        return $means;
+    }
+
+    /**
+     * The order of two proposals in a call whose jury is closed: the ranked ones first, the others after
+     *
+     * @param array{rank: integer} $one   One proposal
+     * @param array{rank: integer} $other Other proposal
+     *
+     * @return integer
+     */
+    private function byRank(array $one, array $other): int
+    {
+        return [$one['rank'] === 0, $one['rank']] <=> [$other['rank'] === 0, $other['rank']];
+    }
+
+    /**
+     * Whether the jury of the call of a proposal is closed
+     *
+     * @param array<string, mixed> $row Proposal with its call
+     *
+     * @return boolean
+     */
+    private function isDecided(array $row): bool
+    {
+        return $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value
+            && $this->int($row['decided'] ?? null) > 0;
     }
 
     /**

@@ -27,6 +27,10 @@
                 <source>Hosts of an event</source>
                 <target state="translated">Gastgebende einer Veranstaltung</target>
             </trans-unit>
+            <trans-unit id="categories.twEvents.pages" resname="categories.twEvents.pages">
+                <source>Pages</source>
+                <target state="translated">Seiten</target>
+            </trans-unit>
             <trans-unit id="categories.twEvents.speakers" resname="categories.twEvents.speakers">
                 <source>Speakers of an event and a session</source>
                 <target state="translated">Vortragende einer Veranstaltung und einer Session</target>
@@ -71,9 +75,17 @@
                 <source>Texts</source>
                 <target state="translated">Texte</target>
             </trans-unit>
+            <trans-unit id="settings.twEvents.pages.jury" resname="settings.twEvents.pages.jury">
+                <source>Page of the jury</source>
+                <target state="translated">Seite der Jury</target>
+            </trans-unit>
             <trans-unit id="settings.description.twEvents.hosts.texts" resname="settings.description.twEvents.hosts.texts">
                 <source>Texts of the hosts, in their order: summary, teaser, biography</source>
                 <target state="translated">Texte der Gastgebenden, in ihrer Reihenfolge: summary, teaser, biography</target>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.pages.jury" resname="settings.description.twEvents.pages.jury">
+                <source>Page with the plugin of the jury; the page of a call links to it for the members and the lead of its jury</source>
+                <target state="translated">Seite mit dem Plugin der Jury; die Seite eines Calls verlinkt sie für die Mitglieder und die Leitung ihrer Jury</target>
             </trans-unit>
             <trans-unit id="settings.twEvents.hosts.contacts" resname="settings.twEvents.hosts.contacts">
                 <source>Addresses</source>

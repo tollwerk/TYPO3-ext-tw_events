@@ -20,6 +20,8 @@ use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
 use RuntimeException;
 use Tollwerk\TwAccounts\Person\Accounts;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
@@ -77,6 +79,26 @@ final readonly class Jury
     public function isMember(Call $call, array $groups): bool
     {
         return $call->isAnonymous() && $call->jury > 0 && \in_array($call->jury, $groups, true);
+    }
+
+    /**
+     * Uids of the groups of the signed-in person
+     *
+     * @param Context $context Context of the request
+     *
+     * @return list<integer>
+     *
+     * @throws AspectNotFoundException If the groups of the person are unknown
+     */
+    public static function groups(Context $context): array
+    {
+        $groups = $context->getPropertyFromAspect('frontend.user', 'groupIds', []);
+        $groups = \is_array($groups) ? $groups : [];
+
+        return array_values(array_filter(
+            array_map(static fn(mixed $group): int => is_numeric($group) ? (int) $group : 0, $groups),
+            static fn(int $group): bool => $group > 0,
+        ));
     }
 
     /**

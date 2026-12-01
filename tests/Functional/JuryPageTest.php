@@ -129,6 +129,9 @@ final class JuryPageTest extends FunctionalTestCase
             twAccounts:
               pages:
                 signIn: 4
+            twEvents:
+              pages:
+                jury: 6
             YAML);
         file_put_contents($sites . '/setup.typoscript', <<<'TYPOSCRIPT'
             page = PAGE
@@ -156,6 +159,27 @@ final class JuryPageTest extends FunctionalTestCase
         self::assertStringContainsString('tx_twevents_jury%5Bcall%5D=1', (string) $link?->getAttribute('href'));
         self::assertStringContainsString('(still open)', $this->text($page));
         self::assertStringContainsString('You are not part of a jury.', $this->text($this->page(self::CALL, 1)));
+    }
+
+    /**
+     * The page of the call links the page of the jury for its members and its lead, and for nobody else
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testTheCallLinksThePageOfTheJury(): void
+    {
+        $path = '/event/summit/call-for-presentations';
+        foreach ([3 => true, 2 => true, 1 => false] as $person => $linked) {
+            $link = $this->page($path, $person)->querySelector('.Proposals__jury a');
+            self::assertSame($linked, $link instanceof \Dom\Element, 'Person ' . $person);
+            if (!($link instanceof \Dom\Element)) {
+                continue;
+            }
+
+            self::assertStringStartsWith('/jury?tx_twevents_jury%5Bcall%5D=1', (string) $link->getAttribute('href'));
+        }
     }
 
     /**

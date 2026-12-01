@@ -28,6 +28,7 @@ use Tollwerk\TwAccounts\Person\ProfileCheck;
 use Tollwerk\TwAccounts\Person\ProfileText;
 use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\Jury;
 use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\ProposalMails;
@@ -43,6 +44,8 @@ use Tollwerk\TwFields\Exception\LogicException;
 use Tollwerk\TwFields\Form\Form;
 use Tollwerk\TwFields\Form\FormFactory;
 use Tollwerk\TwFields\Validation\Rules;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Http\RedirectResponse;
@@ -115,6 +118,8 @@ final class ProposalController extends ActionController
      * @param ProposalMails    $mails           Mails about new proposals
      * @param EventRepository  $eventRepository Events, for the title in the mails
      * @param ProposalSpeakers $speakers        Further speakers of the proposals
+     * @param Jury             $jury            Jury of the calls
+     * @param Context          $context         Context, for the groups of the person
      */
     public function __construct(
         private readonly Calls $calls,
@@ -125,6 +130,8 @@ final class ProposalController extends ActionController
         private readonly ProposalMails $mails,
         private readonly EventRepository $eventRepository,
         private readonly ProposalSpeakers $speakers,
+        private readonly Jury $jury,
+        private readonly Context $context,
     ) {}
 
     /**
@@ -141,6 +148,7 @@ final class ProposalController extends ActionController
      * @throws InvalidArgumentException If the address of the page is invalid
      * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
      * @throws HashException If the hash of an invitation cannot be made
+     * @throws AspectNotFoundException If the groups of the person are unknown
      */
     public function formAction(): ResponseInterface
     {
@@ -184,6 +192,7 @@ final class ProposalController extends ActionController
             'missing' => $missing,
             'durations' => $call->durations,
             'done' => \is_string($done) ? $done : '',
+            'jury' => $this->juryPage($call),
             'own' => array_map(fn(Proposal $proposal): array => [
                 'proposal' => $proposal,
                 'editable' => $proposal->isEditable($call, $now),
@@ -194,6 +203,29 @@ final class ProposalController extends ActionController
         ]);
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * The page of the jury, if the person belongs to the jury of the call or leads its meeting
+     *
+     * @param Call $call Call
+     *
+     * @return integer Uid of the page; 0 if the person does not belong to the jury or the site has no such page
+     *
+     * @throws AspectNotFoundException If the groups of the person are unknown
+     * @throws ContainerExceptionInterface If the page setting is not defined
+     */
+    private function juryPage(Call $call): int
+    {
+        $site = $this->request->getAttribute('site');
+        $page = $site instanceof Site ? $site->getSettings()->get('twEvents.pages.jury') : null;
+        if (!\is_int($page) || $page === 0) {
+            return 0;
+        }
+
+        $groups = Jury::groups($this->context);
+
+        return $this->jury->isMember($call, $groups) || $this->jury->isLead($call, $groups) ? $page : 0;
     }
 
     /**

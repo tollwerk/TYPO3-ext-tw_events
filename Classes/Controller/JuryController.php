@@ -140,7 +140,7 @@ final class JuryController extends ActionController
         }
 
         $now = LocalTime::now();
-        $groups = $this->groups();
+        $groups = Jury::groups($this->context);
         $calls = $this->calls->ofJury($groups);
         $uid = $this->uidArgument('call');
         $call = array_find($calls, static fn(Call $one): bool => $one->uid === $uid);
@@ -364,24 +364,6 @@ final class JuryController extends ActionController
         return $own instanceof Rating
             ? ['rating' => $own->rating, 'x' => $own->x, 'y' => $own->y, 'note' => $own->note]
             : ['rating' => 0, 'x' => 0, 'y' => 0, 'note' => ''];
-    }
-
-    /**
-     * Uids of the groups of the signed-in person
-     *
-     * @return list<integer>
-     *
-     * @throws AspectNotFoundException If the groups of the person are unknown
-     */
-    private function groups(): array
-    {
-        $groups = $this->context->getPropertyFromAspect('frontend.user', 'groupIds', []);
-        $groups = \is_array($groups) ? $groups : [];
-
-        return array_values(array_filter(
-            array_map(static fn(mixed $group): int => is_numeric($group) ? (int) $group : 0, $groups),
-            static fn(int $group): bool => $group > 0,
-        ));
     }
 
     /**

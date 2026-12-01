@@ -22,17 +22,22 @@ use InvalidArgumentException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use RuntimeException;
 use SodiumException;
 use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\Jury;
+use Tollwerk\TwEvents\Call\JuryMeeting;
 use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\Proposals;
+use Tollwerk\TwEvents\Call\Rating;
 use Tollwerk\TwEvents\Controller\ProposalModuleController;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\Exception\RouteNotFoundException;
 use TYPO3\CMS\Backend\Routing\Router;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
@@ -152,6 +157,60 @@ final class ProposalModuleTest extends FunctionalTestCase
         self::assertStringContainsString('tx_twevents_proposal', $link);
         $meetup = (string) $page->querySelector('#call-3')?->parentElement?->textContent;
         self::assertStringContainsString('20 min', $meetup);
+    }
+
+    /**
+     * Once the jury of an anonymous call is closed, the module lists its proposals in the order of the jury with the
+     * means of their ratings; before, it shows nothing of the ratings
+     *
+     * @return void
+     *
+     * @throws CipherException If a person cannot be encrypted
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the jury cannot be read or written
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the form of a record has no route
+     * @throws RuntimeException If the database cannot search the lists of groups
+     * @throws SodiumException If a key cannot be derived
+     */
+    public function testAClosedJuryOrdersTheList(): void
+    {
+        $now = new DateTimeImmutable('2026-12-01 12:00:00');
+        $proposals = $this->get(Proposals::class);
+        $call = $this->get(Calls::class)->find(1);
+        self::assertInstanceOf(Call::class, $call);
+        $second = $proposals->submit($call, 43, new ProposalData('Second talk', '', ''), $now);
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_call')
+            ->update('tx_twevents_call', ['end' => '2026-11-30 23:59:00'], ['uid' => 1]);
+        $call = $this->get(Calls::class)->find(1);
+        self::assertInstanceOf(Call::class, $call);
+        $jury = $this->get(Jury::class);
+        foreach ($jury->proposals($call) as $proposal) {
+            foreach ([44 => 6, 45 => 8, 46 => 7] as $member => $rating) {
+                $value = $proposal->uid === $second ? $rating + 2 : $rating;
+                self::assertTrue($jury->rate($call, $proposal, $member, new Rating($value, 5, 5), $now));
+            }
+        }
+
+        self::assertStringNotContainsString('Mean rating', (string) $this->page(1, 2)->body?->textContent);
+        $meeting = $this->get(JuryMeeting::class);
+        self::assertTrue($meeting->start($call, $now));
+        $call = $this->get(Calls::class)->find(1);
+        self::assertInstanceOf(Call::class, $call);
+        self::assertTrue($meeting->decide($call, $now));
+
+        $section = $this->page(1, 2)->querySelector('#call-1')?->parentElement;
+        $rows = [];
+        foreach ($section?->querySelectorAll('tbody tr') ?? [] as $row) {
+            $cells = $row->querySelectorAll('td');
+            $rows[] = [
+                trim((string) $cells->item(0)?->textContent),
+                trim((string) $row->querySelector('th')?->textContent),
+                trim((string) $cells->item($cells->length - 1)?->textContent),
+            ];
+        }
+
+        self::assertSame([['1', 'Second talk', '9.0'], ['2', 'Anonymous talk', '7.0']], $rows);
     }
 
     /**

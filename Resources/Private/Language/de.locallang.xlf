@@ -766,6 +766,14 @@
                 <source>Who wants the ticket revenue must be able to issue a proper invoice.</source>
                 <target state="translated">Wer die Einnahmen möchte, muss eine ordentliche Rechnung stellen können.</target>
             </trans-unit>
+            <trans-unit id="proposal.jury" resname="proposal.jury">
+                <source>You belong to the jury of this call.</source>
+                <target state="translated">Sie gehören zur Jury dieses Calls.</target>
+            </trans-unit>
+            <trans-unit id="proposal.jury.link" resname="proposal.jury.link">
+                <source>To the page of the jury</source>
+                <target state="translated">Zur Seite der Jury</target>
+            </trans-unit>
             <trans-unit id="proposal.missing" resname="proposal.missing">
                 <source>Your profile introduces you with your proposal. Before you submit one, please complete it:</source>
                 <target state="translated">Ihr Profil stellt Sie mit Ihrem Beitragsvorschlag vor. Bevor Sie einen einreichen, ergänzen Sie es bitte:</target>

@@ -43,6 +43,14 @@
                 <source>Title</source>
                 <target state="translated">Titel</target>
             </trans-unit>
+            <trans-unit id="decided" resname="decided">
+                <source>The jury is closed: the list follows its order.</source>
+                <target state="translated">Die Jury ist abgeschlossen: Die Liste folgt ihrer Reihenfolge.</target>
+            </trans-unit>
+            <trans-unit id="decimal" resname="decimal">
+                <source>.</source>
+                <target state="translated">,</target>
+            </trans-unit>
             <trans-unit id="column.status" resname="column.status">
                 <source>Status</source>
                 <target state="translated">Status</target>
@@ -51,9 +59,17 @@
                 <source>Duration</source>
                 <target state="translated">Dauer</target>
             </trans-unit>
+            <trans-unit id="column.mean" resname="column.mean">
+                <source>Mean rating</source>
+                <target state="translated">Mittlere Bewertung</target>
+            </trans-unit>
             <trans-unit id="column.person" resname="column.person">
                 <source>Speakers</source>
                 <target state="translated">Vortragende</target>
+            </trans-unit>
+            <trans-unit id="column.rank" resname="column.rank">
+                <source>Place</source>
+                <target state="translated">Platz</target>
             </trans-unit>
             <trans-unit id="column.submitted" resname="column.submitted">
                 <source>Submitted</source>

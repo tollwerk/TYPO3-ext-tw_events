@@ -10,6 +10,8 @@ categories:
     parent: twEvents
   twEvents.calls:
     parent: twEvents
+  twEvents.pages:
+    parent: twEvents
 
 settings:
   twEvents.parts.upcoming:
@@ -68,3 +70,7 @@ settings:
     category: twEvents.calls
     type: string
     default: ''
+  twEvents.pages.jury:
+    category: twEvents.pages
+    type: int
+    default: 0

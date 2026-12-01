@@ -21,6 +21,9 @@
             <trans-unit id="categories.twEvents.hosts" resname="categories.twEvents.hosts">
                 <source>Hosts of an event</source>
             </trans-unit>
+            <trans-unit id="categories.twEvents.pages" resname="categories.twEvents.pages">
+                <source>Pages</source>
+            </trans-unit>
             <trans-unit id="categories.twEvents.speakers" resname="categories.twEvents.speakers">
                 <source>Speakers of an event and a session</source>
             </trans-unit>
@@ -54,8 +57,14 @@
             <trans-unit id="settings.twEvents.hosts.texts" resname="settings.twEvents.hosts.texts">
                 <source>Texts</source>
             </trans-unit>
+            <trans-unit id="settings.twEvents.pages.jury" resname="settings.twEvents.pages.jury">
+                <source>Page of the jury</source>
+            </trans-unit>
             <trans-unit id="settings.description.twEvents.hosts.texts" resname="settings.description.twEvents.hosts.texts">
                 <source>Texts of the hosts, in their order: summary, teaser, biography</source>
+            </trans-unit>
+            <trans-unit id="settings.description.twEvents.pages.jury" resname="settings.description.twEvents.pages.jury">
+                <source>Page with the plugin of the jury; the page of a call links to it for the members and the lead of its jury</source>
             </trans-unit>
             <trans-unit id="settings.twEvents.hosts.contacts" resname="settings.twEvents.hosts.contacts">
                 <source>Addresses</source>
