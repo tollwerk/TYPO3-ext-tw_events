@@ -651,6 +651,9 @@
             <trans-unit id="proposal.edit" resname="proposal.edit">
                 <source>Edit</source>
             </trans-unit>
+            <trans-unit id="proposal.heading.decline" resname="proposal.heading.decline">
+                <source>Decline proposal</source>
+            </trans-unit>
             <trans-unit id="proposal.heading.edit" resname="proposal.heading.edit">
                 <source>Edit your proposal</source>
             </trans-unit>
@@ -754,7 +757,7 @@
                 <source>not accepted</source>
             </trans-unit>
             <trans-unit id="proposal.status.selected" resname="proposal.status.selected">
-                <source>selected, please confirm</source>
+                <source>selected</source>
             </trans-unit>
             <trans-unit id="proposal.status.skipped" resname="proposal.status.skipped">
                 <source>not selected</source>

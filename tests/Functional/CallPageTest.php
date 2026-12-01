@@ -28,6 +28,12 @@ use RuntimeException;
 use SodiumException;
 use Tollwerk\TwAccounts\Invitation\Invitations;
 use Tollwerk\TwAccounts\Person\Accounts;
+use Tollwerk\TwEvents\Call\Call;
+use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\Proposal;
+use Tollwerk\TwEvents\Call\Proposals;
+use Tollwerk\TwEvents\Call\ProposalStatus;
+use Tollwerk\TwEvents\Call\Selection;
 use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
@@ -484,6 +490,59 @@ final class CallPageTest extends FunctionalTestCase
     }
 
     /**
+     * The person who submitted a selected proposal confirms it on the page of the call, or declines it after a
+     * question; nobody else answers for it
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testPeopleConfirmOrDeclineTheirSelection(): void
+    {
+        $path = '/event/meetup/call-for-presentations';
+        $values = ['summary' => 'Labels.', 'description' => 'Why.', 'duration' => '30', 'consent' => '1'];
+        $this->send($path, ['title' => 'Forms', ...$values], 1);
+        $forms = $this->latest('uid');
+        $this->send($path, ['title' => 'Captions', ...$values], 1);
+        $captions = $this->latest('uid');
+        self::assertIsInt($forms);
+        self::assertIsInt($captions);
+        $call = $this->get(Calls::class)->find(3);
+        self::assertInstanceOf(Call::class, $call);
+        $selection = $this->get(Selection::class);
+        $proposals = $this->get(Proposals::class);
+        foreach ([$forms, $captions] as $uid) {
+            $proposal = $proposals->get($uid);
+            self::assertInstanceOf(Proposal::class, $proposal);
+            self::assertTrue($selection->select($call, $proposal, new DateTimeImmutable()));
+        }
+
+        $page = $this->page($path, 1);
+        self::assertStringContainsString('Please confirm or decline until ', $this->text($page));
+        $accept = 'button[name="tx_twevents_proposals[accept]"]';
+        self::assertNotNull($page->querySelector($accept . '[value="' . $forms . '"]'));
+        $this->send($path, ['accept' => (string) $forms], 3);
+        self::assertSame(ProposalStatus::Selected, $this->proposalStatus($forms), 'Only the person answers');
+
+        $response = $this->send($path, ['accept' => (string) $forms], 1);
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame(ProposalStatus::Confirmed, $this->proposalStatus($forms));
+        $question = $this->sent($path, ['decline' => (string) $captions], 1);
+        self::assertSame('Decline proposal', $question->querySelector('#proposals-title')?->textContent);
+        self::assertStringContainsString('“Captions”', (string) $question->querySelector('.Proposals')?->textContent);
+        self::assertSame(ProposalStatus::Selected, $this->proposalStatus($captions));
+        $declined = $this->send($path, ['decline' => (string) $captions, 'confirm' => '1'], 1);
+        self::assertSame(303, $declined->getStatusCode());
+        self::assertSame(ProposalStatus::Declined, $this->proposalStatus($captions));
+        $page = $this->page($path, 1);
+        self::assertNull($page->querySelector($accept));
+        self::assertStringContainsString('confirmed', $this->text($page));
+        self::assertStringContainsString('declined', $this->text($page));
+    }
+
+    /**
      * A person invites further speakers with the proposal, but not themselves, withdraws an invitation and removes a
      * speaker who accepted; a further speaker sees the proposal, changes nothing and steps back; withdrawing the
      * proposal closes its open invitations
@@ -766,6 +825,21 @@ final class CallPageTest extends FunctionalTestCase
     private function text(HTMLDocument $page): string
     {
         return (string) preg_replace('/\s+/', ' ', $page->body->textContent ?? '');
+    }
+
+    /**
+     * Status of a proposal as it is stored now
+     *
+     * @param integer $uid Uid of the proposal
+     *
+     * @return ProposalStatus|null Status, or NULL if the proposal does not exist
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If it cannot be read
+     */
+    private function proposalStatus(int $uid): ?ProposalStatus
+    {
+        return $this->get(Proposals::class)->get($uid)?->status;
     }
 
     /**

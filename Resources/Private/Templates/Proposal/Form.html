@@ -13,11 +13,12 @@
     @param array values Submitted values
     @param array durations Durations to choose from, in minutes
     @param string prefix Namespace of the fields
-    @param string done What just succeeded: "submitted", "changed" or "withdrawn"
+    @param string done What just succeeded: "submitted", "changed", "withdrawn", "confirmed" or "declined"
     @param Tollwerk\TwEvents\Call\Proposal editing Own proposal the person changes
     @param Tollwerk\TwEvents\Call\Proposal withdrawing Own proposal the person wants to withdraw
+    @param Tollwerk\TwEvents\Call\Proposal declining Own selected proposal the person wants to decline
     @param int jury Page of the jury, if the person belongs to the jury of the call; 0 otherwise
-    @param array own Own proposals in the call, each with whether the person can still change, withdraw or step back from it, and its further speakers and invitations if the person submitted it
+    @param array own Own proposals in the call, each with whether the person can still change, withdraw or step back from it, whether the person confirms or declines it and until when, and its further speakers and invitations if the person submitted it
 </f:comment>
 <section class="Proposals" aria-labelledby="proposals-title">
     <f:if condition="{jury}"><p class="Proposals__jury"><f:translate domain="tw_events.messages" key="proposal.jury" /> <a href="{f:uri.page(pageUid: jury, additionalParams: {tx_twevents_jury: {call: call.uid}})}"><f:translate domain="tw_events.messages" key="proposal.jury.link" /></a></p></f:if>
@@ -30,6 +31,10 @@
         <f:else if="{withdrawing}">
             <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.withdraw" /></h2>
             <f:render section="withdraw" arguments="{_all}" />
+        </f:else>
+        <f:else if="{declining}">
+            <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.decline" /></h2>
+            <f:render section="decline" arguments="{_all}" />
         </f:else>
         <f:else if="{open}">
             <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.{call.kind.value}" /></h2>
@@ -50,7 +55,7 @@
         </f:else>
     </f:if>
     <f:if condition="{own}">
-        <h2 class="Proposals__title" id="{f:if(condition: '{open} || {editing} || {withdrawing}', then: 'proposals-own-title', else: 'proposals-title')}"><f:translate domain="tw_events.messages" key="proposal.heading.own" /></h2>
+        <h2 class="Proposals__title" id="{f:if(condition: '{open} || {editing} || {withdrawing} || {declining}', then: 'proposals-own-title', else: 'proposals-title')}"><f:translate domain="tw_events.messages" key="proposal.heading.own" /></h2>
         <ul class="Proposals__own">
             <f:for each="{own}" as="item">
                 <f:variable name="proposal" value="{item.proposal}" />
@@ -62,6 +67,13 @@
                         <form method="post" action="{redirect}#proposals-title" class="Proposal__actions">
                             <f:if condition="{item.editable}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.edit')}" variant="secondary" name="{prefix}[edit]" value="{proposal.uid}" /></f:if>
                             <f:if condition="{item.withdrawable}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw')}" variant="secondary" name="{prefix}[withdraw]" value="{proposal.uid}" /></f:if>
+                        </form>
+                    </f:if>
+                    <f:if condition="{item.answerable}">
+                        <p class="Proposal__answer"><f:translate domain="tw_events.messages" key="proposal.answer.until" arguments="{0: '{events:format.date(date: item.until, format: \'date\')}, {events:format.date(date: item.until, format: \'time\')}'}" /></p>
+                        <form method="post" action="{redirect}#proposals-title" class="Proposal__actions">
+                            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.confirm', arguments: {0: proposal.data.title})}" name="{prefix}[accept]" value="{proposal.uid}" />
+                            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.decline', arguments: {0: proposal.data.title})}" variant="secondary" name="{prefix}[decline]" value="{proposal.uid}" />
                         </form>
                     </f:if>
                     <f:if condition="{item.stepBack}">
@@ -157,6 +169,15 @@
     <form method="post" action="{redirect}#proposals-title" class="Proposals__form">
         <input type="hidden" name="{prefix}[withdraw]" value="{withdrawing.uid}">
         <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw.confirm')}" name="{prefix}[confirm]" value="1" />
+        <a class="Proposals__cancel" href="{redirect}#proposals-title"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
+    </form>
+</f:section>
+
+<f:section name="decline">
+    <p><f:translate domain="tw_events.messages" key="proposal.decline.question" arguments="{0: declining.data.title}" /></p>
+    <form method="post" action="{redirect}#proposals-title" class="Proposals__form">
+        <input type="hidden" name="{prefix}[decline]" value="{declining.uid}">
+        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.decline.confirm')}" name="{prefix}[confirm]" value="1" />
         <a class="Proposals__cancel" href="{redirect}#proposals-title"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
     </form>
 </f:section>

@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Controller;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
 use LogicException as HashException;
@@ -35,6 +36,7 @@ use Tollwerk\TwEvents\Call\ProposalMails;
 use Tollwerk\TwEvents\Call\ProposalRole;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Call\ProposalSpeakers;
+use Tollwerk\TwEvents\Call\Selection;
 use Tollwerk\TwEvents\Call\SpeakerInvitations;
 use Tollwerk\TwEvents\Domain\CallKind;
 use Tollwerk\TwEvents\Domain\LocalTime;
@@ -121,6 +123,7 @@ final class ProposalController extends ActionController
      * @param ProposalSpeakers $speakers        Further speakers of the proposals
      * @param Jury             $jury            Jury of the calls
      * @param Context          $context         Context, for the groups of the person
+     * @param Selection        $selection       Selection, for the answers of the people
      */
     public function __construct(
         private readonly Calls $calls,
@@ -133,6 +136,7 @@ final class ProposalController extends ActionController
         private readonly ProposalSpeakers $speakers,
         private readonly Jury $jury,
         private readonly Context $context,
+        private readonly Selection $selection,
     ) {}
 
     /**
@@ -199,6 +203,8 @@ final class ProposalController extends ActionController
                 'editable' => $proposal->isEditable($call, $now),
                 'withdrawable' => $proposal->isWithdrawable(),
                 'stepBack' => $proposal->canStepBack(),
+                'answerable' => $proposal->canAnswer($now),
+                'until' => $proposal->respondUntil?->setTimezone($call->zone ?? new DateTimeZone('UTC')),
                 'speakers' => $proposal->role === ProposalRole::Submitter ? $this->speakers->of($proposal->uid) : [],
             ], $own),
         ]);
@@ -260,7 +266,9 @@ final class ProposalController extends ActionController
         bool $complete,
     ): void {
         $uid = Accounts::uid($person);
-        if ($this->uidArgument('stepBack') > 0) {
+        if (max($this->uidArgument('accept'), $this->uidArgument('decline')) > 0) {
+            $this->answer($call, $uid, $user, $now);
+        } elseif ($this->uidArgument('stepBack') > 0) {
             $this->stepBack($call, $uid, $user);
         } elseif ($this->uidArgument('speakersOf') > 0) {
             $this->manageSpeakers($call, $uid, $user);
@@ -271,6 +279,41 @@ final class ProposalController extends ActionController
         } elseif ($call->isOpen($now) && $complete) {
             $this->submit($call, $form, $person, $user, $now);
         }
+    }
+
+    /**
+     * Confirm a selected own proposal, or ask whether to decline it and decline it after the confirmation
+     *
+     * @param Call                       $call   Call
+     * @param integer                    $person Uid of the person who submitted the proposal
+     * @param FrontendUserAuthentication $user   Session of the person
+     * @param DateTimeImmutable          $now    Time
+     *
+     * @return void
+     *
+     * @throws DBALException If the proposal cannot be read or written
+     * @throws PropagateResponseException To load the page again after the answer
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function answer(Call $call, int $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
+    {
+        $accept = $this->uidArgument('accept') > 0;
+        $proposal = $this->own(max($this->uidArgument('accept'), $this->uidArgument('decline')), $person, $call);
+        if (!$proposal instanceof Proposal || !$proposal->canAnswer($now)) {
+            return;
+        }
+
+        if (!$accept && $this->argument('confirm') !== '1') {
+            $this->view->assign('declining', $proposal);
+
+            return;
+        }
+
+        if (!$this->selection->answer($call, $proposal, $accept, $now)) {
+            return;
+        }
+
+        $this->succeeded($user, $accept ? 'confirmed' : 'declined');
     }
 
     /**
