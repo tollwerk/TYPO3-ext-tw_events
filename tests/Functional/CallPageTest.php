@@ -24,12 +24,17 @@ use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
+use Tollwerk\TwAccounts\Invitation\Invitations;
+use Tollwerk\TwAccounts\Person\Accounts;
 use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Exception\SiteNotFoundException;
+use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\StreamFactory;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequestContext;
@@ -476,6 +481,90 @@ final class CallPageTest extends FunctionalTestCase
     }
 
     /**
+     * A person invites further speakers with the proposal, but not themselves, withdraws an invitation and removes a
+     * speaker who accepted; a further speaker sees the proposal, changes nothing and steps back; withdrawing the
+     * proposal closes its open invitations
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals or the invitations cannot be read or written
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws SiteNotFoundException If the site is missing
+     */
+    public function testPeopleInviteFurtherSpeakers(): void
+    {
+        $path = '/event/meetup/call-for-presentations';
+        $values = [
+            'title' => 'Forms for everyone',
+            'summary' => 'Labels.',
+            'description' => 'Why.',
+            'duration' => '30',
+            'speaker1' => 'Alan@example.org',
+            'speaker2' => 'ada@example.org',
+            'consent' => '1',
+        ];
+        $form = $this->sent($path, $values, 1);
+        self::assertCount(2, $form->querySelectorAll('input[type="email"][name^="tx_twevents_proposals[speaker"]'));
+        $summary = (string) $form->querySelector('#proposal-summary')?->textContent;
+        self::assertStringContainsString('not your own', $summary);
+        self::assertSame(0, $this->proposals());
+
+        self::assertSame(303, $this->send($path, [...$values, 'speaker2' => 'grace@example.org'], 1)->getStatusCode());
+        $uid = $this->latest('uid');
+        self::assertIsInt($uid);
+        self::assertSame(['alan@example.org', 'grace@example.org'], array_column($this->invitations(), 'email'));
+        self::assertCount(4, $this->mails());
+
+        $list = $this->page($path, 1)->querySelector('.Proposal__speakers');
+        self::assertStringContainsString('grace@example.org (invited)', (string) $list?->textContent);
+        $revoked = $this->send($path, ['speakersOf' => (string) $uid, 'revoke' => (string) $this->invitation(1)], 1);
+        self::assertSame(303, $revoked->getStatusCode());
+        self::assertSame(['open', 'withdrawn'], array_column($this->invitations(), 'status'));
+
+        // Alan accepts in the account and finds the proposal on the page of the call
+        $request = new ServerRequest('http://localhost' . $path)
+            ->withAttribute('site', $this->get(SiteFinder::class)->getSiteByIdentifier('events'));
+        $alan = $this->get(Accounts::class)->person(3);
+        $invitations = $this->get(Invitations::class);
+        $invitations->open($request, $alan);
+        self::assertSame('', $invitations->answer($request, $alan, $this->invitation(0), true));
+        $speaking = $this->page($path, 3);
+        self::assertNotNull($speaking->querySelector('button[name="tx_twevents_proposals[stepBack]"]'));
+        self::assertNull($speaking->querySelector('button[name="tx_twevents_proposals[edit]"]'));
+        $own = (string) $this->page($path, 1)->querySelector('.Proposal__speakers')?->textContent;
+        self::assertStringContainsString('Alan Turing (speaks along)', $own);
+
+        // Without room for more, a change offers one field for the one place left
+        $edit = $this->sent($path, ['edit' => (string) $uid], 1);
+        self::assertCount(1, $edit->querySelectorAll('input[type="email"][name^="tx_twevents_proposals[speaker"]'));
+
+        self::assertSame(303, $this->send($path, ['speakersOf' => (string) $uid, 'remove' => '3'], 1)->getStatusCode());
+        $own = (string) $this->page($path, 1)->querySelector('.Proposals__own')?->textContent;
+        self::assertStringNotContainsString('Alan', $own);
+        self::assertNull($this->page($path, 3)->querySelector('.Proposals__own'));
+
+        // A change invites Alan and Grace again; Alan accepts and steps back
+        $changed = [
+            ...$values,
+            'proposal' => (string) $uid,
+            'speaker1' => 'alan@example.org',
+            'speaker2' => 'grace@example.org',
+        ];
+        unset($changed['consent']);
+        self::assertSame(303, $this->send($path, $changed, 1)->getStatusCode());
+        self::assertSame(['open', 'open'], array_column(\array_slice($this->invitations(), 2), 'status'));
+        $invitations->open($request, $alan);
+        self::assertSame('', $invitations->answer($request, $alan, $this->invitation(2), true));
+        self::assertSame(303, $this->send($path, ['stepBack' => (string) $uid], 3)->getStatusCode());
+        self::assertNull($this->page($path, 3)->querySelector('.Proposals__own'));
+
+        // Withdrawing the proposal closes the invitation that is still open
+        self::assertSame(303, $this->send($path, ['withdraw' => (string) $uid, 'confirm' => '1'], 1)->getStatusCode());
+        self::assertSame('withdrawn', $this->invitations()[3]['status'] ?? null);
+    }
+
+    /**
      * A workshop asks whether people can also take part remotely, if the call allows it, and who wants its ticket
      * revenue must be able to invoice it; an anonymous call asks people not to name themselves
      *
@@ -524,6 +613,38 @@ final class CallPageTest extends FunctionalTestCase
         self::assertStringNotContainsString('Lovelace', $editors);
         $confirmation = $mails[\count($mails) - 2] ?? '';
         self::assertStringContainsString('the jury reads all proposals without names', $confirmation);
+    }
+
+    /**
+     * The invitations to speak along, the oldest first
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If they cannot be read
+     */
+    private function invitations(): array
+    {
+        return $this->get(ConnectionPool::class)->getConnectionForTable('tx_twaccounts_invitation')
+            ->select(['uid', 'email', 'status'], 'tx_twaccounts_invitation', [], [], ['uid' => 'ASC'])
+            ->fetchAllAssociative();
+    }
+
+    /**
+     * Uid of an invitation to speak along
+     *
+     * @param integer $index Position among the invitations, the oldest first
+     *
+     * @return integer Uid, or 0 if there is none at that position
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If they cannot be read
+     */
+    private function invitation(int $index): int
+    {
+        $uid = $this->invitations()[$index]['uid'] ?? null;
+
+        return is_numeric($uid) ? (int) $uid : 0;
     }
 
     /**

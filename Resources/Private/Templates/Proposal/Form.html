@@ -16,7 +16,7 @@
     @param string done What just succeeded: "submitted", "changed" or "withdrawn"
     @param Tollwerk\TwEvents\Call\Proposal editing Own proposal the person changes
     @param Tollwerk\TwEvents\Call\Proposal withdrawing Own proposal the person wants to withdraw
-    @param array own Own proposals in the call, each with whether the person can still change and withdraw it
+    @param array own Own proposals in the call, each with whether the person can still change, withdraw or step back from it, and its further speakers and invitations if the person submitted it
 </f:comment>
 <section class="Proposals" aria-labelledby="proposals-title">
     <f:if condition="{done}"><twc:form.notice variant="success"><p id="proposals-status"><f:translate domain="tw_events.messages" key="proposal.done.{done}" /></p></twc:form.notice></f:if>
@@ -62,6 +62,13 @@
                             <f:if condition="{item.withdrawable}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw')}" variant="secondary" name="{prefix}[withdraw]" value="{proposal.uid}" /></f:if>
                         </form>
                     </f:if>
+                    <f:if condition="{item.stepBack}">
+                        <p class="Proposal__role"><f:translate domain="tw_events.messages" key="proposal.role.speaker" /></p>
+                        <form method="post" action="{redirect}#proposals-title" class="Proposal__actions">
+                            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.stepBack')}" variant="secondary" name="{prefix}[stepBack]" value="{proposal.uid}" />
+                        </form>
+                    </f:if>
+                    <f:if condition="{item.speakers}"><f:render section="speakers" arguments="{item: item, proposal: proposal, prefix: prefix, redirect: redirect}" /></f:if>
                 </li>
             </f:for>
         </ul>
@@ -109,6 +116,18 @@
                 </f:for>
             </twc:form.group>
         </f:if>
+        <f:if condition="{form.fields.speaker1}">
+            <fieldset class="Proposals__speakers" aria-describedby="proposal-speakers-hint">
+                <legend><f:translate domain="tw_events.messages" key="proposal.speakers" /></legend>
+                <p id="proposal-speakers-hint"><f:translate domain="tw_events.messages" key="proposal.speakers.hint" /></p>
+                <f:for each="{0: 'speaker1', 1: 'speaker2'}" as="name">
+                    <f:variable name="field" value="{form.fields.{name}}" />
+                    <f:if condition="{field}">
+                        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="email" autocomplete="off" maxlength="{field.maxlength}" value="{values.{name}}" errors="{field.errors}" messages="{field.messages}" />
+                    </f:if>
+                </f:for>
+            </fieldset>
+        </f:if>
         <f:if condition="{form.fields.revenue}">
             <f:variable name="field" value="{form.fields.revenue}" />
             <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.revenue} == '1'" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.revenue.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
@@ -137,5 +156,24 @@
         <input type="hidden" name="{prefix}[withdraw]" value="{withdrawing.uid}">
         <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw.confirm')}" name="{prefix}[confirm]" value="1" />
         <a class="Proposals__cancel" href="{redirect}#proposals-title"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
+    </form>
+</f:section>
+
+<f:section name="speakers">
+    <f:comment>Further speakers and invitations of a proposal, which its person manages until the editors decide</f:comment>
+    <p class="Proposal__speakers-title" id="proposal-{proposal.uid}-speakers"><f:translate domain="tw_events.messages" key="proposal.speakers" /></p>
+    <form method="post" action="{redirect}#proposals-title" class="Proposal__speakers">
+        <input type="hidden" name="{prefix}[speakersOf]" value="{proposal.uid}">
+        <ul aria-labelledby="proposal-{proposal.uid}-speakers">
+            <f:for each="{item.speakers}" as="speaker">
+                <li>
+                    {speaker.label} <span class="Proposal__speaker-state">(<f:translate domain="tw_events.messages" key="proposal.speaker.state.{speaker.state}" />)</span>
+                    <f:if condition="{item.withdrawable}">
+                        <f:if condition="{speaker.state} == 'open'"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.speaker.revoke', arguments: {0: speaker.label})}" variant="secondary" name="{prefix}[revoke]" value="{speaker.uid}" /></f:if>
+                        <f:if condition="{speaker.state} == 'speaker'"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.speaker.remove', arguments: {0: speaker.label})}" variant="secondary" name="{prefix}[remove]" value="{speaker.uid}" /></f:if>
+                    </f:if>
+                </li>
+            </f:for>
+        </ul>
     </form>
 </f:section>

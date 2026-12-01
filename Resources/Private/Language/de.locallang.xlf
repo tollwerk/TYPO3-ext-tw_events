@@ -402,6 +402,18 @@
                 <source>Your changes are saved.</source>
                 <target state="translated">Ihre Änderungen sind gespeichert.</target>
             </trans-unit>
+            <trans-unit id="proposal.done.removed" resname="proposal.done.removed">
+                <source>The person is removed from the proposal.</source>
+                <target state="translated">Die Person ist aus dem Beitragsvorschlag entfernt.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.revoked" resname="proposal.done.revoked">
+                <source>The invitation is withdrawn.</source>
+                <target state="translated">Die Einladung ist zurückgezogen.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.steppedBack" resname="proposal.done.steppedBack">
+                <source>You stepped back from the proposal.</source>
+                <target state="translated">Sie sind vom Beitragsvorschlag zurückgetreten.</target>
+            </trans-unit>
             <trans-unit id="proposal.done.submitted" resname="proposal.done.submitted">
                 <source>Thank you! Your proposal is submitted.</source>
                 <target state="translated">Vielen Dank! Ihr Beitragsvorschlag ist eingereicht.</target>
@@ -478,6 +490,10 @@
                 <source>The workshop then has tickets of its own, whose revenue you invoice.</source>
                 <target state="translated">Der Workshop hat dann eigene Tickets, deren Einnahmen Sie in Rechnung stellen.</target>
             </trans-unit>
+            <trans-unit id="proposal.role.speaker" resname="proposal.role.speaker">
+                <source>You speak along in this proposal.</source>
+                <target state="translated">Sie wirken an diesem Beitragsvorschlag mit.</target>
+            </trans-unit>
             <trans-unit id="proposal.save" resname="proposal.save">
                 <source>Save changes</source>
                 <target state="translated">Änderungen speichern</target>
@@ -490,6 +506,50 @@
                 <source>Sign in</source>
                 <target state="translated">Anmelden</target>
             </trans-unit>
+            <trans-unit id="proposal.speaker.1" resname="proposal.speaker.1">
+                <source>Email address 1</source>
+                <target state="translated">E-Mail-Adresse 1</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.2" resname="proposal.speaker.2">
+                <source>Email address 2</source>
+                <target state="translated">E-Mail-Adresse 2</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.own" resname="proposal.speaker.own">
+                <source>Enter the addresses of further speakers here, not your own.</source>
+                <target state="translated">Geben Sie hier die Adressen weiterer Vortragender an, nicht Ihre eigene.</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.remove" resname="proposal.speaker.remove">
+                <source>Remove %s</source>
+                <target state="translated">%s entfernen</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.revoke" resname="proposal.speaker.revoke">
+                <source>Withdraw the invitation to %s</source>
+                <target state="translated">Einladung an %s zurückziehen</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.state.declined" resname="proposal.speaker.state.declined">
+                <source>declined</source>
+                <target state="translated">abgelehnt</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.state.open" resname="proposal.speaker.state.open">
+                <source>invited</source>
+                <target state="translated">eingeladen</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.state.speaker" resname="proposal.speaker.state.speaker">
+                <source>speaks along</source>
+                <target state="translated">wirkt mit</target>
+            </trans-unit>
+            <trans-unit id="proposal.speaker.taken" resname="proposal.speaker.taken">
+                <source>This address is in the proposal already.</source>
+                <target state="translated">Diese Adresse ist schon im Beitragsvorschlag.</target>
+            </trans-unit>
+            <trans-unit id="proposal.speakers" resname="proposal.speakers">
+                <source>Further speakers</source>
+                <target state="translated">Weitere Vortragende</target>
+            </trans-unit>
+            <trans-unit id="proposal.speakers.hint" resname="proposal.speakers.hint">
+                <source>Optional. We invite them by email, and they accept in their account. A proposal has at most two further speakers.</source>
+                <target state="translated">Optional. Wir laden sie per E-Mail ein, und sie nehmen in ihrem Konto an. Ein Beitragsvorschlag hat höchstens zwei weitere Vortragende.</target>
+            </trans-unit>
             <trans-unit id="proposal.status.submitted" resname="proposal.status.submitted">
                 <source>submitted</source>
                 <target state="translated">eingereicht</target>
@@ -497,6 +557,10 @@
             <trans-unit id="proposal.status.withdrawn" resname="proposal.status.withdrawn">
                 <source>withdrawn</source>
                 <target state="translated">zurückgezogen</target>
+            </trans-unit>
+            <trans-unit id="proposal.stepBack" resname="proposal.stepBack">
+                <source>Step back</source>
+                <target state="translated">Zurücktreten</target>
             </trans-unit>
             <trans-unit id="proposal.submit" resname="proposal.submit">
                 <source>Submit proposal</source>

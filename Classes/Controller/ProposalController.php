@@ -18,6 +18,7 @@ namespace Tollwerk\TwEvents\Controller;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
+use LogicException as HashException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use SodiumException;
@@ -30,7 +31,10 @@ use Tollwerk\TwEvents\Call\Calls;
 use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\ProposalMails;
+use Tollwerk\TwEvents\Call\ProposalRole;
 use Tollwerk\TwEvents\Call\Proposals;
+use Tollwerk\TwEvents\Call\ProposalSpeakers;
+use Tollwerk\TwEvents\Call\SpeakerInvitations;
 use Tollwerk\TwEvents\Domain\CallKind;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Domain\Model\Event;
@@ -92,18 +96,25 @@ final class ProposalController extends ActionController
      *
      * @var array<string, integer>
      */
-    private const array LENGTHS = ['title' => 100, 'summary' => 500, 'description' => 5000, 'note' => 2000];
+    private const array LENGTHS = [
+        'title' => 100,
+        'summary' => 500,
+        'description' => 5000,
+        'note' => 2000,
+        'speaker' => 255,
+    ];
 
     /**
      * Constructor
      *
-     * @param Calls           $calls           Calls of events
-     * @param Proposals       $proposals       Proposals
-     * @param Accounts        $accounts        Accounts of people
-     * @param ProfileCheck    $profileCheck    Whether a profile is complete
-     * @param FormFactory     $formFactory     Forms of tw_fields
-     * @param ProposalMails   $mails           Mails about new proposals
-     * @param EventRepository $eventRepository Events, for the title in the mails
+     * @param Calls            $calls           Calls of events
+     * @param Proposals        $proposals       Proposals
+     * @param Accounts         $accounts        Accounts of people
+     * @param ProfileCheck     $profileCheck    Whether a profile is complete
+     * @param FormFactory      $formFactory     Forms of tw_fields
+     * @param ProposalMails    $mails           Mails about new proposals
+     * @param EventRepository  $eventRepository Events, for the title in the mails
+     * @param ProposalSpeakers $speakers        Further speakers of the proposals
      */
     public function __construct(
         private readonly Calls $calls,
@@ -113,6 +124,7 @@ final class ProposalController extends ActionController
         private readonly FormFactory $formFactory,
         private readonly ProposalMails $mails,
         private readonly EventRepository $eventRepository,
+        private readonly ProposalSpeakers $speakers,
     ) {}
 
     /**
@@ -128,6 +140,7 @@ final class ProposalController extends ActionController
      * @throws ContainerExceptionInterface If a page setting is not defined
      * @throws InvalidArgumentException If the address of the page is invalid
      * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
+     * @throws HashException If the hash of an invitation cannot be made
      */
     public function formAction(): ResponseInterface
     {
@@ -153,16 +166,10 @@ final class ProposalController extends ActionController
         }
 
         $missing = $this->missing($person, $call);
-        $form = $this->form($call, false);
+        $form = $this->form($call, false, SpeakerInvitations::FURTHER);
         $this->view->assignMultiple(['form' => $form->view(), 'values' => []]);
         if ($this->request->getMethod() === 'POST') {
-            if ($this->uidArgument('withdraw') > 0) {
-                $this->withdraw($call, $person, $user, $now);
-            } elseif (max($this->uidArgument('edit'), $this->uidArgument('proposal')) > 0) {
-                $this->edit($call, $uid, $user, $now);
-            } elseif ($call->isOpen($now) && $missing === []) {
-                $this->submit($call, $form, $person, $user, $now);
-            }
+            $this->dispatch($call, $form, $person, $user, $now, $missing === []);
         }
 
         $done = $user->getSessionData(self::DONE);
@@ -177,14 +184,119 @@ final class ProposalController extends ActionController
             'missing' => $missing,
             'durations' => $call->durations,
             'done' => \is_string($done) ? $done : '',
-            'own' => array_map(static fn(Proposal $proposal): array => [
+            'own' => array_map(fn(Proposal $proposal): array => [
                 'proposal' => $proposal,
                 'editable' => $proposal->isEditable($call, $now),
                 'withdrawable' => $proposal->isWithdrawable(),
+                'stepBack' => $proposal->canStepBack(),
+                'speakers' => $proposal->role === ProposalRole::Submitter ? $this->speakers->of($proposal->uid) : [],
             ], $own),
         ]);
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * Do what the form asks for: step back from a proposal, manage its speakers, withdraw, change or submit one
+     *
+     * @param Call                       $call     Call
+     * @param Form                       $form     Form of a new proposal
+     * @param array<string, mixed>       $person   Record of the person
+     * @param FrontendUserAuthentication $user     Session of the person
+     * @param DateTimeImmutable          $now      Time
+     * @param boolean                    $complete Whether the profile is complete for submitting
+     *
+     * @return void
+     *
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws CipherException If the person cannot be encrypted
+     * @throws SodiumException If the person cannot be encrypted
+     * @throws LogicException If the rules of a form are invalid
+     * @throws HashException If the hash of an invitation cannot be made
+     * @throws PropagateResponseException To load the page again after a change
+     * @throws ContainerExceptionInterface If the address of the editors is not defined
+     * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function dispatch(
+        Call $call,
+        Form $form,
+        array $person,
+        FrontendUserAuthentication $user,
+        DateTimeImmutable $now,
+        bool $complete,
+    ): void {
+        $uid = Accounts::uid($person);
+        if ($this->uidArgument('stepBack') > 0) {
+            $this->stepBack($call, $uid, $user);
+        } elseif ($this->uidArgument('speakersOf') > 0) {
+            $this->manageSpeakers($call, $uid, $user);
+        } elseif ($this->uidArgument('withdraw') > 0) {
+            $this->withdraw($call, $person, $user, $now);
+        } elseif (max($this->uidArgument('edit'), $this->uidArgument('proposal')) > 0) {
+            $this->edit($call, $person, $user, $now);
+        } elseif ($call->isOpen($now) && $complete) {
+            $this->submit($call, $form, $person, $user, $now);
+        }
+    }
+
+    /**
+     * Withdraw an open invitation of an own proposal, or remove a further speaker from it
+     *
+     * @param Call                       $call   Call
+     * @param integer                    $person Uid of the person who submitted the proposal
+     * @param FrontendUserAuthentication $user   Session of the person
+     *
+     * @return void
+     *
+     * @throws DBALException If the proposal or its speakers cannot be read or written
+     * @throws HashException If the hash of an invitation cannot be made
+     * @throws PropagateResponseException To load the page again after the change
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function manageSpeakers(Call $call, int $person, FrontendUserAuthentication $user): void
+    {
+        $proposal = $this->own($this->uidArgument('speakersOf'), $person, $call);
+        if (!$proposal instanceof Proposal || !$proposal->isWithdrawable()) {
+            return;
+        }
+
+        if ($this->speakers->revoke($proposal->uid, $this->uidArgument('revoke'))) {
+            $this->succeeded($user, 'revoked');
+        }
+
+        if (!$this->proposals->leave($proposal->uid, $this->uidArgument('remove'))) {
+            return;
+        }
+
+        $this->succeeded($user, 'removed');
+    }
+
+    /**
+     * Step back from a proposal as a further speaker
+     *
+     * @param Call                       $call   Call
+     * @param integer                    $person Uid of the person
+     * @param FrontendUserAuthentication $user   Session of the person
+     *
+     * @return void
+     *
+     * @throws DBALException If the proposal cannot be read or written
+     * @throws PropagateResponseException To load the page again after stepping back
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function stepBack(Call $call, int $person, FrontendUserAuthentication $user): void
+    {
+        $proposal = $this->own($this->uidArgument('stepBack'), $person, $call);
+        if (!$proposal instanceof Proposal || !$proposal->canStepBack()) {
+            return;
+        }
+
+        if (!$this->proposals->leave($proposal->uid, $person)) {
+            return;
+        }
+
+        $this->succeeded($user, 'steppedBack');
     }
 
     /**
@@ -215,9 +327,11 @@ final class ProposalController extends ActionController
         DateTimeImmutable $now,
     ): void {
         $values = $this->values($form);
+        $addresses = $this->addresses($form, $values, $person, []);
         $data = $this->check($form, $call, $values);
         if ($data instanceof ProposalData) {
-            $this->proposals->submit($call, Accounts::uid($person), $data, $now);
+            $uid = $this->proposals->submit($call, Accounts::uid($person), $data, $now);
+            $this->speakers->invite($this->request, $call, $uid, Accounts::uid($person), $addresses);
             $title = $this->eventTitle($call);
             $this->mails->submitted($this->request, $call, $title, $person, $data, $this->link());
             $this->succeeded($user, 'submitted');
@@ -230,7 +344,7 @@ final class ProposalController extends ActionController
      * Show the form of an own proposal, and change it with the values from that form
      *
      * @param Call                       $call   Call
-     * @param integer                    $person Uid of the person
+     * @param array<string, mixed>       $person Record of the person
      * @param FrontendUserAuthentication $user   Session of the person
      * @param DateTimeImmutable          $now    Time
      *
@@ -238,24 +352,27 @@ final class ProposalController extends ActionController
      *
      * @throws DBALException If it cannot be read or written
      * @throws LogicException If the rules of the form are invalid
+     * @throws HashException If the hash of an invitation cannot be made
      * @throws PropagateResponseException To load the page again after the proposal is changed
      * @throws InvalidArgumentException If the address of the page is invalid
      */
-    private function edit(Call $call, int $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
+    private function edit(Call $call, array $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
     {
         $changed = $this->uidArgument('proposal');
-        $proposal = $this->own(max($this->uidArgument('edit'), $changed), $person, $call);
+        $proposal = $this->own(max($this->uidArgument('edit'), $changed), Accounts::uid($person), $call);
         if (!$proposal instanceof Proposal || !$proposal->isEditable($call, $now)) {
             return;
         }
 
-        $form = $this->form($call, true);
+        $form = $this->form($call, true, $this->speakers->room($proposal->uid));
         $values = $this->stored($proposal);
         if ($changed > 0) {
             $values = $this->values($form);
+            $addresses = $this->addresses($form, $values, $person, $this->speakers->taken($proposal->uid));
             $data = $this->check($form, $call, $values);
             if ($data instanceof ProposalData) {
                 $this->proposals->change($proposal, $data, $now);
+                $this->speakers->invite($this->request, $call, $proposal->uid, Accounts::uid($person), $addresses);
                 $this->succeeded($user, 'changed');
             }
         }
@@ -274,6 +391,7 @@ final class ProposalController extends ActionController
      * @return void
      *
      * @throws DBALException If it cannot be read or written
+     * @throws HashException If the hash of an invitation cannot be made
      * @throws PropagateResponseException To load the page again after the proposal is withdrawn
      * @throws InvalidArgumentException If the address of the page is invalid
      * @throws ContainerExceptionInterface If the address of the editors is not defined
@@ -292,6 +410,7 @@ final class ProposalController extends ActionController
 
         if ($this->argument('confirm') === '1') {
             $this->proposals->withdraw($proposal, $now);
+            $this->speakers->close($proposal->uid);
             $title = $this->eventTitle($call);
             $this->mails->withdrawn($this->request, $call, $title, $person, $proposal->data, $this->link());
             $this->succeeded($user, 'withdrawn');
@@ -469,12 +588,13 @@ final class ProposalController extends ActionController
      *
      * @param Call    $call    Call
      * @param boolean $editing Whether the person changes a proposal
+     * @param integer $room    How many further speakers the proposal can still invite
      *
      * @return Form
      *
      * @throws LogicException If the rules are invalid
      */
-    private function form(Call $call, bool $editing): Form
+    private function form(Call $call, bool $editing, int $room): Form
     {
         $form = $this->formFactory->create($this->request, 'proposal', self::MESSAGES . 'proposal', self::PREFIX);
         $form->field('title', self::MESSAGES . 'proposal.title', new Rules(true, maxLength: self::LENGTHS['title']));
@@ -501,6 +621,14 @@ final class ProposalController extends ActionController
             $form->field('invoice', self::MESSAGES . 'proposal.invoice', new Rules(type: 'checkbox'));
         }
 
+        for ($speaker = 1; $speaker <= $room; ++$speaker) {
+            $form->field(
+                'speaker' . $speaker,
+                self::MESSAGES . 'proposal.speaker.' . $speaker,
+                new Rules(type: 'email', maxLength: self::LENGTHS['speaker']),
+            );
+        }
+
         $form->field(
             'note',
             self::MESSAGES . 'proposal.note.' . ($call->isAnonymous() ? 'jury' : 'editors'),
@@ -512,6 +640,40 @@ final class ProposalController extends ActionController
         }
 
         return $form->field('consent', self::MESSAGES . 'proposal.consent', new Rules(true, 'checkbox'));
+    }
+
+    /**
+     * Addresses of further speakers to invite, from the fields of the form; wrong ones become errors
+     *
+     * @param Form                  $form   Form
+     * @param array<string, string> $values Submitted values
+     * @param array<string, mixed>  $person Record of the person who submits
+     * @param list<string>          $taken  Addresses the proposal has already, in lower case
+     *
+     * @return list<string> Addresses in lower case
+     *
+     * @throws LogicException If a field is not declared
+     */
+    private function addresses(Form $form, array $values, array $person, array $taken): array
+    {
+        $own = mb_strtolower(trim(Accounts::text($person['email'] ?? null)));
+        $addresses = [];
+        foreach ($values as $field => $value) {
+            if (!str_starts_with($field, 'speaker') || $value === '') {
+                continue;
+            }
+
+            $address = mb_strtolower($value);
+            if ($address === $own) {
+                $form->error($field, self::MESSAGES . 'proposal.speaker.own');
+            } elseif (\in_array($address, [...$taken, ...$addresses], true)) {
+                $form->error($field, self::MESSAGES . 'proposal.speaker.taken');
+            } else {
+                $addresses[] = $address;
+            }
+        }
+
+        return $addresses;
     }
 
     /**
