@@ -28,9 +28,11 @@ use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Http\StreamFactory;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
+use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequestContext;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -98,6 +100,7 @@ final class CallPageTest extends FunctionalTestCase
             base: 'http://localhost/'
             dependencies:
               - typo3/fluid-styled-content
+              - tollwerk/tw-accounts
               - tollwerk/tw-events
             languages:
               - title: English
@@ -110,6 +113,15 @@ final class CallPageTest extends FunctionalTestCase
                 locale: de_DE.UTF-8
                 fallbackType: fallback
                 fallbacks: '0'
+            YAML);
+        // Profiles need no photo here; the sign-in and the account have pages of their own
+        file_put_contents($sites . '/settings.yaml', <<<'YAML'
+            twAccounts:
+              profile:
+                required: [first_name, last_name, tx_twaccounts_pronouns, tx_twaccounts_biography]
+              pages:
+                signIn: 4
+                account: 5
             YAML);
         file_put_contents($sites . '/setup.typoscript', <<<'TYPOSCRIPT'
             page = PAGE
@@ -243,6 +255,147 @@ final class CallPageTest extends FunctionalTestCase
     }
 
     /**
+     * Without an account, the page of an open call asks to sign in and comes back after it; a closed call has no form
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testCallsAskToSignIn(): void
+    {
+        $page = $this->page('/event/meetup/call-for-presentations');
+        self::assertStringContainsString('Sign in to submit a proposal.', $this->text($page));
+        self::assertSame(
+            '/sign-in?redirect=%2Fevent%2Fmeetup%2Fcall-for-presentations',
+            $page->querySelector('.Proposals__sign-in a')?->getAttribute('href'),
+        );
+        self::assertNull($page->querySelector('form'));
+
+        $closed = $this->page('/event/quiet/call-for-presentations', 1);
+        self::assertNull($closed->querySelector('form'));
+        self::assertNull($closed->querySelector('.Proposals__sign-in'));
+    }
+
+    /**
+     * A person whose profile lacks a detail completes it on the account page first; workshops need a tagline
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testIncompleteProfilesLinkTheAccount(): void
+    {
+        $page = $this->page('/event/meetup/call-for-presentations', 2);
+        self::assertNull($page->querySelector('form'));
+        self::assertSame(
+            '/account#account-profile-field-tx_twaccounts_biography',
+            $page->querySelector('#proposals-missing a')?->getAttribute('href'),
+        );
+
+        self::assertNotNull($this->page('/event/meetup/call-for-presentations', 3)->querySelector('form'));
+        $workshops = $this->page('/event/workshop-day/call-for-workshops', 3);
+        self::assertNull($workshops->querySelector('form'));
+        self::assertStringEndsWith(
+            '#account-profile-field-tx_twaccounts_tagline',
+            (string) $workshops->querySelector('#proposals-missing a')?->getAttribute('href'),
+        );
+    }
+
+    /**
+     * A person submits a proposal: the server checks every value, keeps them on errors, and loads the page again
+     * after the proposal is stored, which then lists it
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testPeopleSubmitProposals(): void
+    {
+        $page = $this->page('/event/meetup/call-for-presentations', 1);
+        $durations = [];
+        foreach ($page->querySelectorAll('input[name="tx_twevents_proposals[duration]"]') as $input) {
+            $durations[] = $input->getAttribute('value');
+        }
+
+        self::assertSame(['20', '30', '45', '60'], $durations);
+        self::assertNull($page->querySelector('input[name="tx_twevents_proposals[attendance]"]'));
+        self::assertNull($page->querySelector('input[name="tx_twevents_proposals[revenue]"]'));
+
+        $values = [
+            'title' => 'Forms for everyone',
+            'summary' => 'Labels, errors and hints.',
+            'description' => "Why forms fail.\n\nAnd how *not* to.",
+            'duration' => '30',
+            'note' => 'First time speaking.',
+            'consent' => '1',
+        ];
+        $wrong = [...$values, 'title' => '', 'duration' => '25'];
+        $invalid = $this->send('/event/meetup/call-for-presentations', $wrong, 1);
+        self::assertSame(200, $invalid->getStatusCode());
+        $page = HTMLDocument::createFromString((string) $invalid->getBody(), LIBXML_NOERROR);
+        self::assertCount(2, $page->querySelectorAll('#proposal-summary li'));
+        self::assertSame('Labels, errors and hints.', $page->querySelector('#proposal-field-summary')?->textContent);
+        self::assertSame(0, $this->proposals());
+
+        $response = $this->send('/event/meetup/call-for-presentations', $values, 1);
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame('http://localhost/event/meetup/call-for-presentations', $response->getHeaderLine('Location'));
+        self::assertSame(1, $this->proposals());
+        self::assertSame('Forms for everyone', $this->latest('title'));
+        self::assertSame(30, $this->latest('duration'));
+        self::assertSame(3, $this->latest('call_uid'));
+        self::assertSame("<p>Why forms fail.</p>\n<p>And how <em>not</em> to.</p>", $this->latest('description'));
+
+        $own = $this->page('/event/meetup/call-for-presentations', 1);
+        $list = (string) $own->querySelector('.Proposals__own')?->textContent;
+        self::assertStringContainsString('Forms for everyone', $list);
+        self::assertNull($this->page('/event/meetup/call-for-presentations', 3)->querySelector('.Proposals__own'));
+    }
+
+    /**
+     * A workshop asks whether people can also take part remotely, if the call allows it, and who wants its ticket
+     * revenue must be able to invoice it; an anonymous call asks people not to name themselves
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testWorkshopsAskForRemoteParticipationAndInvoices(): void
+    {
+        $page = $this->page('/event/workshop-day/call-for-workshops', 1);
+        self::assertCount(2, $page->querySelectorAll('input[name="tx_twevents_proposals[attendance]"]'));
+        self::assertNotNull($page->querySelector('input[name="tx_twevents_proposals[revenue]"]'));
+        self::assertNull($page->querySelector('.Proposals__anonymous'));
+
+        $values = [
+            'title' => 'Testing with screen readers',
+            'summary' => 'Hands on.',
+            'description' => 'Bring a laptop.',
+            'duration' => '360',
+            'attendance' => 'mixed',
+            'revenue' => '1',
+            'consent' => '1',
+        ];
+        $invalid = $this->send('/event/workshop-day/call-for-workshops', $values, 1);
+        self::assertSame(200, $invalid->getStatusCode());
+        self::assertSame(0, $this->proposals());
+
+        $valid = $this->send('/event/workshop-day/call-for-workshops', [...$values, 'invoice' => '1'], 1);
+        self::assertSame(303, $valid->getStatusCode());
+        self::assertSame('workshop', $this->latest('kind'));
+        self::assertSame('mixed', $this->latest('attendance_mode'));
+        self::assertSame(1, $this->latest('revenue'));
+        self::assertSame(1, $this->latest('invoice'));
+
+        $anonymous = $this->page('/event/summit/call-for-presentations', 1);
+        self::assertNotNull($anonymous->querySelector('.Proposals__anonymous'));
+    }
+
+    /**
      * Identifiers of the cached pages
      *
      * @return list<mixed>
@@ -254,6 +407,58 @@ final class CallPageTest extends FunctionalTestCase
     {
         return $this->get(ConnectionPool::class)->getConnectionForTable('cache_pages')
             ->select(['identifier'], 'cache_pages')->fetchFirstColumn();
+    }
+
+    /**
+     * Number of stored proposals
+     *
+     * @return integer
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If they cannot be counted
+     */
+    private function proposals(): int
+    {
+        return $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_proposal')
+            ->count('*', 'tx_twevents_proposal', []);
+    }
+
+    /**
+     * A column of the proposal stored last
+     *
+     * @param string $column Column
+     *
+     * @return mixed Value of the column
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If it cannot be read
+     */
+    private function latest(string $column): mixed
+    {
+        return $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_proposal')
+            ->select([$column], 'tx_twevents_proposal', [], [], ['uid' => 'DESC'], 1)->fetchOne();
+    }
+
+    /**
+     * Send the form of a call as a person
+     *
+     * @param string                $path   Path of the call
+     * @param array<string, string> $values Values of the fields
+     * @param integer               $person Uid of the person
+     *
+     * @return ResponseInterface
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    private function send(string $path, array $values, int $person): ResponseInterface
+    {
+        $body = ['tx_twevents_proposals' => $values];
+        $request = new InternalRequest('http://localhost' . $path)
+            ->withMethod('POST')
+            ->withBody(new StreamFactory()->createStream(http_build_query($body)))
+            ->withParsedBody($body);
+
+        return $this->executeFrontendSubRequest($request, new InternalRequestContext()->withFrontendUserId($person));
     }
 
     /**
@@ -289,29 +494,36 @@ final class CallPageTest extends FunctionalTestCase
     /**
      * Response to a request of the frontend
      *
-     * @param string $path Path
+     * @param string  $path   Path
+     * @param integer $person Uid of the person who is signed in, or 0
      *
      * @return ResponseInterface
      *
      * @throws InvalidArgumentException If the request is invalid
      */
-    private function request(string $path): ResponseInterface
+    private function request(string $path, int $person = 0): ResponseInterface
     {
-        return $this->executeFrontendSubRequest(new InternalRequest('http://localhost' . $path));
+        $context = new InternalRequestContext();
+
+        return $this->executeFrontendSubRequest(
+            new InternalRequest('http://localhost' . $path),
+            $person > 0 ? $context->withFrontendUserId($person) : $context,
+        );
     }
 
     /**
      * A page, which must be found
      *
-     * @param string $path Path
+     * @param string  $path   Path
+     * @param integer $person Uid of the person who is signed in, or 0
      *
      * @return HTMLDocument
      *
      * @throws InvalidArgumentException If the request is invalid
      */
-    private function page(string $path): HTMLDocument
+    private function page(string $path, int $person = 0): HTMLDocument
     {
-        $response = $this->request($path);
+        $response = $this->request($path, $person);
         self::assertSame(200, $response->getStatusCode(), $path . ': ' . substr((string) $response->getBody(), 0, 800));
 
         return HTMLDocument::createFromString((string) $response->getBody(), LIBXML_NOERROR);

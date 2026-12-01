@@ -1,0 +1,100 @@
+<f:comment>
+    The form of a call and the own proposals in it, without JavaScript. The page of the call renders it uncached, apart
+    from its headings, so its headings start at the second level.
+    @param Tollwerk\TwEvents\Call\Call call Call
+    @param bool open Whether the call is open
+    @param bool anonymous Whether the jury reads the proposals without names
+    @param int signIn Page of the sign-in
+    @param int account Page of the account
+    @param string redirect Path of the page, to come back after the sign-in
+    @param array person Record of the person; none if nobody is signed in
+    @param array missing Details the profile lacks, each with the key of its label and the id of its field on the account page
+    @param array form View of the form, from tw_fields
+    @param array values Submitted values
+    @param array durations Durations to choose from, in minutes
+    @param string done What just succeeded: "submitted"
+    @param array own Own proposals in the call
+</f:comment>
+<section class="Proposals" aria-labelledby="proposals-title">
+    <f:if condition="{done}"><twc:form.notice variant="success"><p id="proposals-status"><f:translate domain="tw_events.messages" key="proposal.done.{done}" /></p></twc:form.notice></f:if>
+    <f:if condition="{open}">
+        <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.{call.kind.value}" /></h2>
+        <f:if condition="{person}">
+            <f:then>
+                <f:if condition="{missing}">
+                    <f:then><f:render section="missing" arguments="{_all}" /></f:then>
+                    <f:else><f:render section="form" arguments="{_all}" /></f:else>
+                </f:if>
+            </f:then>
+            <f:else>
+                <p class="Proposals__sign-in"><f:translate domain="tw_events.messages" key="proposal.signIn" />
+                    <f:if condition="{signIn}"><f:link.page pageUid="{signIn}" additionalParams="{redirect: redirect}"><f:translate domain="tw_events.messages" key="proposal.signIn.link" /></f:link.page></f:if></p>
+            </f:else>
+        </f:if>
+    </f:if>
+    <f:if condition="{own}">
+        <h2 class="Proposals__title" id="{f:if(condition: open, then: 'proposals-own-title', else: 'proposals-title')}"><f:translate domain="tw_events.messages" key="proposal.heading.own" /></h2>
+        <ul class="Proposals__own">
+            <f:for each="{own}" as="proposal">
+                <li class="Proposal">
+                    <strong class="Proposal__title">{proposal.data.title}</strong>
+                    <span class="Proposal__status"><f:translate domain="tw_events.messages" key="proposal.status.{proposal.status.value}" /></span>
+                    <span class="Proposal__submitted"><f:translate domain="tw_events.messages" key="proposal.submitted" arguments="{0: '{events:format.date(date: proposal.submittedAt, format: \'date\')}'}" /></span>
+                </li>
+            </f:for>
+        </ul>
+    </f:if>
+</section>
+
+<f:section name="missing">
+    <twc:form.notice variant="warning">
+        <div id="proposals-missing">
+            <p><f:translate domain="tw_events.messages" key="proposal.missing" /></p>
+            <ul>
+                <f:for each="{missing}" as="detail">
+                    <li><f:if condition="{account}"><f:then><f:link.page pageUid="{account}" section="{detail.target}"><f:translate domain="tw_accounts.messages" key="{detail.label}" /></f:link.page></f:then><f:else><f:translate domain="tw_accounts.messages" key="{detail.label}" /></f:else></f:if></li>
+                </f:for>
+            </ul>
+        </div>
+    </twc:form.notice>
+</f:section>
+
+<f:section name="form">
+    <f:if condition="{anonymous}"><p class="Proposals__anonymous"><f:translate domain="tw_events.messages" key="proposal.anonymous" /></p></f:if>
+    <form method="post" action="{redirect}" id="{form.id}" class="Proposals__form">
+        <twc:form.summary id="{form.summary.id}" heading="{form.summary.heading}" level="3" titleOne="{form.summary.titleOne}" titleOther="{form.summary.titleOther}" errors="{form.summary.errors}" />
+        <f:variable name="field" value="{form.fields.title}" />
+        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="{field.type}" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.title}" errors="{field.errors}" messages="{field.messages}" />
+        <f:variable name="field" value="{form.fields.summary}" />
+        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="textarea" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.summary}" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.summary.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
+        <f:variable name="field" value="{form.fields.description}" />
+        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="textarea" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.description}" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.description.hint\')}', 1: '{f:translate(domain: \'tw_accounts.messages\', key: \'account.text.format\')}'}" errors="{field.errors}" messages="{field.messages}" />
+        <f:if condition="{form.fields.duration}">
+            <f:variable name="field" value="{form.fields.duration}" />
+            <twc:form.group id="{field.id}" legend="{field.label}" marker="{field.marker}" errors="{field.errors}">
+                <f:for each="{durations}" as="minutes">
+                    <twc:form.choice id="{field.id}-{minutes}" name="{field.name}" value="{minutes}" label="{f:translate(domain: 'tw_events.messages', key: 'proposal.duration.minutes', arguments: '{0: minutes}')}" type="radio" checked="{values.duration} == {minutes}" required="1" group="{field.id}" messages="{field.messages}" />
+                </f:for>
+            </twc:form.group>
+        </f:if>
+        <f:if condition="{form.fields.attendance}">
+            <f:variable name="field" value="{form.fields.attendance}" />
+            <twc:form.group id="{field.id}" legend="{field.label}" marker="{field.marker}" errors="{field.errors}">
+                <f:for each="{0: 'offline', 1: 'mixed'}" as="mode">
+                    <twc:form.choice id="{field.id}-{mode}" name="{field.name}" value="{mode}" label="{f:translate(domain: 'tw_events.messages', key: 'proposal.attendance.{mode}')}" type="radio" checked="{values.attendance} == {mode}" required="1" group="{field.id}" messages="{field.messages}" />
+                </f:for>
+            </twc:form.group>
+        </f:if>
+        <f:if condition="{form.fields.revenue}">
+            <f:variable name="field" value="{form.fields.revenue}" />
+            <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.revenue} == '1'" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.revenue.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
+            <f:variable name="field" value="{form.fields.invoice}" />
+            <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.invoice} == '1'" errors="{field.errors}" messages="{field.messages}" />
+        </f:if>
+        <f:variable name="field" value="{form.fields.note}" />
+        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="textarea" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.note}" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.note.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
+        <f:variable name="field" value="{form.fields.consent}" />
+        <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.consent} == '1'" required="{field.required}" marker="{field.marker}" errors="{field.errors}" messages="{field.messages}" />
+        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.submit')}" />
+    </form>
+</f:section>

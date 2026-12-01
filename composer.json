@@ -7,6 +7,7 @@
         "php": "^8.5",
         "tollwerk/tw-accounts": "^14.0",
         "tollwerk/tw-base": "^14.0",
+        "tollwerk/tw-fields": "^14.0",
         "typo3/cms-backend": "^14.3",
         "typo3/cms-core": "^14.3",
         "typo3/cms-extbase": "^14.3",

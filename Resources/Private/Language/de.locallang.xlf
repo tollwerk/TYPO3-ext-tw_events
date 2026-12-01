@@ -266,6 +266,134 @@
                 <source>Website</source>
                 <target state="translated">Website</target>
             </trans-unit>
+            <trans-unit id="proposal.anonymous" resname="proposal.anonymous">
+                <source>The jury reads your proposal without your name. Please do not name yourself or your company in its texts.</source>
+                <target state="translated">Die Jury liest Ihren Beitragsvorschlag ohne Ihren Namen. Bitte nennen Sie in den Texten weder sich selbst noch Ihre Firma.</target>
+            </trans-unit>
+            <trans-unit id="proposal.attendance" resname="proposal.attendance">
+                <source>Participation</source>
+                <target state="translated">Teilnahme</target>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.invalid" resname="proposal.attendance.invalid">
+                <source>Choose how people can take part.</source>
+                <target state="translated">Wählen Sie, wie man teilnehmen kann.</target>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.mixed" resname="proposal.attendance.mixed">
+                <source>In person and remotely</source>
+                <target state="translated">Vor Ort und remote</target>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.offline" resname="proposal.attendance.offline">
+                <source>In person only</source>
+                <target state="translated">Nur vor Ort</target>
+            </trans-unit>
+            <trans-unit id="proposal.consent" resname="proposal.consent">
+                <source>I agree to the code of conduct and to the processing of my data for this call.</source>
+                <target state="translated">Ich stimme dem Code of Conduct und der Verarbeitung meiner Daten für diesen Call zu.</target>
+            </trans-unit>
+            <trans-unit id="proposal.description" resname="proposal.description">
+                <source>Description</source>
+                <target state="translated">Beschreibung</target>
+            </trans-unit>
+            <trans-unit id="proposal.description.hint" resname="proposal.description.hint">
+                <source>What you talk about, for whom, and what people take home.</source>
+                <target state="translated">Worum es geht, für wen, und was die Teilnehmenden mitnehmen.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.submitted" resname="proposal.done.submitted">
+                <source>Thank you! Your proposal is submitted.</source>
+                <target state="translated">Vielen Dank! Ihr Beitragsvorschlag ist eingereicht.</target>
+            </trans-unit>
+            <trans-unit id="proposal.duration" resname="proposal.duration">
+                <source>Duration</source>
+                <target state="translated">Dauer</target>
+            </trans-unit>
+            <trans-unit id="proposal.duration.invalid" resname="proposal.duration.invalid">
+                <source>Choose one of the durations.</source>
+                <target state="translated">Wählen Sie eine der Dauern.</target>
+            </trans-unit>
+            <trans-unit id="proposal.duration.minutes" resname="proposal.duration.minutes">
+                <source>%s minutes</source>
+                <target state="translated">%s Minuten</target>
+            </trans-unit>
+            <trans-unit id="proposal.heading.own" resname="proposal.heading.own">
+                <source>Your proposals</source>
+                <target state="translated">Ihre Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="proposal.heading.talk" resname="proposal.heading.talk">
+                <source>Propose a presentation</source>
+                <target state="translated">Vortrag vorschlagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.heading.workshop" resname="proposal.heading.workshop">
+                <source>Propose a workshop</source>
+                <target state="translated">Workshop vorschlagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.invoice" resname="proposal.invoice">
+                <source>I can issue a proper invoice.</source>
+                <target state="translated">Ich kann eine ordentliche Rechnung stellen.</target>
+            </trans-unit>
+            <trans-unit id="proposal.invoice.required" resname="proposal.invoice.required">
+                <source>Who wants the ticket revenue must be able to issue a proper invoice.</source>
+                <target state="translated">Wer die Einnahmen möchte, muss eine ordentliche Rechnung stellen können.</target>
+            </trans-unit>
+            <trans-unit id="proposal.missing" resname="proposal.missing">
+                <source>Your profile introduces you with your proposal. Before you submit one, please complete it:</source>
+                <target state="translated">Ihr Profil stellt Sie mit Ihrem Beitragsvorschlag vor. Bevor Sie einen einreichen, ergänzen Sie es bitte:</target>
+            </trans-unit>
+            <trans-unit id="proposal.note.editors" resname="proposal.note.editors">
+                <source>Note to the organizers</source>
+                <target state="translated">Notiz an die Organisierenden</target>
+            </trans-unit>
+            <trans-unit id="proposal.note.hint" resname="proposal.note.hint">
+                <source>Not published.</source>
+                <target state="translated">Wird nicht veröffentlicht.</target>
+            </trans-unit>
+            <trans-unit id="proposal.note.jury" resname="proposal.note.jury">
+                <source>Note to the jury</source>
+                <target state="translated">Notiz an die Jury</target>
+            </trans-unit>
+            <trans-unit id="proposal.revenue" resname="proposal.revenue">
+                <source>I would like the ticket revenue of my workshop.</source>
+                <target state="translated">Ich möchte die Einnahmen aus den Tickets meines Workshops.</target>
+            </trans-unit>
+            <trans-unit id="proposal.revenue.hint" resname="proposal.revenue.hint">
+                <source>The workshop then has tickets of its own, whose revenue you invoice.</source>
+                <target state="translated">Der Workshop hat dann eigene Tickets, deren Einnahmen Sie in Rechnung stellen.</target>
+            </trans-unit>
+            <trans-unit id="proposal.signIn" resname="proposal.signIn">
+                <source>Sign in to submit a proposal.</source>
+                <target state="translated">Melden Sie sich an, um einen Beitrag vorzuschlagen.</target>
+            </trans-unit>
+            <trans-unit id="proposal.signIn.link" resname="proposal.signIn.link">
+                <source>Sign in</source>
+                <target state="translated">Anmelden</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.submitted" resname="proposal.status.submitted">
+                <source>submitted</source>
+                <target state="translated">eingereicht</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.withdrawn" resname="proposal.status.withdrawn">
+                <source>withdrawn</source>
+                <target state="translated">zurückgezogen</target>
+            </trans-unit>
+            <trans-unit id="proposal.submit" resname="proposal.submit">
+                <source>Submit proposal</source>
+                <target state="translated">Beitrag vorschlagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.submitted" resname="proposal.submitted">
+                <source>on %s</source>
+                <target state="translated">am %s</target>
+            </trans-unit>
+            <trans-unit id="proposal.summary" resname="proposal.summary">
+                <source>Summary</source>
+                <target state="translated">Zusammenfassung</target>
+            </trans-unit>
+            <trans-unit id="proposal.summary.hint" resname="proposal.summary.hint">
+                <source>One or two sentences, as the programme shows them.</source>
+                <target state="translated">Ein oder zwei Sätze, wie das Programm sie zeigt.</target>
+            </trans-unit>
+            <trans-unit id="proposal.title" resname="proposal.title">
+                <source>Title</source>
+                <target state="translated">Titel</target>
+            </trans-unit>
             <trans-unit id="session.at" resname="session.at">
                 <source>part of</source>
                 <target state="translated">im Rahmen von</target>

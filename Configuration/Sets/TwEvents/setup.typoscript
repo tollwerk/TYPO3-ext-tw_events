@@ -8,6 +8,14 @@ plugin.tx_twevents {
     }
 }
 
+# The form of a call and the own proposals in it, uncached on the cached page of the call; the data of the content
+# object name the event and the call
+lib.twEventsProposals = EXTBASEPLUGIN
+lib.twEventsProposals {
+    extensionName = TwEvents
+    pluginName = Proposals
+}
+
 # Detail views name their record in the page title
 config.pageTitleProviders.twEvents {
     provider = Tollwerk\TwEvents\Page\RecordTitleProvider

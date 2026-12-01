@@ -201,6 +201,102 @@
             <trans-unit id="profile.website" resname="profile.website">
                 <source>Website</source>
             </trans-unit>
+            <trans-unit id="proposal.anonymous" resname="proposal.anonymous">
+                <source>The jury reads your proposal without your name. Please do not name yourself or your company in its texts.</source>
+            </trans-unit>
+            <trans-unit id="proposal.attendance" resname="proposal.attendance">
+                <source>Participation</source>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.invalid" resname="proposal.attendance.invalid">
+                <source>Choose how people can take part.</source>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.mixed" resname="proposal.attendance.mixed">
+                <source>In person and remotely</source>
+            </trans-unit>
+            <trans-unit id="proposal.attendance.offline" resname="proposal.attendance.offline">
+                <source>In person only</source>
+            </trans-unit>
+            <trans-unit id="proposal.consent" resname="proposal.consent">
+                <source>I agree to the code of conduct and to the processing of my data for this call.</source>
+            </trans-unit>
+            <trans-unit id="proposal.description" resname="proposal.description">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="proposal.description.hint" resname="proposal.description.hint">
+                <source>What you talk about, for whom, and what people take home.</source>
+            </trans-unit>
+            <trans-unit id="proposal.done.submitted" resname="proposal.done.submitted">
+                <source>Thank you! Your proposal is submitted.</source>
+            </trans-unit>
+            <trans-unit id="proposal.duration" resname="proposal.duration">
+                <source>Duration</source>
+            </trans-unit>
+            <trans-unit id="proposal.duration.invalid" resname="proposal.duration.invalid">
+                <source>Choose one of the durations.</source>
+            </trans-unit>
+            <trans-unit id="proposal.duration.minutes" resname="proposal.duration.minutes">
+                <source>%s minutes</source>
+            </trans-unit>
+            <trans-unit id="proposal.heading.own" resname="proposal.heading.own">
+                <source>Your proposals</source>
+            </trans-unit>
+            <trans-unit id="proposal.heading.talk" resname="proposal.heading.talk">
+                <source>Propose a presentation</source>
+            </trans-unit>
+            <trans-unit id="proposal.heading.workshop" resname="proposal.heading.workshop">
+                <source>Propose a workshop</source>
+            </trans-unit>
+            <trans-unit id="proposal.invoice" resname="proposal.invoice">
+                <source>I can issue a proper invoice.</source>
+            </trans-unit>
+            <trans-unit id="proposal.invoice.required" resname="proposal.invoice.required">
+                <source>Who wants the ticket revenue must be able to issue a proper invoice.</source>
+            </trans-unit>
+            <trans-unit id="proposal.missing" resname="proposal.missing">
+                <source>Your profile introduces you with your proposal. Before you submit one, please complete it:</source>
+            </trans-unit>
+            <trans-unit id="proposal.note.editors" resname="proposal.note.editors">
+                <source>Note to the organizers</source>
+            </trans-unit>
+            <trans-unit id="proposal.note.hint" resname="proposal.note.hint">
+                <source>Not published.</source>
+            </trans-unit>
+            <trans-unit id="proposal.note.jury" resname="proposal.note.jury">
+                <source>Note to the jury</source>
+            </trans-unit>
+            <trans-unit id="proposal.revenue" resname="proposal.revenue">
+                <source>I would like the ticket revenue of my workshop.</source>
+            </trans-unit>
+            <trans-unit id="proposal.revenue.hint" resname="proposal.revenue.hint">
+                <source>The workshop then has tickets of its own, whose revenue you invoice.</source>
+            </trans-unit>
+            <trans-unit id="proposal.signIn" resname="proposal.signIn">
+                <source>Sign in to submit a proposal.</source>
+            </trans-unit>
+            <trans-unit id="proposal.signIn.link" resname="proposal.signIn.link">
+                <source>Sign in</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.submitted" resname="proposal.status.submitted">
+                <source>submitted</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.withdrawn" resname="proposal.status.withdrawn">
+                <source>withdrawn</source>
+            </trans-unit>
+            <trans-unit id="proposal.submit" resname="proposal.submit">
+                <source>Submit proposal</source>
+            </trans-unit>
+            <trans-unit id="proposal.submitted" resname="proposal.submitted">
+                <source>on %s</source>
+            </trans-unit>
+            <trans-unit id="proposal.summary" resname="proposal.summary">
+                <source>Summary</source>
+            </trans-unit>
+            <trans-unit id="proposal.summary.hint" resname="proposal.summary.hint">
+                <source>One or two sentences, as the programme shows them.</source>
+            </trans-unit>
+            <trans-unit id="proposal.title" resname="proposal.title">
+                <source>Title</source>
+            </trans-unit>
             <trans-unit id="session.at" resname="session.at">
                 <source>part of</source>
             </trans-unit>

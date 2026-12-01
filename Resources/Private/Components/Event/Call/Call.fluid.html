@@ -21,4 +21,5 @@
         </f:switch>
         <f:if condition="{description}"><div class="Call__description"><f:format.html>{description}</f:format.html></div></f:if>
     </base:heading>
+    <f:cObject typoscriptObjectPath="lib.twEventsProposals" data="{event: event.uid, call: call.uid}" />
 </article>

@@ -16,6 +16,7 @@ declare(strict_types=1);
 use Tollwerk\TwEvents\Controller\EventController;
 use Tollwerk\TwEvents\Controller\OrganizationController;
 use Tollwerk\TwEvents\Controller\PersonController;
+use Tollwerk\TwEvents\Controller\ProposalController;
 use Tollwerk\TwEvents\Database\EventAnnouncementRestriction;
 use Tollwerk\TwEvents\Database\MilestoneRestriction;
 use Tollwerk\TwEvents\Database\PageAnnouncementRestriction;
@@ -32,6 +33,13 @@ LocalTime::requireUtc(date_default_timezone_get());
 
 ExtensionUtility::configurePlugin('TwEvents', 'EventList', [EventController::class => 'list']);
 ExtensionUtility::configurePlugin('TwEvents', 'Event', [EventController::class => 'show, session, call']);
+// The form of a call, which its cached page renders uncached through lib.twEventsProposals
+ExtensionUtility::configurePlugin(
+    'TwEvents',
+    'Proposals',
+    [ProposalController::class => 'form'],
+    [ProposalController::class => 'form'],
+);
 ExtensionUtility::configurePlugin('TwEvents', 'Person', [PersonController::class => 'list, show']);
 ExtensionUtility::configurePlugin('TwEvents', 'Organization', [OrganizationController::class => 'list, show']);
 ExtensionUtility::configurePlugin('TwEvents', 'PersonSelection', [PersonController::class => 'selection']);
