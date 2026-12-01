@@ -41,7 +41,7 @@ return [
         ],
     ],
     'palettes' => [
-        'origin' => ['showitem' => 'event, call_uid, status, jury_rank'],
+        'origin' => ['showitem' => 'event, call_uid, status, jury_rank, respond_until'],
         'format' => ['showitem' => 'kind, duration, attendance_mode'],
         'workshop' => ['showitem' => 'revenue, invoice'],
     ],
@@ -179,6 +179,16 @@ return [
             'label' => 'tw_events.db:tx_twevents_proposal.jury_rank',
             'config' => [
                 'type' => 'number',
+                'readOnly' => true,
+                'default' => 0,
+            ],
+        ],
+        // Set when the editors select the proposal; the person who submitted it confirms until then
+        'respond_until' => [
+            'label' => 'tw_events.db:tx_twevents_proposal.respond_until',
+            'description' => 'tw_events.db:tx_twevents_proposal.respond_until.description',
+            'config' => [
+                'type' => 'datetime',
                 'readOnly' => true,
                 'default' => 0,
             ],

@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Call;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Tollwerk\TwEvents\Domain\CallKind;
 use Tollwerk\TwEvents\Domain\CallSelection;
 
@@ -38,26 +39,28 @@ final readonly class Call
     /**
      * Constructor
      *
-     * @param integer                $uid          Uid of the call
-     * @param integer                $event        Uid of the event in the default language
-     * @param integer                $pid          Page of the event, where proposals are stored
-     * @param integer                $template     Uid of the template in the default language
-     * @param string                 $slug         URL segment under the event
-     * @param CallKind               $kind         Kind of the proposals
-     * @param CallSelection          $selection    How the proposals are selected
-     * @param list<integer>          $durations    Durations to choose from, in minutes
-     * @param integer                $responseDays Days to accept a selection
-     * @param boolean                $active       Whether the call is switched on
-     * @param DateTimeImmutable|null $start        Start, or NULL without one
-     * @param DateTimeImmutable|null $end          End, or NULL without one
-     * @param DateTimeImmutable|null $eventStart   Start of the event, or NULL without one
-     * @param boolean                $remote       Whether workshops may offer remote participation
-     * @param integer                $jury         Uid of the group of the jury, or 0
-     * @param boolean                $cancelled    Whether the event is cancelled
-     * @param DateTimeImmutable|null $revealed     When the people of an anonymous call were revealed; null before
-     * @param integer                $lead         Uid of the group that leads the meeting of the jury, or 0
-     * @param DateTimeImmutable|null $meeting      When the meeting of the jury began; null before
-     * @param DateTimeImmutable|null $decided      When the jury was closed with its order; null before
+     * @param integer                $uid             Uid of the call
+     * @param integer                $event           Uid of the event in the default language
+     * @param integer                $pid             Page of the event, where proposals are stored
+     * @param integer                $template        Uid of the template in the default language
+     * @param string                 $slug            URL segment under the event
+     * @param CallKind               $kind            Kind of the proposals
+     * @param CallSelection          $selection       How the proposals are selected
+     * @param list<integer>          $durations       Durations to choose from, in minutes
+     * @param integer                $responseDays    Days to accept a selection
+     * @param boolean                $active          Whether the call is switched on
+     * @param DateTimeImmutable|null $start           Start, or NULL without one
+     * @param DateTimeImmutable|null $end             End, or NULL without one
+     * @param DateTimeImmutable|null $eventStart      Start of the event, or NULL without one
+     * @param boolean                $remote          Whether workshops may offer remote participation
+     * @param integer                $jury            Uid of the group of the jury, or 0
+     * @param boolean                $cancelled       Whether the event is cancelled
+     * @param DateTimeImmutable|null $revealed        When the people of an anonymous call were revealed; null before
+     * @param integer                $lead            Uid of the group that leads the meeting of the jury, or 0
+     * @param DateTimeImmutable|null $meeting         When the meeting of the jury began; null before
+     * @param DateTimeImmutable|null $decided         When the jury was closed with its order; null before
+     * @param DateTimeImmutable|null $selectionClosed When the editors closed the selection; null before
+     * @param DateTimeZone|null      $zone            Time zone of the event; NULL for UTC
      */
     public function __construct(
         public int $uid,
@@ -80,6 +83,8 @@ final readonly class Call
         public int $lead = 0,
         public ?DateTimeImmutable $meeting = null,
         public ?DateTimeImmutable $decided = null,
+        public ?DateTimeImmutable $selectionClosed = null,
+        public ?DateTimeZone $zone = null,
     ) {}
 
     /**

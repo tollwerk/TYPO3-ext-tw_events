@@ -1,0 +1,25 @@
+<f:comment>
+    Mail to each person of a proposal about a decision of the selection
+    @param string decision Decision: "selected", "rejected", "unselected", "expired", "confirmed" or "declined"
+    @param string name Name of the person, or '' if unknown
+    @param bool submits Whether the person submitted the proposal and answers for it
+    @param string submitter Name of the person who submitted it
+    @param string call Name of the call, such as "Call for Presentations"
+    @param string event Title of the event
+    @param string title Title of the proposal
+    @param string until Deadline to confirm, formatted; '' unless selected
+    @param string paragraph Paragraph of the template of the call, as text; '' without one
+    @param string link Address of the page of the call
+    @param string website Title of the website
+</f:comment>
+<f:layout name="TwBase" />
+<f:section name="Main">
+    <twc:mail.paragraph><f:if condition="{name}"><f:then><f:translate key="tw_accounts.messages:mail.greeting.name" arguments="{0: name}" /></f:then><f:else><f:translate key="tw_accounts.messages:mail.greeting" /></f:else></f:if></twc:mail.paragraph>
+    <twc:mail.paragraph><f:translate key="tw_events.messages:mail.decision.{decision}.intro" arguments="{0: title, 1: call, 2: event, 3: until}" /></twc:mail.paragraph>
+    <f:if condition="{decision} == 'selected'">
+        <twc:mail.paragraph><f:if condition="{submits}"><f:then><f:translate key="tw_events.messages:mail.decision.selected.answer" arguments="{0: until}" /></f:then><f:else><f:translate key="tw_events.messages:mail.decision.selected.speaker" arguments="{0: submitter, 1: until}" /></f:else></f:if></twc:mail.paragraph>
+    </f:if>
+    <f:if condition="{paragraph}"><twc:mail.paragraph><f:format.nl2br>{paragraph}</f:format.nl2br></twc:mail.paragraph></f:if>
+    <f:if condition="{link} && {decision} == 'selected' && {submits}"><twc:mail.button href="{link}" label="{f:translate(key: 'tw_events.messages:mail.decision.selected.button')}" /></f:if>
+</f:section>
+<f:section name="Reason"><f:translate key="tw_events.messages:mail.decision.reason" arguments="{0: website}" /></f:section>

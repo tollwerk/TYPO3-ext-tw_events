@@ -70,10 +70,11 @@ final readonly class Proposals
      * The proposal and its person are written together, so an anonymous proposal never exists with its person in the
      * clear, and none exists without its person.
      *
-     * @param Call              $call   Call
-     * @param integer           $person Uid of the person
-     * @param ProposalData      $data   What the person entered
-     * @param DateTimeImmutable $now    Time, when the person agreed to the conditions
+     * @param Call              $call     Call
+     * @param integer           $person   Uid of the person
+     * @param ProposalData      $data     What the person entered
+     * @param DateTimeImmutable $now      Time, when the person agreed to the conditions
+     * @param integer           $language Language of the site, in which the mails about it go out
      *
      * @return integer Uid of the proposal
      *
@@ -81,11 +82,11 @@ final readonly class Proposals
      * @throws CipherException If the person cannot be encrypted
      * @throws SodiumException If the person cannot be encrypted
      */
-    public function submit(Call $call, int $person, ProposalData $data, DateTimeImmutable $now): int
+    public function submit(Call $call, int $person, ProposalData $data, DateTimeImmutable $now, int $language = 0): int
     {
         $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
 
-        return $connection->transactional(function () use ($connection, $call, $person, $data, $now): int {
+        return $connection->transactional(function () use ($connection, $call, $person, $data, $now, $language): int {
             $time = $this->time($call, $now);
             $connection->insert(self::TABLE, [
                 'pid' => $call->pid,
@@ -93,6 +94,7 @@ final readonly class Proposals
                 'call_uid' => $call->uid,
                 'kind' => $call->kind->value,
                 'status' => ProposalStatus::Submitted->value,
+                'language' => $language,
                 'consented_at' => $time,
                 'crdate' => $time,
                 'tstamp' => $time,
@@ -333,6 +335,100 @@ final readonly class Proposals
     }
 
     /**
+     * All people of a proposal: the person who submitted it first, then the further speakers in the order they joined
+     *
+     * @param integer $proposal Uid of the proposal
+     *
+     * @return list<integer> Uids of the people; in an anonymous call that is not revealed, as far as they decrypt
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function people(int $proposal): array
+    {
+        $rows = $this->connectionPool->getConnectionForTable(self::PEOPLE)->select(
+            ['uid', 'proposal', 'person', 'identity', 'role'],
+            self::PEOPLE,
+            ['proposal' => $proposal],
+            [],
+            ['crdate' => 'ASC', 'uid' => 'ASC'],
+        )->fetchAllAssociative();
+        usort(
+            $rows,
+            static fn(array $one, array $other): int => (($other['role'] ?? '') === ProposalRole::Submitter->value)
+                <=> (($one['role'] ?? '') === ProposalRole::Submitter->value),
+        );
+        $people = [];
+        foreach ($rows as $row) {
+            $person = $this->personOf([...$row, 'uid' => $row['proposal'] ?? null]);
+            if ($person === null) {
+                continue;
+            }
+
+            $people[] = $person;
+        }
+
+        return $people;
+    }
+
+    /**
+     * Move a proposal from one status to another, unless something else changed its status meanwhile
+     *
+     * @param Call                   $call    Call of the proposal
+     * @param integer                $uid     Uid of the proposal
+     * @param ProposalStatus         $from    Status it must have
+     * @param ProposalStatus         $to      New status
+     * @param array<string, integer> $columns Further columns to write
+     * @param DateTimeImmutable      $now     Time
+     *
+     * @return boolean Whether it moved
+     *
+     * @throws DBALException If it cannot be written
+     */
+    public function move(
+        Call $call,
+        int $uid,
+        ProposalStatus $from,
+        ProposalStatus $to,
+        array $columns,
+        DateTimeImmutable $now,
+    ): bool {
+        return $this->connectionPool->getConnectionForTable(self::TABLE)->update(
+            self::TABLE,
+            [...$columns, 'status' => $to->value, 'tstamp' => $this->time($call, $now)],
+            ['uid' => $uid, 'status' => $from->value, 'deleted' => 0],
+        ) === 1;
+    }
+
+    /**
+     * Selected proposals whose deadline passed
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return list<Proposal>
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function expired(DateTimeImmutable $now): array
+    {
+        $query = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $rows = $query->select('*')->from(self::TABLE)
+            ->where(
+                $query->expr()->eq('status', $query->createNamedParameter(ProposalStatus::Selected->value)),
+                $query->expr()->gt('respond_until', $query->createNamedParameter(0, Connection::PARAM_INT)),
+                $query->expr()->lt(
+                    'respond_until',
+                    $query->createNamedParameter($now->getTimestamp(), Connection::PARAM_INT),
+                ),
+            )
+            ->orderBy('uid')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return array_map(fn(array $row): Proposal => $this->proposal($row, null), $rows);
+    }
+
+    /**
      * Join a person to a proposal as a further speaker, hidden like the person who submitted it in an anonymous call
      *
      * @param Call              $call     Call of the proposal
@@ -454,6 +550,10 @@ final readonly class Proposals
             ),
             new DateTimeImmutable()->setTimestamp($this->int($row['crdate'] ?? null)),
             $role,
+            $this->int($row['language'] ?? null),
+            $this->int($row['respond_until'] ?? null) > 0
+                ? new DateTimeImmutable()->setTimestamp($this->int($row['respond_until'] ?? null))
+                : null,
         );
     }
 

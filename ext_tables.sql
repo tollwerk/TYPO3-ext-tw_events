@@ -53,7 +53,10 @@ CREATE TABLE tx_twevents_proposal (
 	kind varchar(16) DEFAULT 'talk' NOT NULL,
 	status varchar(16) DEFAULT 'submitted' NOT NULL,
 	attendance_mode varchar(16) DEFAULT 'offline' NOT NULL,
-	KEY call_uid (call_uid, status)
+	# Language of the site at the submission, in which the mails about the proposal go out
+	language int(11) DEFAULT '0' NOT NULL,
+	KEY call_uid (call_uid, status),
+	KEY respond_until (status, respond_until)
 );
 
 # The people of a proposal. In an anonymous call, person is 0 and identity holds the uid of the person encrypted, so

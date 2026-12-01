@@ -113,6 +113,25 @@ final readonly class CallTexts
     }
 
     /**
+     * The paragraph a template adds to a mail about the selection, in a language or else the default language
+     *
+     * @param Call    $call     Call
+     * @param string  $mail     Mail: "selected", "rejected" or "unselected"
+     * @param integer $language Uid of the language
+     *
+     * @return string Paragraph as text; empty without one
+     *
+     * @throws DBALException If the template cannot be read
+     */
+    public function mailParagraph(Call $call, string $mail, int $language): string
+    {
+        $row = $this->template($call->template, $language) ?? $this->template($call->template, 0) ?? [];
+        $text = $row['mail_' . $mail] ?? null;
+
+        return \is_string($text) ? trim($text) : '';
+    }
+
+    /**
      * A template in a language
      *
      * @param integer $template Uid of the template in the default language

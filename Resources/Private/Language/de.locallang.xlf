@@ -433,9 +433,109 @@
                 <source>Withdrawn: %s</source>
                 <target state="translated">Zurückgezogen: %s</target>
             </trans-unit>
+            <trans-unit id="mail.decision.confirmed.intro" resname="mail.decision.confirmed.intro">
+                <source>thank you for confirming the proposal “%1$s” for the %2$s of %3$s. We will get back to you with the details.</source>
+                <target state="translated">danke für die Zusage zum Beitragsvorschlag „%1$s“ zum %2$s von %3$s. Wir melden uns mit den Einzelheiten.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.confirmed.subject" resname="mail.decision.confirmed.subject">
+                <source>Confirmed: %s</source>
+                <target state="translated">Zugesagt: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.declined.intro" resname="mail.decision.declined.intro">
+                <source>the proposal “%1$s” for the %2$s of %3$s is declined. What a pity, and thank you for letting us know.</source>
+                <target state="translated">der Beitragsvorschlag „%1$s“ zum %2$s von %3$s ist abgesagt. Schade, und danke, dass Sie Bescheid gegeben haben.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.declined.subject" resname="mail.decision.declined.subject">
+                <source>Declined: %s</source>
+                <target state="translated">Abgesagt: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.expired.intro" resname="mail.decision.expired.intro">
+                <source>the deadline to confirm your proposal “%1$s” for the %2$s of %3$s ended on %4$s without an answer. Unfortunately, it is too late now: we have passed the place on.</source>
+                <target state="translated">die Frist für die Zusage zu Ihrem Beitragsvorschlag „%1$s“ zum %2$s von %3$s ist am %4$s ohne Antwort abgelaufen. Dafür ist es jetzt leider zu spät: Wir haben den Platz weitergegeben.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.expired.subject" resname="mail.decision.expired.subject">
+                <source>Too late: %s</source>
+                <target state="translated">Leider zu spät: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.reason" resname="mail.decision.reason">
+                <source>You get this email because you submitted a proposal at %s or speak along in one.</source>
+                <target state="translated">Sie erhalten diese E-Mail, weil Sie bei %s einen Beitragsvorschlag eingereicht haben oder darin mitvortragen.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.rejected.intro" resname="mail.decision.rejected.intro">
+                <source>thank you for your proposal “%1$s” for the %2$s of %3$s. Unfortunately, we cannot accept it.</source>
+                <target state="translated">vielen Dank für Ihren Beitragsvorschlag „%1$s“ zum %2$s von %3$s. Leider können wir ihn nicht annehmen.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.rejected.subject" resname="mail.decision.rejected.subject">
+                <source>Your proposal: %s</source>
+                <target state="translated">Ihr Beitragsvorschlag: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.answer" resname="mail.decision.selected.answer">
+                <source>Please confirm or decline on the page of the call until %s. Without an answer by then, we pass the place on.</source>
+                <target state="translated">Bitte sagen Sie bis %s auf der Seite des Calls zu oder ab. Ohne Antwort bis dahin geben wir den Platz weiter.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.button" resname="mail.decision.selected.button">
+                <source>Confirm or decline</source>
+                <target state="translated">Zusagen oder absagen</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.intro" resname="mail.decision.selected.intro">
+                <source>good news: your proposal “%1$s” for the %2$s of %3$s is selected.</source>
+                <target state="translated">gute Nachrichten: Ihr Beitragsvorschlag „%1$s“ zum %2$s von %3$s ist ausgewählt.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.speaker" resname="mail.decision.selected.speaker">
+                <source>%1$s confirms or declines for all of you until %2$s.</source>
+                <target state="translated">%1$s sagt bis %2$s für Sie alle zu oder ab.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.subject" resname="mail.decision.selected.subject">
+                <source>Selected: %s</source>
+                <target state="translated">Ausgewählt: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.unselected.intro" resname="mail.decision.unselected.intro">
+                <source>the selection for the %2$s of %3$s is complete, and unfortunately your proposal “%1$s” is not part of it. Thank you very much for proposing it.</source>
+                <target state="translated">die Auswahl zum %2$s von %3$s ist abgeschlossen, und Ihr Beitragsvorschlag „%1$s“ ist leider nicht dabei. Vielen Dank, dass Sie ihn eingereicht haben.</target>
+            </trans-unit>
+            <trans-unit id="mail.decision.unselected.subject" resname="mail.decision.unselected.subject">
+                <source>Your proposal: %s</source>
+                <target state="translated">Ihr Beitragsvorschlag: %s</target>
+            </trans-unit>
             <trans-unit id="mail.notice.anonymous" resname="mail.notice.anonymous">
                 <source>The call is anonymous, so this email does not name the person. The jury reads the proposal without a name, too.</source>
                 <target state="translated">Der Call ist anonym, deshalb nennt diese E-Mail die Person nicht. Auch die Jury liest den Beitragsvorschlag ohne Namen.</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.intro" resname="mail.notice.confirmed.intro">
+                <source>a proposal for the %1$s of %2$s is confirmed:</source>
+                <target state="translated">zum %1$s von %2$s ist ein Beitragsvorschlag zugesagt:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.intro.person" resname="mail.notice.confirmed.intro.person">
+                <source>%1$s confirmed a proposal for the %2$s of %3$s:</source>
+                <target state="translated">%1$s hat einen Beitragsvorschlag zum %2$s von %3$s zugesagt:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.subject" resname="mail.notice.confirmed.subject">
+                <source>Confirmed: %s</source>
+                <target state="translated">Zusage: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.intro" resname="mail.notice.declined.intro">
+                <source>a proposal for the %1$s of %2$s is declined:</source>
+                <target state="translated">zum %1$s von %2$s ist ein Beitragsvorschlag abgesagt:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.intro.person" resname="mail.notice.declined.intro.person">
+                <source>%1$s declined a proposal for the %2$s of %3$s. You can select the next one:</source>
+                <target state="translated">%1$s hat einen Beitragsvorschlag zum %2$s von %3$s abgesagt. Sie können den nächsten auswählen:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.subject" resname="mail.notice.declined.subject">
+                <source>Declined: %s</source>
+                <target state="translated">Absage: %s</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.intro" resname="mail.notice.expired.intro">
+                <source>the deadline for a proposal for the %1$s of %2$s passed without an answer. You can select the next one:</source>
+                <target state="translated">zum %1$s von %2$s ist die Frist für einen Beitragsvorschlag ohne Antwort abgelaufen. Sie können den nächsten auswählen:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.intro.person" resname="mail.notice.expired.intro.person">
+                <source>%1$s did not answer the selection of a proposal for the %2$s of %3$s in time. You can select the next one:</source>
+                <target state="translated">%1$s hat auf die Auswahl eines Beitragsvorschlags zum %2$s von %3$s nicht rechtzeitig geantwortet. Sie können den nächsten auswählen:</target>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.subject" resname="mail.notice.expired.subject">
+                <source>Deadline passed: %s</source>
+                <target state="translated">Frist abgelaufen: %s</target>
             </trans-unit>
             <trans-unit id="mail.notice.reason" resname="mail.notice.reason">
                 <source>You get this email because your address receives the proposals at %s.</source>
@@ -666,6 +766,10 @@
                 <source>The jury reads your proposal without your name. Please do not name yourself or your company in its texts.</source>
                 <target state="translated">Die Jury liest Ihren Beitragsvorschlag ohne Ihren Namen. Bitte nennen Sie in den Texten weder sich selbst noch Ihre Firma.</target>
             </trans-unit>
+            <trans-unit id="proposal.answer.until" resname="proposal.answer.until">
+                <source>Please confirm or decline until %s.</source>
+                <target state="translated">Bitte sagen Sie bis %s zu oder ab.</target>
+            </trans-unit>
             <trans-unit id="proposal.attendance" resname="proposal.attendance">
                 <source>Participation</source>
                 <target state="translated">Teilnahme</target>
@@ -686,9 +790,25 @@
                 <source>Cancel</source>
                 <target state="translated">Abbrechen</target>
             </trans-unit>
+            <trans-unit id="proposal.confirm" resname="proposal.confirm">
+                <source>Confirm “%s”</source>
+                <target state="translated">„%s“ zusagen</target>
+            </trans-unit>
             <trans-unit id="proposal.consent" resname="proposal.consent">
                 <source>I agree to the code of conduct and to the processing of my data for this call.</source>
                 <target state="translated">Ich stimme dem Code of Conduct und der Verarbeitung meiner Daten für diesen Call zu.</target>
+            </trans-unit>
+            <trans-unit id="proposal.decline" resname="proposal.decline">
+                <source>Decline “%s”</source>
+                <target state="translated">„%s“ absagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.decline.confirm" resname="proposal.decline.confirm">
+                <source>Yes, decline</source>
+                <target state="translated">Ja, absagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.decline.question" resname="proposal.decline.question">
+                <source>Do you really want to decline “%s”? The place goes to the next proposal.</source>
+                <target state="translated">Möchten Sie „%s“ wirklich absagen? Der Platz geht dann an den nächsten Beitragsvorschlag.</target>
             </trans-unit>
             <trans-unit id="proposal.description" resname="proposal.description">
                 <source>Description</source>
@@ -701,6 +821,14 @@
             <trans-unit id="proposal.done.changed" resname="proposal.done.changed">
                 <source>Your changes are saved.</source>
                 <target state="translated">Ihre Änderungen sind gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.confirmed" resname="proposal.done.confirmed">
+                <source>Thank you for confirming. We will get back to you with the details.</source>
+                <target state="translated">Danke für Ihre Zusage. Wir melden uns mit den Einzelheiten.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.declined" resname="proposal.done.declined">
+                <source>Your proposal is declined.</source>
+                <target state="translated">Ihr Beitragsvorschlag ist abgesagt.</target>
             </trans-unit>
             <trans-unit id="proposal.done.removed" resname="proposal.done.removed">
                 <source>The person is removed from the proposal.</source>
@@ -858,9 +986,37 @@
                 <source>Optional. We invite them by email, and they accept in their account. A proposal has at most two further speakers.</source>
                 <target state="translated">Optional. Wir laden sie per E-Mail ein, und sie nehmen in ihrem Konto an. Ein Beitragsvorschlag hat höchstens zwei weitere Vortragende.</target>
             </trans-unit>
+            <trans-unit id="proposal.status.confirmed" resname="proposal.status.confirmed">
+                <source>confirmed</source>
+                <target state="translated">zugesagt</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.declined" resname="proposal.status.declined">
+                <source>declined</source>
+                <target state="translated">abgesagt</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.expired" resname="proposal.status.expired">
+                <source>deadline passed</source>
+                <target state="translated">Frist abgelaufen</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.rejected" resname="proposal.status.rejected">
+                <source>not accepted</source>
+                <target state="translated">nicht angenommen</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.selected" resname="proposal.status.selected">
+                <source>selected, please confirm</source>
+                <target state="translated">ausgewählt, bitte zusagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.skipped" resname="proposal.status.skipped">
+                <source>not selected</source>
+                <target state="translated">nicht ausgewählt</target>
+            </trans-unit>
             <trans-unit id="proposal.status.submitted" resname="proposal.status.submitted">
                 <source>submitted</source>
                 <target state="translated">eingereicht</target>
+            </trans-unit>
+            <trans-unit id="proposal.status.unselected" resname="proposal.status.unselected">
+                <source>not selected</source>
+                <target state="translated">nicht ausgewählt</target>
             </trans-unit>
             <trans-unit id="proposal.status.withdrawn" resname="proposal.status.withdrawn">
                 <source>withdrawn</source>

@@ -41,6 +41,8 @@ return [
                 --div--;core.form.tabs:general,
                     title, slug, --palette--;;selection, --palette--;;conditions, description,
                     --palette--;tw_events.db:tx_twevents_call_template.axes;axes,
+                --div--;tw_events.db:tx_twevents_call_template.tabs.mails,
+                    mail_selected, mail_rejected, mail_unselected,
                 --div--;core.form.tabs:language,
                     sys_language_uid, l10n_parent,
                 --div--;core.form.tabs:access,
@@ -153,6 +155,30 @@ return [
             'label' => 'tw_events.db:tx_twevents_call_template.axis_y_to',
             'displayCond' => 'FIELD:selection:=:anonymous',
             'config' => ['type' => 'input', 'eval' => 'trim', 'max' => 40, 'placeholder' => 'Non-Web'],
+        ],
+        'mail_selected' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.mail_selected',
+            'description' => 'tw_events.db:tx_twevents_call_template.mail_selected.description',
+            'config' => [
+                'type' => 'text',
+                'rows' => 4,
+            ],
+        ],
+        'mail_rejected' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.mail_rejected',
+            'description' => 'tw_events.db:tx_twevents_call_template.mail_rejected.description',
+            'config' => [
+                'type' => 'text',
+                'rows' => 4,
+            ],
+        ],
+        'mail_unselected' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.mail_unselected',
+            'description' => 'tw_events.db:tx_twevents_call_template.mail_unselected.description',
+            'config' => [
+                'type' => 'text',
+                'rows' => 4,
+            ],
         ],
         'description' => [
             'label' => 'tw_events.db:tx_twevents_call_template.description',

@@ -153,6 +153,12 @@
             <trans-unit id="tx_twevents_call.revealed.description" resname="tx_twevents_call.revealed.description">
                 <source>When the people of this anonymous call were revealed, once the jury was done. Before, the proposals name nobody.</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.selection_closed" resname="tx_twevents_call.selection_closed">
+                <source>Selection closed</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.selection_closed.description" resname="tx_twevents_call.selection_closed.description">
+                <source>When the editors closed the selection; all other people heard that their proposals are not selected.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
                 <source>Start</source>
             </trans-unit>
@@ -210,6 +216,24 @@
             <trans-unit id="tx_twevents_call_template.kind.workshop" resname="tx_twevents_call_template.kind.workshop">
                 <source>Workshops</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_rejected" resname="tx_twevents_call_template.mail_rejected">
+                <source>Paragraph when turned down</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_rejected.description" resname="tx_twevents_call_template.mail_rejected.description">
+                <source>Added to the mail that a proposal of an open call is turned down, as plain text.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_selected" resname="tx_twevents_call_template.mail_selected">
+                <source>Paragraph when selected</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_selected.description" resname="tx_twevents_call_template.mail_selected.description">
+                <source>Added to the mail that a proposal is selected, as plain text.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_unselected" resname="tx_twevents_call_template.mail_unselected">
+                <source>Paragraph when not selected</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_unselected.description" resname="tx_twevents_call_template.mail_unselected.description">
+                <source>Added to the mail that a proposal is not selected once the selection is closed, as plain text, such as an invitation to bring the topic to the BarCamp.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call_template.response_days" resname="tx_twevents_call_template.response_days">
                 <source>Days to accept</source>
             </trans-unit>
@@ -230,6 +254,9 @@
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.slug.description" resname="tx_twevents_call_template.slug.description">
                 <source>The address of the call under its event, such as “call-for-presentations”. An event has one call per segment.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.tabs.mails" resname="tx_twevents_call_template.tabs.mails">
+                <source>Mails</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.title" resname="tx_twevents_call_template.title">
                 <source>Name</source>
@@ -516,14 +543,41 @@
             <trans-unit id="tx_twevents_proposal.note" resname="tx_twevents_proposal.note">
                 <source>Note to the jury or the editors</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.respond_until" resname="tx_twevents_proposal.respond_until">
+                <source>Confirm until</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.respond_until.description" resname="tx_twevents_proposal.respond_until.description">
+                <source>Until when the person who submitted it confirms or declines, once the editors selected it.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.revenue" resname="tx_twevents_proposal.revenue">
                 <source>Wants the ticket revenue of the workshop</source>
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.status" resname="tx_twevents_proposal.status">
                 <source>Status</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.confirmed" resname="tx_twevents_proposal.status.confirmed">
+                <source>Confirmed</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.declined" resname="tx_twevents_proposal.status.declined">
+                <source>Declined</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.expired" resname="tx_twevents_proposal.status.expired">
+                <source>Deadline passed</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.rejected" resname="tx_twevents_proposal.status.rejected">
+                <source>Turned down</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.selected" resname="tx_twevents_proposal.status.selected">
+                <source>Selected</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.skipped" resname="tx_twevents_proposal.status.skipped">
+                <source>Passed over</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.status.submitted" resname="tx_twevents_proposal.status.submitted">
                 <source>Submitted</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.unselected" resname="tx_twevents_proposal.status.unselected">
+                <source>Not selected</source>
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.status.withdrawn" resname="tx_twevents_proposal.status.withdrawn">
                 <source>Withdrawn</source>

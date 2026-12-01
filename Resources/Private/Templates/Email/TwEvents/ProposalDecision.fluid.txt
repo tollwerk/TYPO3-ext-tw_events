@@ -1,0 +1,11 @@
+<f:layout name="TwBase" />
+<f:section name="Main"><f:comment>The text part is no HTML: escaped, names and titles would show "&amp;" and "&#039;". Nothing here reaches a browser.</f:comment><f:format.raw><f:if condition="{name}"><f:then><f:translate key="tw_accounts.messages:mail.greeting.name" arguments="{0: name}" /></f:then><f:else><f:translate key="tw_accounts.messages:mail.greeting" /></f:else></f:if>
+
+<f:translate key="tw_events.messages:mail.decision.{decision}.intro" arguments="{0: title, 1: call, 2: event, 3: until}" /><f:if condition="{decision} == 'selected'">
+
+<f:if condition="{submits}"><f:then><f:translate key="tw_events.messages:mail.decision.selected.answer" arguments="{0: until}" /></f:then><f:else><f:translate key="tw_events.messages:mail.decision.selected.speaker" arguments="{0: submitter, 1: until}" /></f:else></f:if></f:if><f:if condition="{paragraph}">
+
+{paragraph}</f:if><f:if condition="{link} && {decision} == 'selected' && {submits}">
+
+{link}</f:if><f:comment>The raw text part above ends here.</f:comment></f:format.raw></f:section>
+<f:section name="Reason"><f:comment>As above, the reason is text, not HTML.</f:comment><f:format.raw><f:translate key="tw_events.messages:mail.decision.reason" arguments="{0: website}" /></f:format.raw></f:section>

@@ -62,3 +62,7 @@ services:
 
   Tollwerk\TwEvents\Call\JuryMeeting:
     public: true
+
+  # The selection is driven from the backend module, the page of the call and the account of a person
+  Tollwerk\TwEvents\Call\Selection:
+    public: true

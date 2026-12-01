@@ -32,13 +32,15 @@ final readonly class Proposal
     /**
      * Constructor
      *
-     * @param integer           $uid         Uid
-     * @param integer           $call        Uid of the call
-     * @param integer           $event       Uid of the event
-     * @param ProposalStatus    $status      Status
-     * @param ProposalData      $data        What the person entered
-     * @param DateTimeImmutable $submittedAt When the person submitted it
-     * @param ProposalRole|null $role        Role of the person who sees it; NULL as the editors see it
+     * @param integer                $uid          Uid
+     * @param integer                $call         Uid of the call
+     * @param integer                $event        Uid of the event
+     * @param ProposalStatus         $status       Status
+     * @param ProposalData           $data         What the person entered
+     * @param DateTimeImmutable      $submittedAt  When the person submitted it
+     * @param ProposalRole|null      $role         Role of the person who sees it; NULL as the editors see it
+     * @param integer                $language     Language of the site at the submission, for the mails
+     * @param DateTimeImmutable|null $respondUntil Until when the person who submitted it confirms, once selected
      */
     public function __construct(
         public int $uid,
@@ -48,6 +50,8 @@ final readonly class Proposal
         public ProposalData $data,
         public DateTimeImmutable $submittedAt,
         public ?ProposalRole $role = null,
+        public int $language = 0,
+        public ?DateTimeImmutable $respondUntil = null,
     ) {}
 
     /**
@@ -72,6 +76,22 @@ final readonly class Proposal
     public function isWithdrawable(): bool
     {
         return $this->role === ProposalRole::Submitter && $this->status === ProposalStatus::Submitted;
+    }
+
+    /**
+     * Whether the person can still confirm or decline the proposal: the person who submitted it, once the editors
+     * selected it, until the deadline
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return boolean
+     */
+    public function canAnswer(DateTimeImmutable $now): bool
+    {
+        return $this->role === ProposalRole::Submitter
+            && $this->status === ProposalStatus::Selected
+            && $this->respondUntil instanceof DateTimeImmutable
+            && $now <= $this->respondUntil;
     }
 
     /**

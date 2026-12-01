@@ -323,8 +323,83 @@
             <trans-unit id="mail.confirmation.withdrawn.subject" resname="mail.confirmation.withdrawn.subject">
                 <source>Withdrawn: %s</source>
             </trans-unit>
+            <trans-unit id="mail.decision.confirmed.intro" resname="mail.decision.confirmed.intro">
+                <source>thank you for confirming the proposal “%1$s” for the %2$s of %3$s. We will get back to you with the details.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.confirmed.subject" resname="mail.decision.confirmed.subject">
+                <source>Confirmed: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.declined.intro" resname="mail.decision.declined.intro">
+                <source>the proposal “%1$s” for the %2$s of %3$s is declined. What a pity, and thank you for letting us know.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.declined.subject" resname="mail.decision.declined.subject">
+                <source>Declined: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.expired.intro" resname="mail.decision.expired.intro">
+                <source>the deadline to confirm your proposal “%1$s” for the %2$s of %3$s ended on %4$s without an answer. Unfortunately, it is too late now: we have passed the place on.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.expired.subject" resname="mail.decision.expired.subject">
+                <source>Too late: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.reason" resname="mail.decision.reason">
+                <source>You get this email because you submitted a proposal at %s or speak along in one.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.rejected.intro" resname="mail.decision.rejected.intro">
+                <source>thank you for your proposal “%1$s” for the %2$s of %3$s. Unfortunately, we cannot accept it.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.rejected.subject" resname="mail.decision.rejected.subject">
+                <source>Your proposal: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.answer" resname="mail.decision.selected.answer">
+                <source>Please confirm or decline on the page of the call until %s. Without an answer by then, we pass the place on.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.button" resname="mail.decision.selected.button">
+                <source>Confirm or decline</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.intro" resname="mail.decision.selected.intro">
+                <source>good news: your proposal “%1$s” for the %2$s of %3$s is selected.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.speaker" resname="mail.decision.selected.speaker">
+                <source>%1$s confirms or declines for all of you until %2$s.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.selected.subject" resname="mail.decision.selected.subject">
+                <source>Selected: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.unselected.intro" resname="mail.decision.unselected.intro">
+                <source>the selection for the %2$s of %3$s is complete, and unfortunately your proposal “%1$s” is not part of it. Thank you very much for proposing it.</source>
+            </trans-unit>
+            <trans-unit id="mail.decision.unselected.subject" resname="mail.decision.unselected.subject">
+                <source>Your proposal: %s</source>
+            </trans-unit>
             <trans-unit id="mail.notice.anonymous" resname="mail.notice.anonymous">
                 <source>The call is anonymous, so this email does not name the person. The jury reads the proposal without a name, too.</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.intro" resname="mail.notice.confirmed.intro">
+                <source>a proposal for the %1$s of %2$s is confirmed:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.intro.person" resname="mail.notice.confirmed.intro.person">
+                <source>%1$s confirmed a proposal for the %2$s of %3$s:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.confirmed.subject" resname="mail.notice.confirmed.subject">
+                <source>Confirmed: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.intro" resname="mail.notice.declined.intro">
+                <source>a proposal for the %1$s of %2$s is declined:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.intro.person" resname="mail.notice.declined.intro.person">
+                <source>%1$s declined a proposal for the %2$s of %3$s. You can select the next one:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.declined.subject" resname="mail.notice.declined.subject">
+                <source>Declined: %s</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.intro" resname="mail.notice.expired.intro">
+                <source>the deadline for a proposal for the %1$s of %2$s passed without an answer. You can select the next one:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.intro.person" resname="mail.notice.expired.intro.person">
+                <source>%1$s did not answer the selection of a proposal for the %2$s of %3$s in time. You can select the next one:</source>
+            </trans-unit>
+            <trans-unit id="mail.notice.expired.subject" resname="mail.notice.expired.subject">
+                <source>Deadline passed: %s</source>
             </trans-unit>
             <trans-unit id="mail.notice.reason" resname="mail.notice.reason">
                 <source>You get this email because your address receives the proposals at %s.</source>
@@ -501,6 +576,9 @@
             <trans-unit id="proposal.anonymous" resname="proposal.anonymous">
                 <source>The jury reads your proposal without your name. Please do not name yourself or your company in its texts.</source>
             </trans-unit>
+            <trans-unit id="proposal.answer.until" resname="proposal.answer.until">
+                <source>Please confirm or decline until %s.</source>
+            </trans-unit>
             <trans-unit id="proposal.attendance" resname="proposal.attendance">
                 <source>Participation</source>
             </trans-unit>
@@ -516,8 +594,20 @@
             <trans-unit id="proposal.cancel" resname="proposal.cancel">
                 <source>Cancel</source>
             </trans-unit>
+            <trans-unit id="proposal.confirm" resname="proposal.confirm">
+                <source>Confirm “%s”</source>
+            </trans-unit>
             <trans-unit id="proposal.consent" resname="proposal.consent">
                 <source>I agree to the code of conduct and to the processing of my data for this call.</source>
+            </trans-unit>
+            <trans-unit id="proposal.decline" resname="proposal.decline">
+                <source>Decline “%s”</source>
+            </trans-unit>
+            <trans-unit id="proposal.decline.confirm" resname="proposal.decline.confirm">
+                <source>Yes, decline</source>
+            </trans-unit>
+            <trans-unit id="proposal.decline.question" resname="proposal.decline.question">
+                <source>Do you really want to decline “%s”? The place goes to the next proposal.</source>
             </trans-unit>
             <trans-unit id="proposal.description" resname="proposal.description">
                 <source>Description</source>
@@ -527,6 +617,12 @@
             </trans-unit>
             <trans-unit id="proposal.done.changed" resname="proposal.done.changed">
                 <source>Your changes are saved.</source>
+            </trans-unit>
+            <trans-unit id="proposal.done.confirmed" resname="proposal.done.confirmed">
+                <source>Thank you for confirming. We will get back to you with the details.</source>
+            </trans-unit>
+            <trans-unit id="proposal.done.declined" resname="proposal.done.declined">
+                <source>Your proposal is declined.</source>
             </trans-unit>
             <trans-unit id="proposal.done.removed" resname="proposal.done.removed">
                 <source>The person is removed from the proposal.</source>
@@ -645,8 +741,29 @@
             <trans-unit id="proposal.speakers.hint" resname="proposal.speakers.hint">
                 <source>Optional. We invite them by email, and they accept in their account. A proposal has at most two further speakers.</source>
             </trans-unit>
+            <trans-unit id="proposal.status.confirmed" resname="proposal.status.confirmed">
+                <source>confirmed</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.declined" resname="proposal.status.declined">
+                <source>declined</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.expired" resname="proposal.status.expired">
+                <source>deadline passed</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.rejected" resname="proposal.status.rejected">
+                <source>not accepted</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.selected" resname="proposal.status.selected">
+                <source>selected, please confirm</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.skipped" resname="proposal.status.skipped">
+                <source>not selected</source>
+            </trans-unit>
             <trans-unit id="proposal.status.submitted" resname="proposal.status.submitted">
                 <source>submitted</source>
+            </trans-unit>
+            <trans-unit id="proposal.status.unselected" resname="proposal.status.unselected">
+                <source>not selected</source>
             </trans-unit>
             <trans-unit id="proposal.status.withdrawn" resname="proposal.status.withdrawn">
                 <source>withdrawn</source>

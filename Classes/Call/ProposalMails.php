@@ -125,6 +125,33 @@ final readonly class ProposalMails
     }
 
     /**
+     * Address of the editors
+     *
+     * @param ServerRequestInterface $request Request, for the site
+     *
+     * @return string Address, or an empty string without one
+     *
+     * @throws ContainerExceptionInterface If a setting is not defined
+     */
+    public function editors(ServerRequestInterface $request): string
+    {
+        $site = $request->getAttribute('site');
+        if (!$site instanceof Site) {
+            return '';
+        }
+
+        $settings = $site->getSettings();
+        foreach (['twEvents.calls.editors', 'twBase.mail.contact'] as $setting) {
+            $address = $settings->has($setting) ? $settings->get($setting) : null;
+            if (\is_string($address) && trim($address) !== '') {
+                return trim($address);
+            }
+        }
+
+        return '';
+    }
+
+    /**
      * Tell the person and the editors that a proposal changed
      *
      * @param string                 $change  What changed: "submitted" or "withdrawn"
@@ -266,33 +293,6 @@ final readonly class ProposalMails
         }
 
         return $facts;
-    }
-
-    /**
-     * Address of the editors
-     *
-     * @param ServerRequestInterface $request Request, for the site
-     *
-     * @return string Address, or an empty string without one
-     *
-     * @throws ContainerExceptionInterface If a setting is not defined
-     */
-    private function editors(ServerRequestInterface $request): string
-    {
-        $site = $request->getAttribute('site');
-        if (!$site instanceof Site) {
-            return '';
-        }
-
-        $settings = $site->getSettings();
-        foreach (['twEvents.calls.editors', 'twBase.mail.contact'] as $setting) {
-            $address = $settings->has($setting) ? $settings->get($setting) : null;
-            if (\is_string($address) && trim($address) !== '') {
-                return trim($address);
-            }
-        }
-
-        return '';
     }
 
     /**

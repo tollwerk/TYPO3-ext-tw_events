@@ -203,6 +203,14 @@
                 <source>When the people of this anonymous call were revealed, once the jury was done. Before, the proposals name nobody.</source>
                 <target state="translated">Wann die Personen dieses anonymen Calls aufgedeckt wurden, nach dem Abschluss der Jury. Vorher nennen die Beitragsvorschläge niemanden.</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.selection_closed" resname="tx_twevents_call.selection_closed">
+                <source>Selection closed</source>
+                <target state="translated">Auswahl abgeschlossen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.selection_closed.description" resname="tx_twevents_call.selection_closed.description">
+                <source>When the editors closed the selection; all other people heard that their proposals are not selected.</source>
+                <target state="translated">Wann die Redaktion die Auswahl abgeschlossen hat; alle übrigen Personen haben erfahren, dass ihre Beitragsvorschläge nicht ausgewählt sind.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
                 <source>Start</source>
                 <target state="translated">Beginn</target>
@@ -279,6 +287,30 @@
                 <source>Workshops</source>
                 <target state="translated">Workshops</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_rejected" resname="tx_twevents_call_template.mail_rejected">
+                <source>Paragraph when turned down</source>
+                <target state="translated">Absatz bei Ablehnung</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_rejected.description" resname="tx_twevents_call_template.mail_rejected.description">
+                <source>Added to the mail that a proposal of an open call is turned down, as plain text.</source>
+                <target state="translated">Steht in der Mail, dass ein Beitragsvorschlag eines offenen Calls abgelehnt ist, als einfacher Text.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_selected" resname="tx_twevents_call_template.mail_selected">
+                <source>Paragraph when selected</source>
+                <target state="translated">Absatz bei Auswahl</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_selected.description" resname="tx_twevents_call_template.mail_selected.description">
+                <source>Added to the mail that a proposal is selected, as plain text.</source>
+                <target state="translated">Steht in der Mail, dass ein Beitragsvorschlag ausgewählt ist, als einfacher Text.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_unselected" resname="tx_twevents_call_template.mail_unselected">
+                <source>Paragraph when not selected</source>
+                <target state="translated">Absatz bei Nichtauswahl</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.mail_unselected.description" resname="tx_twevents_call_template.mail_unselected.description">
+                <source>Added to the mail that a proposal is not selected once the selection is closed, as plain text, such as an invitation to bring the topic to the BarCamp.</source>
+                <target state="translated">Steht in der Mail, dass ein Beitragsvorschlag nach dem Abschluss der Auswahl nicht ausgewählt ist, als einfacher Text, etwa die Einladung, das Thema beim BarCamp einzubringen.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call_template.response_days" resname="tx_twevents_call_template.response_days">
                 <source>Days to accept</source>
                 <target state="translated">Tage für die Zusage</target>
@@ -306,6 +338,10 @@
             <trans-unit id="tx_twevents_call_template.slug.description" resname="tx_twevents_call_template.slug.description">
                 <source>The address of the call under its event, such as “call-for-presentations”. An event has one call per segment.</source>
                 <target state="translated">Die Adresse des Calls unter seiner Veranstaltung, etwa „call-for-presentations“. Eine Veranstaltung hat je Segment einen Call.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.tabs.mails" resname="tx_twevents_call_template.tabs.mails">
+                <source>Mails</source>
+                <target state="translated">Mails</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.title" resname="tx_twevents_call_template.title">
                 <source>Name</source>
@@ -687,6 +723,14 @@
                 <source>Note to the jury or the editors</source>
                 <target state="translated">Notiz an Jury oder Redaktion</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.respond_until" resname="tx_twevents_proposal.respond_until">
+                <source>Confirm until</source>
+                <target state="translated">Zusage bis</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.respond_until.description" resname="tx_twevents_proposal.respond_until.description">
+                <source>Until when the person who submitted it confirms or declines, once the editors selected it.</source>
+                <target state="translated">Bis wann die einreichende Person zu- oder absagt, nachdem die Redaktion den Beitragsvorschlag ausgewählt hat.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.revenue" resname="tx_twevents_proposal.revenue">
                 <source>Wants the ticket revenue of the workshop</source>
                 <target state="translated">Möchte die Einnahmen aus den Tickets des Workshops</target>
@@ -695,9 +739,37 @@
                 <source>Status</source>
                 <target state="translated">Stand</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.confirmed" resname="tx_twevents_proposal.status.confirmed">
+                <source>Confirmed</source>
+                <target state="translated">Zugesagt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.declined" resname="tx_twevents_proposal.status.declined">
+                <source>Declined</source>
+                <target state="translated">Abgesagt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.expired" resname="tx_twevents_proposal.status.expired">
+                <source>Deadline passed</source>
+                <target state="translated">Frist abgelaufen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.rejected" resname="tx_twevents_proposal.status.rejected">
+                <source>Turned down</source>
+                <target state="translated">Abgelehnt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.selected" resname="tx_twevents_proposal.status.selected">
+                <source>Selected</source>
+                <target state="translated">Ausgewählt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.skipped" resname="tx_twevents_proposal.status.skipped">
+                <source>Passed over</source>
+                <target state="translated">Übersprungen</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.status.submitted" resname="tx_twevents_proposal.status.submitted">
                 <source>Submitted</source>
                 <target state="translated">Eingereicht</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.unselected" resname="tx_twevents_proposal.status.unselected">
+                <source>Not selected</source>
+                <target state="translated">Nicht ausgewählt</target>
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.status.withdrawn" resname="tx_twevents_proposal.status.withdrawn">
                 <source>Withdrawn</source>

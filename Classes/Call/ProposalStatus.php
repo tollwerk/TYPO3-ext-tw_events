@@ -18,8 +18,9 @@ namespace Tollwerk\TwEvents\Call;
 /**
  * Status of a proposal for a session
  *
- * A proposal is submitted until the person withdraws it or the editors decide. The statuses after the decision come
- * with the selection: selected, accepted, declined, skipped, rejected and not selected.
+ * A proposal is submitted until the person withdraws it or the editors decide: they select it, pass over it after the
+ * jury or turn it down in an open call. The person who submitted a selected proposal confirms or declines it until the
+ * deadline, or it expires. Closing the selection marks every proposal that is still submitted as not selected.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -32,6 +33,41 @@ enum ProposalStatus: string
 {
     case Submitted = 'submitted';
     case Withdrawn = 'withdrawn';
+
+    /**
+     * The editors told the people; the person who submitted it confirms until the deadline
+     */
+    case Selected = 'selected';
+
+    /**
+     * The person who submitted it confirmed in time
+     */
+    case Confirmed = 'confirmed';
+
+    /**
+     * The person who submitted it declined
+     */
+    case Declined = 'declined';
+
+    /**
+     * Nobody confirmed until the deadline
+     */
+    case Expired = 'expired';
+
+    /**
+     * The editors passed over it after the jury, without a mail
+     */
+    case Skipped = 'skipped';
+
+    /**
+     * The editors turned it down in an open call
+     */
+    case Rejected = 'rejected';
+
+    /**
+     * The selection is closed without it
+     */
+    case Unselected = 'unselected';
 
     /**
      * Label of the status in the backend

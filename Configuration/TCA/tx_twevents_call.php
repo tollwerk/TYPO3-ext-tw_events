@@ -32,7 +32,7 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'active, template, --palette--;;period, remote, --palette--;;jury',
+            'showitem' => 'active, template, --palette--;;period, remote, --palette--;;jury, selection_closed',
         ],
     ],
     'palettes' => [
@@ -146,6 +146,16 @@ return [
             'label' => 'tw_events.db:tx_twevents_call.decided',
             'description' => 'tw_events.db:tx_twevents_call.decided.description',
             'displayCond' => 'USER:' . CallConditions::class . '->isAnonymous',
+            'config' => [
+                'type' => 'datetime',
+                'readOnly' => true,
+                'default' => 0,
+            ],
+        ],
+        // Set when the editors close the selection, which tells all other people that their proposals are not selected
+        'selection_closed' => [
+            'label' => 'tw_events.db:tx_twevents_call.selection_closed',
+            'description' => 'tw_events.db:tx_twevents_call.selection_closed.description',
             'config' => [
                 'type' => 'datetime',
                 'readOnly' => true,

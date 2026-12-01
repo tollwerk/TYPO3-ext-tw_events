@@ -50,6 +50,7 @@ use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
@@ -362,7 +363,9 @@ final class ProposalController extends ActionController
         $addresses = $this->addresses($form, $values, $person, []);
         $data = $this->check($form, $call, $values);
         if ($data instanceof ProposalData) {
-            $uid = $this->proposals->submit($call, Accounts::uid($person), $data, $now);
+            $language = $this->request->getAttribute('language');
+            $language = $language instanceof SiteLanguage ? $language->getLanguageId() : 0;
+            $uid = $this->proposals->submit($call, Accounts::uid($person), $data, $now, $language);
             $this->speakers->invite($this->request, $call, $uid, Accounts::uid($person), $addresses);
             $title = $this->eventTitle($call);
             $this->mails->submitted($this->request, $call, $title, $person, $data, $this->link());
