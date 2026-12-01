@@ -32,7 +32,7 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'active, template, --palette--;;period, remote, jury',
+            'showitem' => 'active, template, --palette--;;period, remote, jury, revealed',
         ],
     ],
     'palettes' => [
@@ -113,6 +113,17 @@ return [
                 'items' => [
                     ['label' => '', 'value' => 0],
                 ],
+                'default' => 0,
+            ],
+        ],
+        // Set when the people of an anonymous call are revealed, after the jury or on the command line
+        'revealed' => [
+            'label' => 'tw_events.db:tx_twevents_call.revealed',
+            'description' => 'tw_events.db:tx_twevents_call.revealed.description',
+            'displayCond' => 'USER:' . CallConditions::class . '->isAnonymous',
+            'config' => [
+                'type' => 'datetime',
+                'readOnly' => true,
                 'default' => 0,
             ],
         ],

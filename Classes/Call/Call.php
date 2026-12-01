@@ -23,7 +23,8 @@ use Tollwerk\TwEvents\Domain\CallSelection;
  * A call for proposals of an event, with the settings of its template
  *
  * An active call is open during its period, without one until it is switched off, and closes when its event starts
- * at the latest. A call of a cancelled event is closed.
+ * at the latest. A call of a cancelled event is closed. An anonymous call hides who submits and speaks along until it
+ * is revealed, once the jury is done.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -53,6 +54,7 @@ final readonly class Call
      * @param boolean                $remote       Whether workshops may offer remote participation
      * @param integer                $jury         Uid of the group of the jury, or 0
      * @param boolean                $cancelled    Whether the event is cancelled
+     * @param DateTimeImmutable|null $revealed     When the people of an anonymous call were revealed; null before
      */
     public function __construct(
         public int $uid,
@@ -71,6 +73,7 @@ final readonly class Call
         public bool $remote,
         public int $jury,
         public bool $cancelled = false,
+        public ?DateTimeImmutable $revealed = null,
     ) {}
 
     /**
@@ -138,6 +141,16 @@ final readonly class Call
     public function isAnonymous(): bool
     {
         return $this->selection === CallSelection::Anonymous;
+    }
+
+    /**
+     * Whether the call hides who submits and speaks along: anonymous and not yet revealed
+     *
+     * @return boolean
+     */
+    public function conceals(): bool
+    {
+        return $this->isAnonymous() && !$this->revealed instanceof DateTimeImmutable;
     }
 
     /**

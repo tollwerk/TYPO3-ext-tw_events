@@ -174,6 +174,9 @@ final class SpeakerInvitationsTest extends FunctionalTestCase
      * @throws ContainerExceptionInterface If a service is missing
      * @throws DBALException If the invitation cannot be read or written
      * @throws InvalidArgumentException If the address of the request is invalid
+     * @throws CipherException If a secret invitation cannot be encrypted again
+     * @throws LogicException If a hash cannot be made
+     * @throws SodiumException If the key of the invitations cannot be derived
      */
     private function answer(Invitation $invitation, int $person): string
     {

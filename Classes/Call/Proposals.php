@@ -100,8 +100,8 @@ final readonly class Proposals
             $proposal = (int) $connection->lastInsertId();
             $this->connectionPool->getConnectionForTable(self::PEOPLE)->insert(self::PEOPLE, [
                 'proposal' => $proposal,
-                'person' => $call->isAnonymous() ? 0 : $person,
-                'identity' => $call->isAnonymous() ? $this->identities->encrypt($person, $proposal) : '',
+                'person' => $call->conceals() ? 0 : $person,
+                'identity' => $call->conceals() ? $this->identities->encrypt($person, $proposal) : '',
                 'lookup' => $this->identities->lookup($person),
                 'role' => ProposalRole::Submitter->value,
                 'crdate' => $now->getTimestamp(),
@@ -194,6 +194,67 @@ final readonly class Proposals
     }
 
     /**
+     * Reveal who submitted the proposals of an anonymous call and speaks along, and mark the call as revealed
+     *
+     * Each person is decrypted and stored in the clear; a person that cannot be decrypted, such as after the key was
+     * lost, stays encrypted. The call is revealed all the same, so that new rows are stored in the clear.
+     *
+     * @param Call              $call Anonymous call
+     * @param DateTimeImmutable $now  Time
+     *
+     * @return array{revealed: integer, lost: integer} How many people were revealed, and how many could not be
+     *     decrypted
+     *
+     * @throws DBALException If they cannot be read or written
+     */
+    public function reveal(Call $call, DateTimeImmutable $now): array
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::PEOPLE);
+
+        return $connection->transactional(function () use ($connection, $call, $now): array {
+            $query = $connection->createQueryBuilder();
+            $query->getRestrictions()->removeAll();
+            $rows = $query->select('people.uid', 'people.proposal', 'people.identity')
+                ->from(self::PEOPLE, 'people')
+                ->join('people', self::TABLE, 'proposals', 'proposals.uid = people.proposal')
+                ->where(
+                    $query->expr()->eq(
+                        'proposals.call_uid',
+                        $query->createNamedParameter($call->uid, Connection::PARAM_INT),
+                    ),
+                    $query->expr()->neq('people.identity', $query->createNamedParameter('')),
+                )
+                ->executeQuery()
+                ->fetchAllAssociative();
+            $revealed = 0;
+            foreach ($rows as $row) {
+                $person = $this->identities->decrypt(
+                    $this->text($row['identity'] ?? null),
+                    $this->int($row['proposal'] ?? null),
+                );
+                if ($person === null) {
+                    continue;
+                }
+
+                $connection->update(
+                    self::PEOPLE,
+                    ['person' => $person, 'identity' => ''],
+                    ['uid' => $this->int($row['uid'] ?? null)],
+                );
+                ++$revealed;
+            }
+
+            $connection->update(
+                'tx_twevents_call',
+                ['revealed' => $now->getTimestamp()],
+                ['uid' => $call->uid],
+            );
+
+            return ['revealed' => $revealed, 'lost' => \count($rows) - $revealed];
+        });
+    }
+
+    /**
      * A proposal as the editors see it, without the role of a person
      *
      * @param integer $uid Uid of the proposal
@@ -260,8 +321,8 @@ final readonly class Proposals
     {
         $this->connectionPool->getConnectionForTable(self::PEOPLE)->insert(self::PEOPLE, [
             'proposal' => $proposal,
-            'person' => $call->isAnonymous() ? 0 : $person,
-            'identity' => $call->isAnonymous() ? $this->identities->encrypt($person, $proposal) : '',
+            'person' => $call->conceals() ? 0 : $person,
+            'identity' => $call->conceals() ? $this->identities->encrypt($person, $proposal) : '',
             'lookup' => $this->identities->lookup($person),
             'role' => ProposalRole::Speaker->value,
             'crdate' => $now->getTimestamp(),

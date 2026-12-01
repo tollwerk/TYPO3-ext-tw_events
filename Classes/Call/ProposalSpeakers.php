@@ -175,7 +175,7 @@ final readonly class ProposalSpeakers
                     $address,
                     (string) $proposal,
                     $inviter,
-                    $call->isAnonymous(),
+                    $call->conceals(),
                 );
             } catch (Throwable $exception) {
                 $this->logger->error('An invitation to speak along could not be sent', [

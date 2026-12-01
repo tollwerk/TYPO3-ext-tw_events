@@ -49,9 +49,9 @@ final readonly class Calls
      */
     private const array COLUMNS = [
         'calls.uid', 'calls.event', 'calls.template', 'calls.active', 'calls.start', 'calls.end', 'calls.remote',
-        'calls.jury', 'templates.slug', 'templates.kind', 'templates.selection', 'templates.durations',
-        'templates.response_days', 'events.pid', 'events.start AS event_start', 'events.timezone',
-        'events.status AS event_status',
+        'calls.jury', 'calls.revealed', 'templates.slug', 'templates.kind', 'templates.selection',
+        'templates.durations', 'templates.response_days', 'events.pid', 'events.start AS event_start',
+        'events.timezone', 'events.status AS event_status',
     ];
 
     /**
@@ -189,6 +189,9 @@ final readonly class Calls
             $this->int($row['remote'] ?? null) === 1,
             $this->int($row['jury'] ?? null),
             $this->text($row['event_status'] ?? null) === Event::STATUS_CANCELLED,
+            $this->int($row['revealed'] ?? null) > 0
+                ? new DateTimeImmutable()->setTimestamp($this->int($row['revealed'] ?? null))
+                : null,
         );
     }
 

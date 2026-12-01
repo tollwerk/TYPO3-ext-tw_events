@@ -186,7 +186,7 @@ final readonly class ProposalMails
             $event,
         ), [
             ...$variables,
-            'submitter' => $call->isAnonymous() ? '' : $name,
+            'submitter' => $call->conceals() ? '' : $name,
             'facts' => $this->facts($labels, $call, $data, true),
         ]);
     }

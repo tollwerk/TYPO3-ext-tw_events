@@ -28,8 +28,8 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
  * Proposals in a folder, grouped by their call, as the backend lists them
  *
  * Every proposal lies in the folder of its event. The list names the person who submitted it and the further
- * speakers only in an open call; in an anonymous call, the backend has no key to the identities and shows none. Times
- * are in the time zone of the event.
+ * speakers in an open call, and in an anonymous call once it is revealed; before, the backend has no key to the
+ * identities and shows none. Times are in the time zone of the event.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -77,7 +77,7 @@ final readonly class ProposalRows
         $speakers = $this->speakers($rows);
         $people = array_merge(...array_values($speakers));
         foreach ($rows as $row) {
-            if ($this->text($row['selection'] ?? null) === CallSelection::Anonymous->value) {
+            if ($this->conceals($row)) {
                 continue;
             }
 
@@ -88,7 +88,7 @@ final readonly class ProposalRows
         $calls = [];
         foreach ($rows as $row) {
             $call = $this->int($row['call_uid'] ?? null);
-            $anonymous = $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value;
+            $anonymous = $this->conceals($row);
             $calls[$call] ??= [
                 'call' => $call,
                 'event' => $this->text($row['event_title'] ?? null),
@@ -143,6 +143,7 @@ final readonly class ProposalRows
                 'events.timezone',
                 'templates.title AS template_title',
                 'templates.selection',
+                'calls.revealed',
                 'people.person',
             )
             ->from('tx_twevents_proposal', 'proposals')
@@ -180,7 +181,7 @@ final readonly class ProposalRows
     {
         $proposals = [];
         foreach ($rows as $row) {
-            if ($this->text($row['selection'] ?? null) === CallSelection::Anonymous->value) {
+            if ($this->conceals($row)) {
                 continue;
             }
 
@@ -244,6 +245,19 @@ final readonly class ProposalRows
         }
 
         return $names;
+    }
+
+    /**
+     * Whether the call of a proposal still hides its people: anonymous and not yet revealed
+     *
+     * @param array<string, mixed> $row Proposal with its call
+     *
+     * @return boolean
+     */
+    private function conceals(array $row): bool
+    {
+        return $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value
+            && $this->int($row['revealed'] ?? null) === 0;
     }
 
     /**

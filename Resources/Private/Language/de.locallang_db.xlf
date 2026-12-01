@@ -171,6 +171,14 @@
                 <source>People who propose a workshop then choose whether participants can only attend in person or also remotely.</source>
                 <target state="translated">Wer einen Workshop vorschlägt, wählt dann, ob die Teilnahme nur vor Ort oder auch remote möglich ist.</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.revealed" resname="tx_twevents_call.revealed">
+                <source>Revealed</source>
+                <target state="translated">Aufgedeckt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.revealed.description" resname="tx_twevents_call.revealed.description">
+                <source>When the people of this anonymous call were revealed, once the jury was done. Before, the proposals name nobody.</source>
+                <target state="translated">Wann die Personen dieses anonymen Calls aufgedeckt wurden, nach dem Abschluss der Jury. Vorher nennen die Beitragsvorschläge niemanden.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
                 <source>Start</source>
                 <target state="translated">Beginn</target>
