@@ -16,10 +16,12 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Tests\Functional;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
 use SodiumException;
+use Tollwerk\TwEvents\Backend\ProposalRows;
 use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
 use Tollwerk\TwEvents\Call\Proposal;
@@ -272,6 +274,50 @@ final class ProposalsTest extends FunctionalTestCase
         $open = $proposals->find($uid, 42);
         self::assertNotNull($open);
         self::assertTrue($open->isEditable($meetup, new DateTimeImmutable('2099-12-01 12:00:00')));
+    }
+
+    /**
+     * The backend lists the proposals in a folder by call, the newest event first, and names people only in open
+     * calls, at the time of the event
+     *
+     * @return void
+     *
+     * @throws CipherException If the person cannot be encrypted
+     * @throws ContainerExceptionInterface If the services are not available
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    public function testTheBackendListsProposalsByCall(): void
+    {
+        $calls = $this->get(Calls::class);
+        $proposals = $this->get(Proposals::class);
+        $now = new DateTimeImmutable('2026-12-01 12:00:00', new DateTimeZone('UTC'));
+        $presentations = $calls->find(1);
+        $workshops = $calls->find(2);
+        $meetup = $calls->find(3);
+        self::assertInstanceOf(Call::class, $presentations);
+        self::assertInstanceOf(Call::class, $workshops);
+        self::assertInstanceOf(Call::class, $meetup);
+        $proposals->submit($meetup, 43, new ProposalData('Meetup talk', '', '', 20), $now);
+        $proposals->submit($presentations, 42, new ProposalData('Talk', '', ''), $now);
+        $proposals->submit($workshops, 42, new ProposalData('Workshop', '', '', 360), $now);
+
+        $rows = $this->get(ProposalRows::class)->onPage(2);
+        self::assertSame([1, 2, 3], array_column($rows, 'call'));
+        self::assertSame(['Summit', 'Summit', 'Meetup'], array_column($rows, 'event'));
+        $summit = $rows[0] ?? null;
+        $workshop = $rows[1]['proposals'][0] ?? null;
+        $meetup = $rows[2] ?? null;
+        self::assertTrue($summit['anonymous'] ?? null);
+        self::assertSame(0, $summit['proposals'][0]['person'] ?? null);
+        self::assertSame('', $summit['proposals'][0]['name'] ?? null);
+        self::assertSame('Ada Lovelace', $workshop['name'] ?? null);
+        self::assertSame(360, $workshop['duration'] ?? null);
+        self::assertSame('Grace Hopper', $meetup['proposals'][0]['name'] ?? null);
+        self::assertSame('Call for Presentations (Meetup)', $meetup['template'] ?? null);
+        $submitted = $meetup['proposals'][0]['submitted'] ?? null;
+        self::assertSame('2026-12-01 13:00', $submitted?->format('Y-m-d H:i'));
+        self::assertSame([], $this->get(ProposalRows::class)->onPage(1));
     }
 
     /**

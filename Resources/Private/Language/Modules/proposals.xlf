@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/Modules/proposals.xlf" product-name="tw_events">
+        <header/>
+        <body>
+            <trans-unit id="title" resname="title">
+                <source>Proposals</source>
+            </trans-unit>
+            <trans-unit id="short_description" resname="short_description">
+                <source>Proposals of the calls</source>
+            </trans-unit>
+            <trans-unit id="description" resname="description">
+                <source>Lists the proposals in the folder of an event, by call, with a link to each record.</source>
+            </trans-unit>
+            <trans-unit id="heading" resname="heading">
+                <source>Proposals</source>
+            </trans-unit>
+            <trans-unit id="choose" resname="choose">
+                <source>Choose the folder of an event in the page tree to see its proposals.</source>
+            </trans-unit>
+            <trans-unit id="denied" resname="denied">
+                <source>You may not see the proposals in this folder.</source>
+            </trans-unit>
+            <trans-unit id="empty" resname="empty">
+                <source>This folder holds no proposals.</source>
+            </trans-unit>
+            <trans-unit id="anonymous" resname="anonymous">
+                <source>Anonymous: the list names no people.</source>
+            </trans-unit>
+            <trans-unit id="call.none" resname="call.none">
+                <source>Without a call</source>
+            </trans-unit>
+            <trans-unit id="column.title" resname="column.title">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="column.status" resname="column.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="column.duration" resname="column.duration">
+                <source>Duration</source>
+            </trans-unit>
+            <trans-unit id="column.person" resname="column.person">
+                <source>Person</source>
+            </trans-unit>
+            <trans-unit id="column.submitted" resname="column.submitted">
+                <source>Submitted</source>
+            </trans-unit>
+            <trans-unit id="duration" resname="duration">
+                <source>%s min</source>
+            </trans-unit>
+            <trans-unit id="person.anonymous" resname="person.anonymous">
+                <source>anonymous</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

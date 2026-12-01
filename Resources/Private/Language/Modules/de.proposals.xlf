@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/Modules/proposals.xlf" product-name="tw_events">
+        <header/>
+        <body>
+            <trans-unit id="title" resname="title">
+                <source>Proposals</source>
+                <target state="translated">Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="short_description" resname="short_description">
+                <source>Proposals of the calls</source>
+                <target state="translated">Beitragsvorschläge der Calls</target>
+            </trans-unit>
+            <trans-unit id="description" resname="description">
+                <source>Lists the proposals in the folder of an event, by call, with a link to each record.</source>
+                <target state="translated">Listet die Beitragsvorschläge im Ordner einer Veranstaltung nach Call, mit einem Link zu jedem Datensatz.</target>
+            </trans-unit>
+            <trans-unit id="heading" resname="heading">
+                <source>Proposals</source>
+                <target state="translated">Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="choose" resname="choose">
+                <source>Choose the folder of an event in the page tree to see its proposals.</source>
+                <target state="translated">Wählen Sie im Seitenbaum den Ordner einer Veranstaltung, um seine Beitragsvorschläge zu sehen.</target>
+            </trans-unit>
+            <trans-unit id="denied" resname="denied">
+                <source>You may not see the proposals in this folder.</source>
+                <target state="translated">Sie dürfen die Beitragsvorschläge in diesem Ordner nicht sehen.</target>
+            </trans-unit>
+            <trans-unit id="empty" resname="empty">
+                <source>This folder holds no proposals.</source>
+                <target state="translated">Dieser Ordner enthält keine Beitragsvorschläge.</target>
+            </trans-unit>
+            <trans-unit id="anonymous" resname="anonymous">
+                <source>Anonymous: the list names no people.</source>
+                <target state="translated">Anonym: Die Liste nennt keine Personen.</target>
+            </trans-unit>
+            <trans-unit id="call.none" resname="call.none">
+                <source>Without a call</source>
+                <target state="translated">Ohne Call</target>
+            </trans-unit>
+            <trans-unit id="column.title" resname="column.title">
+                <source>Title</source>
+                <target state="translated">Titel</target>
+            </trans-unit>
+            <trans-unit id="column.status" resname="column.status">
+                <source>Status</source>
+                <target state="translated">Status</target>
+            </trans-unit>
+            <trans-unit id="column.duration" resname="column.duration">
+                <source>Duration</source>
+                <target state="translated">Dauer</target>
+            </trans-unit>
+            <trans-unit id="column.person" resname="column.person">
+                <source>Person</source>
+                <target state="translated">Person</target>
+            </trans-unit>
+            <trans-unit id="column.submitted" resname="column.submitted">
+                <source>Submitted</source>
+                <target state="translated">Eingereicht</target>
+            </trans-unit>
+            <trans-unit id="duration" resname="duration">
+                <source>%s min</source>
+                <target state="translated">%s Min.</target>
+            </trans-unit>
+            <trans-unit id="person.anonymous" resname="person.anonymous">
+                <source>anonymous</source>
+                <target state="translated">anonym</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

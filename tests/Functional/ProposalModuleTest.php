@@ -1,0 +1,217 @@
+<?php
+
+/**
+ * The backend module lists the proposals in a folder
+ *
+ * @category  Tollwerk
+ * @package   Tollwerk\TwEvents
+ * @author    Joschi Kuphal <joschi@tollwerk.de>
+ * @copyright 2026 tollwerk GmbH
+ * @license   https://spdx.org/licenses/GPL-2.0-or-later.html GPL-2.0-or-later
+ * @link      https://code.tollwerk.net/tollwerk/typo3/extensions/tw-events
+ */
+
+declare(strict_types=1);
+
+namespace Tollwerk\TwEvents\Tests\Functional;
+
+use DateTimeImmutable;
+use Doctrine\DBAL\Exception as DBALException;
+use Dom\HTMLDocument;
+use InvalidArgumentException;
+use Override;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use SodiumException;
+use Tollwerk\TwEvents\Call\Call;
+use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\ProposalData;
+use Tollwerk\TwEvents\Call\Proposals;
+use Tollwerk\TwEvents\Controller\ProposalModuleController;
+use TYPO3\CMS\Backend\Module\ModuleProvider;
+use TYPO3\CMS\Backend\Routing\Exception\RouteNotFoundException;
+use TYPO3\CMS\Backend\Routing\Router;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+
+/**
+ * The backend module lists the proposals in a folder
+ *
+ * @category  Tollwerk
+ * @package   Tollwerk\TwEvents
+ * @author    Joschi Kuphal <joschi@tollwerk.de>
+ * @copyright 2026 tollwerk GmbH
+ * @license   https://spdx.org/licenses/GPL-2.0-or-later.html GPL-2.0-or-later
+ * @link      https://code.tollwerk.net/tollwerk/typo3/extensions/tw-events
+ */
+final class ProposalModuleTest extends FunctionalTestCase
+{
+    /**
+     * Extensions of the core to load
+     *
+     * @var array<non-empty-string>
+     */
+    #[Override]
+    protected array $coreExtensionsToLoad = ['filemetadata', 'felogin', 'rte_ckeditor'];
+
+    /**
+     * Extensions to load
+     *
+     * @var array<non-empty-string>
+     */
+    #[Override]
+    protected array $testExtensionsToLoad = [
+        'tollwerk/tw-base',
+        'tollwerk/tw-fields',
+        'tollwerk/tw-antibot',
+        'tollwerk/tw-accounts',
+        'tollwerk/tw-events',
+    ];
+
+    /**
+     * Import the calls, a proposal in each, and the backend users
+     *
+     * @return void
+     *
+     * @throws CipherException If the person cannot be encrypted
+     * @throws ContainerExceptionInterface If the services are not available
+     * @throws DBALException If the proposals cannot be written
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/Proposals.csv');
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/BackendUsers.csv');
+        $now = new DateTimeImmutable('2026-12-01 12:00:00');
+        $proposals = $this->get(Proposals::class);
+        foreach ([1 => 'Anonymous talk', 2 => 'Workshop', 3 => 'Meetup talk'] as $uid => $title) {
+            $call = $this->get(Calls::class)->find($uid);
+            self::assertInstanceOf(Call::class, $call);
+            $proposals->submit($call, 42, new ProposalData($title, '', '', $uid === 3 ? 20 : 0), $now);
+        }
+    }
+
+    /**
+     * Forget the request of the backend, which later tests in the same process would otherwise take for theirs
+     *
+     * @return void
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['TYPO3_REQUEST'], $GLOBALS['LANG']);
+        parent::tearDown();
+    }
+
+    /**
+     * The module lists the proposals of the chosen folder by call, links each record, and names people only in open
+     * calls
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the form of a record has no route
+     */
+    public function testTheModuleListsProposalsByCall(): void
+    {
+        $page = $this->page(1, 2);
+        $headings = [];
+        foreach ($page->querySelectorAll('h2') as $heading) {
+            $headings[] = trim((string) $heading->textContent);
+        }
+
+        self::assertSame([
+            'Summit: Call for Presentations (Summit)',
+            'Summit: Call for Workshops (Summit)',
+            'Meetup: Call for Presentations (Meetup)',
+        ], $headings);
+        $anonymous = (string) $page->querySelector('#call-1')?->parentElement?->textContent;
+        self::assertStringContainsString('Anonymous talk', $anonymous);
+        self::assertStringContainsString('anonymous', $anonymous);
+        self::assertStringNotContainsString('Ada', $anonymous);
+        $workshop = $page->querySelector('#call-2')?->parentElement;
+        self::assertStringContainsString('Ada Lovelace', (string) $workshop?->textContent);
+        $link = (string) $workshop?->querySelector('th a')?->getAttribute('href');
+        self::assertStringContainsString('tx_twevents_proposal', $link);
+        $meetup = (string) $page->querySelector('#call-3')?->parentElement?->textContent;
+        self::assertStringContainsString('20 min', $meetup);
+    }
+
+    /**
+     * Without a folder, the module asks for one; without access to it, it lists nothing
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the form of a record has no route
+     */
+    public function testTheModuleNeedsAFolderAndAccess(): void
+    {
+        self::assertStringContainsString('Choose the folder', (string) $this->page(1, 0)->body?->textContent);
+        self::assertTrue($this->get(ModuleProvider::class)->accessGranted(
+            ProposalModuleController::MODULE,
+            $this->setUpBackendUser(2),
+        ));
+        $denied = $this->page(2, 2);
+        self::assertStringContainsString('You may not see', (string) $denied->body?->textContent);
+        self::assertStringNotContainsString('Workshop', (string) $denied->body?->textContent);
+    }
+
+    /**
+     * The module as a backend user sees it
+     *
+     * @param integer $user Uid of the user
+     * @param integer $id   Uid of the chosen page
+     *
+     * @return HTMLDocument
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the form of a record has no route
+     */
+    private function page(int $user, int $id): HTMLDocument
+    {
+        $html = (string) $this->get(ProposalModuleController::class)->index($this->request($user, $id))->getBody();
+
+        return HTMLDocument::createFromString($html, LIBXML_NOERROR);
+    }
+
+    /**
+     * A request to the module for a backend user
+     *
+     * @param integer $user Uid of the user
+     * @param integer $id   Uid of the chosen page
+     *
+     * @return ServerRequestInterface
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws InvalidArgumentException If the user is missing
+     */
+    private function request(int $user, int $id): ServerRequestInterface
+    {
+        $backendUser = $this->setUpBackendUser($user);
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($backendUser);
+        $module = ProposalModuleController::MODULE;
+        $request = new ServerRequest('https://localhost/typo3/module/content/proposals?id=' . $id, 'GET')
+            ->withQueryParams(['id' => (string) $id])
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE)
+            ->withAttribute('route', $this->get(Router::class)->getRoute($module));
+        $request = $request
+            ->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request))
+            ->withAttribute('module', $this->get(ModuleProvider::class)->getModule($module, $backendUser));
+        $GLOBALS['TYPO3_REQUEST'] = $request;
+
+        return $request;
+    }
+}
