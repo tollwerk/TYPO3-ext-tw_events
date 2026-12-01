@@ -77,7 +77,7 @@ final readonly class ProposalRows
         $speakers = $this->speakers($rows);
         $people = array_merge(...array_values($speakers));
         foreach ($rows as $row) {
-            if (!($this->text($row['selection'] ?? null) !== CallSelection::Anonymous->value)) {
+            if ($this->text($row['selection'] ?? null) === CallSelection::Anonymous->value) {
                 continue;
             }
 
