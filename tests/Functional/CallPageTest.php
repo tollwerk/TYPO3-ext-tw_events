@@ -18,6 +18,7 @@ namespace Tollwerk\TwEvents\Tests\Functional;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
+use Dom\Element;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
 use LogicException;
@@ -543,6 +544,63 @@ final class CallPageTest extends FunctionalTestCase
     }
 
     /**
+     * The account lists the own proposals with their call and status; the person who submitted a selected proposal
+     * confirms or declines it there. Once the event is over, neither the account nor the page of the call shows the
+     * proposals.
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testTheAccountListsOwnProposals(): void
+    {
+        $path = '/event/meetup/call-for-presentations';
+        $values = ['summary' => 'Labels.', 'description' => 'Why.', 'duration' => '30', 'consent' => '1'];
+        $this->send($path, ['title' => 'Forms', ...$values], 1);
+        $forms = $this->latest('uid');
+        self::assertIsInt($forms);
+        $call = $this->get(Calls::class)->find(3);
+        self::assertInstanceOf(Call::class, $call);
+        $proposal = $this->get(Proposals::class)->get($forms);
+        self::assertInstanceOf(Proposal::class, $proposal);
+        self::assertTrue($this->get(Selection::class)->select($call, $proposal, new DateTimeImmutable()));
+        $this->get(ConnectionPool::class)->getConnectionForTable('tt_content')->insert('tt_content', [
+            'pid' => 5,
+            'CType' => 'twaccounts_account',
+            'colPos' => 0,
+        ]);
+
+        $part = $this->page('/account', 1)->querySelector('section#account-proposals');
+        self::assertInstanceOf(Element::class, $part);
+        self::assertSame('Your proposals', trim((string) $part->querySelector('h2')?->textContent));
+        $link = $part->querySelector('.AccountProposal__call a');
+        self::assertInstanceOf(Element::class, $link);
+        self::assertSame('Call for Presentations of Meetup 2099', $link->textContent);
+        self::assertSame('http://localhost' . $path, $link->getAttribute('href'));
+        self::assertStringContainsString('Please confirm or decline until ', (string) $part->textContent);
+        self::assertNull($this->page('/account', 3)->querySelector('section#account-proposals'));
+
+        $question = $this->account(['decline' => (string) $forms], 1);
+        self::assertSame(200, $question->getStatusCode());
+        self::assertStringContainsString('“Forms”', (string) $question->getBody());
+        self::assertSame(ProposalStatus::Selected, $this->proposalStatus($forms));
+        $declined = $this->account(['decline' => (string) $forms, 'confirm' => '1'], 1);
+        self::assertSame(303, $declined->getStatusCode());
+        self::assertStringEndsWith('/account#account-proposals', $declined->getHeaderLine('Location'));
+        self::assertSame(ProposalStatus::Declined, $this->proposalStatus($forms));
+        $part = $this->page('/account', 1)->querySelector('section#account-proposals');
+        self::assertSame('declined', trim((string) $part?->querySelector('.AccountProposal__status')?->textContent));
+        self::assertNull($part?->querySelector('form'));
+
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event')
+            ->update('tx_twevents_event', ['over_at' => time() - 60], ['uid' => 2]);
+        self::assertNull($this->page('/account', 1)->querySelector('section#account-proposals'));
+        self::assertNull($this->page($path, 1)->querySelector('.Proposals__own'));
+    }
+
+    /**
      * A person invites further speakers with the proposal, but not themselves, withdraws an invitation and removes a
      * speaker who accepted; a further speaker sees the proposal, changes nothing and steps back; withdrawing the
      * proposal closes its open invitations
@@ -792,6 +850,27 @@ final class CallPageTest extends FunctionalTestCase
     {
         $body = ['tx_twevents_proposals' => $values];
         $request = new InternalRequest('http://localhost' . $path)
+            ->withMethod('POST')
+            ->withBody(new StreamFactory()->createStream(http_build_query($body)))
+            ->withParsedBody($body);
+
+        return $this->executeFrontendSubRequest($request, new InternalRequestContext()->withFrontendUserId($person));
+    }
+
+    /**
+     * Send a form of the own proposals on the account page as a person
+     *
+     * @param array<string, string> $values Values of the fields
+     * @param integer               $person Uid of the person
+     *
+     * @return ResponseInterface
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    private function account(array $values, int $person): ResponseInterface
+    {
+        $body = ['tx_twevents_account' => $values];
+        $request = new InternalRequest('http://localhost/account')
             ->withMethod('POST')
             ->withBody(new StreamFactory()->createStream(http_build_query($body)))
             ->withParsedBody($body);

@@ -142,11 +142,14 @@ final class JuryPageTest extends FunctionalTestCase
     }
 
     /**
-     * Visitors are asked to sign in, people without a jury learn so, and members find the calls of their jury
+     * Visitors are asked to sign in, people without a jury learn so, and members find the calls of their jury until
+     * the event is over
      *
      * @return void
      *
      * @throws InvalidArgumentException If the request is invalid
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the event cannot be changed
      */
     public function testThePageListsTheCallsOfTheJury(): void
     {
@@ -159,6 +162,13 @@ final class JuryPageTest extends FunctionalTestCase
         self::assertStringContainsString('tx_twevents_jury%5Bcall%5D=1', (string) $link?->getAttribute('href'));
         self::assertStringContainsString('(still open)', $this->text($page));
         self::assertStringContainsString('You are not part of a jury.', $this->text($this->page(self::CALL, 1)));
+
+        // Once the event is over, the jury is closed to its members and the call no longer links it
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event')
+            ->update('tx_twevents_event', ['over_at' => time() - 60], ['uid' => 1]);
+        self::assertNull($this->page('/jury', 3)->querySelector('.Jury__call a'));
+        self::assertNull($this->page(self::CALL, 3)->querySelector('form'));
+        self::assertNull($this->page('/event/summit/call-for-presentations', 3)->querySelector('.Proposals__jury'));
     }
 
     /**

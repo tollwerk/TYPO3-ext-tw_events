@@ -190,7 +190,8 @@ final class ProposalController extends ActionController
             $user->setAndSaveSessionData(self::DONE, null);
         }
 
-        $own = $this->proposals->ofPerson($uid, $call->uid);
+        // Once the event is over, the proposals stay in the database without being shown
+        $own = $call->isEventOver($now) ? [] : $this->proposals->ofPerson($uid, $call->uid);
         $this->view->assignMultiple([
             'prefix' => self::PREFIX,
             'person' => $person,
@@ -226,7 +227,7 @@ final class ProposalController extends ActionController
     {
         $site = $this->request->getAttribute('site');
         $page = $site instanceof Site ? $site->getSettings()->get('twEvents.pages.jury') : null;
-        if (!\is_int($page) || $page === 0) {
+        if (!\is_int($page) || $page === 0 || $call->isEventOver(LocalTime::now())) {
             return 0;
         }
 

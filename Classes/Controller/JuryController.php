@@ -141,7 +141,11 @@ final class JuryController extends ActionController
 
         $now = LocalTime::now();
         $groups = Jury::groups($this->context);
-        $calls = $this->calls->ofJury($groups);
+        // Once its event is over, a jury is closed to its members too
+        $calls = array_values(array_filter(
+            $this->calls->ofJury($groups),
+            static fn(Call $one): bool => !$one->isEventOver($now),
+        ));
         $uid = $this->uidArgument('call');
         $call = array_find($calls, static fn(Call $one): bool => $one->uid === $uid);
         if (!$call instanceof Call) {

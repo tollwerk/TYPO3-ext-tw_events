@@ -61,6 +61,7 @@ final readonly class Call
      * @param DateTimeImmutable|null $decided         When the jury was closed with its order; null before
      * @param DateTimeImmutable|null $selectionClosed When the editors closed the selection; null before
      * @param DateTimeZone|null      $zone            Time zone of the event; NULL for UTC
+     * @param DateTimeImmutable|null $eventOver       When the event is over; NULL if it has no start
      */
     public function __construct(
         public int $uid,
@@ -85,6 +86,7 @@ final readonly class Call
         public ?DateTimeImmutable $decided = null,
         public ?DateTimeImmutable $selectionClosed = null,
         public ?DateTimeZone $zone = null,
+        public ?DateTimeImmutable $eventOver = null,
     ) {}
 
     /**
@@ -180,6 +182,18 @@ final readonly class Call
             $this->phase($now) === 'closed' => JuryPhase::Rating,
             default => JuryPhase::Waiting,
         };
+    }
+
+    /**
+     * Whether the event is over: then its proposals and its jury are no longer shown to the people, only kept
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return boolean
+     */
+    public function isEventOver(DateTimeImmutable $now): bool
+    {
+        return $this->eventOver instanceof DateTimeImmutable && $now >= $this->eventOver;
     }
 
     /**

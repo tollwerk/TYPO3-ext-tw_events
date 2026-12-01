@@ -52,6 +52,7 @@ final readonly class Calls
         'calls.jury', 'calls.revealed', 'calls.lead', 'calls.meeting', 'calls.decided', 'calls.selection_closed',
         'templates.slug', 'templates.kind', 'templates.selection', 'templates.durations', 'templates.response_days',
         'events.pid', 'events.start AS event_start', 'events.timezone', 'events.status AS event_status',
+        'events.over_at',
     ];
 
     /**
@@ -229,6 +230,7 @@ final readonly class Calls
             $this->stamp($row['decided'] ?? null),
             $this->stamp($row['selection_closed'] ?? null),
             $zone,
+            $this->stamp($row['over_at'] ?? null),
         );
     }
 

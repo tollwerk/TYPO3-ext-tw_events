@@ -1,0 +1,46 @@
+<f:comment>
+    The own proposals of a person in a part of the account page, without JavaScript; the page gives the heading of the
+    second level
+    @param array items Own proposals, each with the proposal, its call, the title of its event, the address of the page of the call, whether the person confirms or declines it and until when
+    @param Tollwerk\TwEvents\Call\Proposal declining Selected proposal the person wants to decline
+    @param string done What just succeeded: "confirmed" or "declined"
+    @param string prefix Namespace of the fields
+    @param string here Address of the account page
+</f:comment>
+<div class="AccountProposals">
+    <f:if condition="{done}"><twc:form.notice variant="success"><p id="account-proposals-status"><f:translate domain="tw_events.messages" key="proposal.done.{done}" /></p></twc:form.notice></f:if>
+    <f:if condition="{declining}">
+        <twc:form.notice variant="warning">
+            <p id="account-proposals-decline"><f:translate domain="tw_events.messages" key="proposal.decline.question" arguments="{0: declining.data.title}" /></p>
+        </twc:form.notice>
+        <form method="post" action="{here}#account-proposals" class="AccountProposals__form" aria-labelledby="account-proposals-decline">
+            <input type="hidden" name="{prefix}[decline]" value="{declining.uid}">
+            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.decline.confirm')}" name="{prefix}[confirm]" value="1" />
+            <a class="AccountProposals__cancel" href="{here}#account-proposals"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
+        </form>
+    </f:if>
+    <f:if condition="{items}">
+        <f:then>
+            <ul class="AccountProposals__list">
+                <f:for each="{items}" as="item">
+                    <f:variable name="proposal" value="{item.proposal}" />
+                    <li class="AccountProposal">
+                        <strong class="AccountProposal__title">{proposal.data.title}</strong>
+                        <f:variable name="callName" value="{f:translate(domain: 'tw_events.messages', key: 'account.proposal.call', arguments: {0: '{f:translate(domain: \'tw_events.messages\', key: \'call.title.{item.call.kind.value}\')}', 1: item.event})}" />
+                        <span class="AccountProposal__call"><f:if condition="{item.link}"><f:then><a href="{item.link}">{callName}</a></f:then><f:else>{callName}</f:else></f:if></span>
+                        <span class="AccountProposal__status"><f:translate domain="tw_events.messages" key="proposal.status.{proposal.status.value}" /></span>
+                        <f:if condition="{proposal.role.value} == 'speaker'"><span class="AccountProposal__role"><f:translate domain="tw_events.messages" key="proposal.role.speaker" /></span></f:if>
+                        <f:if condition="{item.answerable}">
+                            <p class="AccountProposal__answer"><f:translate domain="tw_events.messages" key="proposal.answer.until" arguments="{0: '{events:format.date(date: item.until, format: \'date\')}, {events:format.date(date: item.until, format: \'time\')}'}" /></p>
+                            <form method="post" action="{here}#account-proposals" class="AccountProposal__actions">
+                                <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.confirm', arguments: {0: proposal.data.title})}" name="{prefix}[accept]" value="{proposal.uid}" />
+                                <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.decline', arguments: {0: proposal.data.title})}" variant="secondary" name="{prefix}[decline]" value="{proposal.uid}" />
+                            </form>
+                        </f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </f:then>
+        <f:else><p class="AccountProposals__empty"><f:translate domain="tw_events.messages" key="account.proposals.empty" /></p></f:else>
+    </f:if>
+</div>

@@ -3,6 +3,12 @@
     <file source-language="en" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/locallang.xlf" product-name="tw_events">
         <header/>
         <body>
+            <trans-unit id="account.proposal.call" resname="account.proposal.call">
+                <source>%1$s of %2$s</source>
+            </trans-unit>
+            <trans-unit id="account.proposals.empty" resname="account.proposals.empty">
+                <source>You have no proposals for upcoming events.</source>
+            </trans-unit>
             <trans-unit id="call.for" resname="call.for">
                 <source>for</source>
             </trans-unit>
