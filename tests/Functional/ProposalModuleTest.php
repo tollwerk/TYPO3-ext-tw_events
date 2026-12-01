@@ -17,10 +17,12 @@ namespace Tollwerk\TwEvents\Tests\Functional;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DBALException;
+use Dom\Element;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use SodiumException;
@@ -28,8 +30,10 @@ use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
 use Tollwerk\TwEvents\Call\Jury;
 use Tollwerk\TwEvents\Call\JuryMeeting;
+use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\Proposals;
+use Tollwerk\TwEvents\Call\ProposalStatus;
 use Tollwerk\TwEvents\Call\Rating;
 use Tollwerk\TwEvents\Controller\ProposalModuleController;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
@@ -38,6 +42,7 @@ use TYPO3\CMS\Backend\Routing\Router;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Exception;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
@@ -206,11 +211,56 @@ final class ProposalModuleTest extends FunctionalTestCase
             $rows[] = [
                 trim((string) $cells->item(0)?->textContent),
                 trim((string) $row->querySelector('th')?->textContent),
-                trim((string) $cells->item($cells->length - 1)?->textContent),
+                trim((string) $cells->item(5)?->textContent),
             ];
         }
 
         self::assertSame([['1', 'Second talk', '9.0'], ['2', 'Anonymous talk', '7.0']], $rows);
+        $buttons = $section?->querySelectorAll('tbody tr:first-child button') ?? [];
+        self::assertSame(['select', 'skip'], array_map(
+            static fn(Element $button): ?string => $button->getAttribute('value'),
+            iterator_to_array($buttons),
+        ), 'Once the jury is closed, the editors select or pass over');
+    }
+
+    /**
+     * Editors select and turn down the proposals of open calls in the module, and wait for the jury of an anonymous
+     * call; users who may not change the proposals decide nothing
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the form of a record has no route
+     * @throws Exception If a message cannot be queued
+     */
+    public function testEditorsDecideInTheModule(): void
+    {
+        $page = $this->page(1, 2);
+        self::assertNull($page->querySelector('#call-1')?->parentElement?->querySelector('button'), 'The jury decides');
+        $workshop = $page->querySelector('#call-2')?->parentElement;
+        $buttons = [];
+        foreach ($workshop?->querySelectorAll('tbody button') ?? [] as $button) {
+            $buttons[] = $button->getAttribute('value');
+        }
+
+        self::assertSame(['select', 'reject'], $buttons);
+        self::assertStringContainsString('once the call is closed', (string) $workshop?->textContent);
+        $uid = (int) $workshop?->querySelector('input[name="proposal"]')?->getAttribute('value');
+
+        $denied = $this->decide(2, ['call' => '2', 'proposal' => (string) $uid, 'decision' => 'select']);
+        self::assertSame(303, $denied->getStatusCode());
+        $proposals = $this->get(Proposals::class);
+        self::assertSame(ProposalStatus::Submitted, $proposals->get($uid)?->status);
+        $this->decide(1, ['call' => '2', 'proposal' => (string) $uid, 'decision' => 'select']);
+        $selected = $proposals->get($uid);
+        self::assertInstanceOf(Proposal::class, $selected);
+        self::assertSame(ProposalStatus::Selected, $selected->status);
+        $workshop = $this->page(1, 2)->querySelector('#call-2')?->parentElement;
+        self::assertStringContainsString('Selected', (string) $workshop?->textContent);
+        self::assertStringContainsString('until ', (string) $workshop?->textContent);
+        self::assertNull($workshop?->querySelector('tbody button'), 'Nothing is decided twice');
     }
 
     /**
@@ -253,6 +303,27 @@ final class ProposalModuleTest extends FunctionalTestCase
         $html = (string) $this->get(ProposalModuleController::class)->index($this->request($user, $id))->getBody();
 
         return HTMLDocument::createFromString($html, LIBXML_NOERROR);
+    }
+
+    /**
+     * Send a decision to the module as a backend user
+     *
+     * @param integer               $user Uid of the user
+     * @param array<string, string> $body Decision
+     *
+     * @return ResponseInterface
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws InvalidArgumentException If the user is missing
+     * @throws RouteNotFoundException If the route of the module is missing
+     * @throws Exception If the message cannot be queued
+     */
+    private function decide(int $user, array $body): ResponseInterface
+    {
+        $request = $this->request($user, 2)->withMethod('POST')->withParsedBody($body);
+
+        return $this->get(ProposalModuleController::class)->decide($request);
     }
 
     /**

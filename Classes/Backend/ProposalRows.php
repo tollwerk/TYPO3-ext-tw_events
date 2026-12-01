@@ -71,7 +71,8 @@ final readonly class ProposalRows
      *         speakers: list<array{person: integer, name: string}>,
      *         submitted: DateTimeImmutable,
      *         rank: integer,
-     *         mean: float|null
+     *         mean: float|null,
+     *         until: DateTimeImmutable|null
      *     }>
      * }>
      *
@@ -123,6 +124,11 @@ final readonly class ProposalRows
                     ->setTimezone(LocalTime::zone($this->text($row['timezone'] ?? null))),
                 'rank' => $this->isDecided($row) ? $this->int($row['jury_rank'] ?? null) : 0,
                 'mean' => $means[$uid] ?? null,
+                'until' => $this->int($row['respond_until'] ?? null) > 0
+                    ? new DateTimeImmutable()
+                        ->setTimestamp($this->int($row['respond_until'] ?? null))
+                        ->setTimezone(LocalTime::zone($this->text($row['timezone'] ?? null)))
+                    : null,
             ];
         }
 
@@ -159,6 +165,7 @@ final readonly class ProposalRows
                 'proposals.crdate',
                 'proposals.call_uid',
                 'proposals.jury_rank',
+                'proposals.respond_until',
                 'events.title AS event_title',
                 'events.timezone',
                 'templates.title AS template_title',

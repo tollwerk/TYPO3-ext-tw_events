@@ -28,6 +28,10 @@ return [
             '_default' => [
                 'target' => ProposalModuleController::class . '::index',
             ],
+            'decide' => [
+                'target' => ProposalModuleController::class . '::decide',
+                'methods' => ['POST'],
+            ],
         ],
     ],
 ];

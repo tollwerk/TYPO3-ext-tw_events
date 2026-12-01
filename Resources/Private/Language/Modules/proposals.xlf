@@ -6,6 +6,9 @@
             <trans-unit id="title" resname="title">
                 <source>Proposals</source>
             </trans-unit>
+            <trans-unit id="until" resname="until">
+                <source>until %s</source>
+            </trans-unit>
             <trans-unit id="short_description" resname="short_description">
                 <source>Proposals of the calls</source>
             </trans-unit>
@@ -18,11 +21,44 @@
             <trans-unit id="choose" resname="choose">
                 <source>Choose the folder of an event in the page tree to see its proposals.</source>
             </trans-unit>
+            <trans-unit id="close" resname="close">
+                <source>Close selection</source>
+            </trans-unit>
+            <trans-unit id="close.content" resname="close.content">
+                <source>All proposals that are still submitted are not selected, and their people get a mail now. This cannot be undone.</source>
+            </trans-unit>
+            <trans-unit id="close.title" resname="close.title">
+                <source>Close the selection?</source>
+            </trans-unit>
+            <trans-unit id="close.waiting" resname="close.waiting">
+                <source>You can close the selection once the call is closed and no deadline runs.</source>
+            </trans-unit>
+            <trans-unit id="closed" resname="closed">
+                <source>The selection was closed on %s.</source>
+            </trans-unit>
+            <trans-unit id="column.decision" resname="column.decision">
+                <source>Decision</source>
+            </trans-unit>
             <trans-unit id="denied" resname="denied">
                 <source>You may not see the proposals in this folder.</source>
             </trans-unit>
             <trans-unit id="empty" resname="empty">
                 <source>This folder holds no proposals.</source>
+            </trans-unit>
+            <trans-unit id="flash.close" resname="flash.close">
+                <source>The selection is closed; %s proposals are not selected.</source>
+            </trans-unit>
+            <trans-unit id="flash.failed" resname="flash.failed">
+                <source>That did not work; perhaps someone else decided meanwhile. Please check the list.</source>
+            </trans-unit>
+            <trans-unit id="flash.reject" resname="flash.reject">
+                <source>“%s” is turned down; its people got a mail.</source>
+            </trans-unit>
+            <trans-unit id="flash.select" resname="flash.select">
+                <source>“%s” is selected; its people got a mail.</source>
+            </trans-unit>
+            <trans-unit id="flash.skip" resname="flash.skip">
+                <source>“%s” is passed over.</source>
             </trans-unit>
             <trans-unit id="anonymous" resname="anonymous">
                 <source>Anonymous: the list names no people.</source>
@@ -30,14 +66,47 @@
             <trans-unit id="call.none" resname="call.none">
                 <source>Without a call</source>
             </trans-unit>
+            <trans-unit id="cancel" resname="cancel">
+                <source>Cancel</source>
+            </trans-unit>
             <trans-unit id="column.title" resname="column.title">
                 <source>Title</source>
             </trans-unit>
             <trans-unit id="decided" resname="decided">
                 <source>The jury is closed: the list follows its order.</source>
             </trans-unit>
+            <trans-unit id="deciding" resname="deciding">
+                <source>Select the proposals in order. Whoever does not confirm in time hears that it is too late; then select the next one.</source>
+            </trans-unit>
             <trans-unit id="decimal" resname="decimal">
                 <source>.</source>
+            </trans-unit>
+            <trans-unit id="decision.reject" resname="decision.reject">
+                <source>Turn down</source>
+            </trans-unit>
+            <trans-unit id="decision.reject.content" resname="decision.reject.content">
+                <source>The people of the proposal get a mail now that it is not accepted.</source>
+            </trans-unit>
+            <trans-unit id="decision.reject.title" resname="decision.reject.title">
+                <source>Turn down “%s”?</source>
+            </trans-unit>
+            <trans-unit id="decision.select" resname="decision.select">
+                <source>Select</source>
+            </trans-unit>
+            <trans-unit id="decision.select.content" resname="decision.select.content">
+                <source>The people of the proposal get a mail now, and the person who submitted it confirms or declines until the deadline.</source>
+            </trans-unit>
+            <trans-unit id="decision.select.title" resname="decision.select.title">
+                <source>Select “%s”?</source>
+            </trans-unit>
+            <trans-unit id="decision.skip" resname="decision.skip">
+                <source>Pass over</source>
+            </trans-unit>
+            <trans-unit id="decision.skip.content" resname="decision.skip.content">
+                <source>Nobody gets a mail now; the people hear of it once the selection is closed.</source>
+            </trans-unit>
+            <trans-unit id="decision.skip.title" resname="decision.skip.title">
+                <source>Pass over “%s”?</source>
             </trans-unit>
             <trans-unit id="column.status" resname="column.status">
                 <source>Status</source>
