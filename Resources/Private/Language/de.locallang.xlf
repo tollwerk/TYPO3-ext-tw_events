@@ -93,6 +93,306 @@
                 <source>Speaking along in “%1$s”, %2$s of %3$s</source>
                 <target state="translated">Mitwirkung an „%1$s“, %2$s von %3$s</target>
             </trans-unit>
+            <trans-unit id="jury.axis.legend" resname="jury.axis.legend">
+                <source>Placement between %1$s (1) and %2$s (10)</source>
+                <target state="translated">Einordnung zwischen %1$s (1) und %2$s (10)</target>
+            </trans-unit>
+            <trans-unit id="jury.axis.mean" resname="jury.axis.mean">
+                <source>%1$s–%2$s</source>
+                <target state="translated">%1$s–%2$s</target>
+            </trans-unit>
+            <trans-unit id="jury.axis.x.from" resname="jury.axis.x.from">
+                <source>Left</source>
+                <target state="translated">Links</target>
+            </trans-unit>
+            <trans-unit id="jury.axis.x.to" resname="jury.axis.x.to">
+                <source>Right</source>
+                <target state="translated">Rechts</target>
+            </trans-unit>
+            <trans-unit id="jury.axis.y.from" resname="jury.axis.y.from">
+                <source>Top</source>
+                <target state="translated">Oben</target>
+            </trans-unit>
+            <trans-unit id="jury.axis.y.to" resname="jury.axis.y.to">
+                <source>Bottom</source>
+                <target state="translated">Unten</target>
+            </trans-unit>
+            <trans-unit id="jury.back.call" resname="jury.back.call">
+                <source>Back to the overview</source>
+                <target state="translated">Zurück zur Übersicht</target>
+            </trans-unit>
+            <trans-unit id="jury.back.calls" resname="jury.back.calls">
+                <source>All calls of your juries</source>
+                <target state="translated">Alle Calls Ihrer Jurys</target>
+            </trans-unit>
+            <trans-unit id="jury.cancel" resname="jury.cancel">
+                <source>Cancel</source>
+                <target state="translated">Abbrechen</target>
+            </trans-unit>
+            <trans-unit id="jury.count" resname="jury.count">
+                <source>Ratings</source>
+                <target state="translated">Bewertungen</target>
+            </trans-unit>
+            <trans-unit id="jury.decide" resname="jury.decide">
+                <source>Close the jury</source>
+                <target state="translated">Jury abschließen</target>
+            </trans-unit>
+            <trans-unit id="jury.decide.confirm" resname="jury.decide.confirm">
+                <source>Yes, close the jury</source>
+                <target state="translated">Ja, Jury abschließen</target>
+            </trans-unit>
+            <trans-unit id="jury.decide.confirm.text" resname="jury.decide.confirm.text">
+                <source>Do you really want to close the jury? The order can no longer change, and the people behind the proposals are revealed.</source>
+                <target state="translated">Möchten Sie die Jury wirklich abschließen? Die Reihenfolge lässt sich danach nicht mehr ändern, und die Personen hinter den Beitragsvorschlägen werden sichtbar.</target>
+            </trans-unit>
+            <trans-unit id="jury.decide.hint" resname="jury.decide.hint">
+                <source>Closing the jury fixes the order and reveals who submitted the proposals.</source>
+                <target state="translated">Das Abschließen der Jury legt die Reihenfolge fest und macht sichtbar, wer die Beitragsvorschläge eingereicht hat.</target>
+            </trans-unit>
+            <trans-unit id="jury.decimal" resname="jury.decimal">
+                <source>.</source>
+                <target state="translated">,</target>
+            </trans-unit>
+            <trans-unit id="jury.done.decided" resname="jury.done.decided">
+                <source>The jury is closed.</source>
+                <target state="translated">Die Jury ist abgeschlossen.</target>
+            </trans-unit>
+            <trans-unit id="jury.done.finished" resname="jury.done.finished">
+                <source>You finished rating. You now see the ratings and notes of all members.</source>
+                <target state="translated">Sie haben Ihre Bewertung abgeschlossen. Sie sehen jetzt die Bewertungen und Notizen aller Mitglieder.</target>
+            </trans-unit>
+            <trans-unit id="jury.done.moved" resname="jury.done.moved">
+                <source>The order is changed.</source>
+                <target state="translated">Die Reihenfolge ist geändert.</target>
+            </trans-unit>
+            <trans-unit id="jury.done.rated" resname="jury.done.rated">
+                <source>Your rating is saved.</source>
+                <target state="translated">Ihre Bewertung ist gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="jury.done.started" resname="jury.done.started">
+                <source>The meeting has begun.</source>
+                <target state="translated">Die Sitzung hat begonnen.</target>
+            </trans-unit>
+            <trans-unit id="jury.down" resname="jury.down">
+                <source>Down</source>
+                <target state="translated">Nach unten</target>
+            </trans-unit>
+            <trans-unit id="jury.finish" resname="jury.finish">
+                <source>Finish rating</source>
+                <target state="translated">Bewertung abschließen</target>
+            </trans-unit>
+            <trans-unit id="jury.finish.confirm" resname="jury.finish.confirm">
+                <source>Yes, finish rating</source>
+                <target state="translated">Ja, Bewertung abschließen</target>
+            </trans-unit>
+            <trans-unit id="jury.finish.confirm.text" resname="jury.finish.confirm.text">
+                <source>Do you really want to finish rating? You can no longer change your ratings afterwards.</source>
+                <target state="translated">Möchten Sie Ihre Bewertung wirklich abschließen? Danach können Sie sie nicht mehr ändern.</target>
+            </trans-unit>
+            <trans-unit id="jury.finish.hint" resname="jury.finish.hint">
+                <source>Once you finish, you can no longer change your ratings, and you see those of the other members.</source>
+                <target state="translated">Wenn Sie Ihre Bewertung abschließen, können Sie sie nicht mehr ändern und sehen die Bewertungen der anderen Mitglieder.</target>
+            </trans-unit>
+            <trans-unit id="jury.heading" resname="jury.heading">
+                <source>Your juries</source>
+                <target state="translated">Ihre Jurys</target>
+            </trans-unit>
+            <trans-unit id="jury.map" resname="jury.map">
+                <source>Map of the proposals</source>
+                <target state="translated">Karte der Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="jury.mean" resname="jury.mean">
+                <source>Mean</source>
+                <target state="translated">Mittel</target>
+            </trans-unit>
+            <trans-unit id="jury.next" resname="jury.next">
+                <source>Next proposal</source>
+                <target state="translated">Nächster Beitragsvorschlag</target>
+            </trans-unit>
+            <trans-unit id="jury.none" resname="jury.none">
+                <source>You are not part of a jury.</source>
+                <target state="translated">Sie gehören zu keiner Jury.</target>
+            </trans-unit>
+            <trans-unit id="jury.note" resname="jury.note">
+                <source>Your note</source>
+                <target state="translated">Ihre Notiz</target>
+            </trans-unit>
+            <trans-unit id="jury.note.hint" resname="jury.note.hint">
+                <source>The other members see your note once they finished rating.</source>
+                <target state="translated">Die anderen Mitglieder sehen Ihre Notiz, sobald sie ihre Bewertung abgeschlossen haben.</target>
+            </trans-unit>
+            <trans-unit id="jury.notes" resname="jury.notes">
+                <source>Notes of the members</source>
+                <target state="translated">Notizen der Mitglieder</target>
+            </trans-unit>
+            <trans-unit id="jury.order" resname="jury.order">
+                <source>Order</source>
+                <target state="translated">Reihenfolge</target>
+            </trans-unit>
+            <trans-unit id="jury.own" resname="jury.own">
+                <source>Your rating</source>
+                <target state="translated">Ihre Bewertung</target>
+            </trans-unit>
+            <trans-unit id="jury.own.heading" resname="jury.own.heading">
+                <source>Your rating</source>
+                <target state="translated">Ihre Bewertung</target>
+            </trans-unit>
+            <trans-unit id="jury.own.text" resname="jury.own.text">
+                <source>Rating %1$s; %2$s–%3$s: %4$s; %5$s–%6$s: %7$s</source>
+                <target state="translated">Bewertung %1$s; %2$s–%3$s: %4$s; %5$s–%6$s: %7$s</target>
+            </trans-unit>
+            <trans-unit id="jury.pages" resname="jury.pages">
+                <source>Proposals</source>
+                <target state="translated">Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.decided" resname="jury.phase.decided">
+                <source>closed</source>
+                <target state="translated">abgeschlossen</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.decided.text" resname="jury.phase.decided.text">
+                <source>The jury is closed and the order of the proposals is fixed.</source>
+                <target state="translated">Die Jury ist abgeschlossen, die Reihenfolge der Beitragsvorschläge steht fest.</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.meeting" resname="jury.phase.meeting">
+                <source>meeting</source>
+                <target state="translated">Sitzung</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.meeting.text" resname="jury.phase.meeting.text">
+                <source>The jury meets and agrees on the order of the proposals.</source>
+                <target state="translated">Die Jury tagt und einigt sich auf die Reihenfolge der Beitragsvorschläge.</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.none" resname="jury.phase.none">
+                <source>no jury</source>
+                <target state="translated">keine Jury</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.none.text" resname="jury.phase.none.text">
+                <source>This call has no jury.</source>
+                <target state="translated">Dieser Call hat keine Jury.</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.rating" resname="jury.phase.rating">
+                <source>rating</source>
+                <target state="translated">Bewertung</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.rating.text" resname="jury.phase.rating.text">
+                <source>Each member rates the proposals on their own. Until you finish, you see only your own ratings.</source>
+                <target state="translated">Jedes Mitglied bewertet die Beitragsvorschläge für sich. Bis Sie Ihre Bewertung abschließen, sehen Sie nur Ihre eigenen Bewertungen.</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.waiting" resname="jury.phase.waiting">
+                <source>still open</source>
+                <target state="translated">noch offen</target>
+            </trans-unit>
+            <trans-unit id="jury.phase.waiting.text" resname="jury.phase.waiting.text">
+                <source>The call is still open. Once it ends, the jury rates the proposals.</source>
+                <target state="translated">Der Call ist noch offen. Sobald er endet, bewertet die Jury die Beitragsvorschläge.</target>
+            </trans-unit>
+            <trans-unit id="jury.place" resname="jury.place">
+                <source>Place</source>
+                <target state="translated">Platz</target>
+            </trans-unit>
+            <trans-unit id="jury.position" resname="jury.position">
+                <source>Proposal %1$s of %2$s</source>
+                <target state="translated">Beitragsvorschlag %1$s von %2$s</target>
+            </trans-unit>
+            <trans-unit id="jury.previous" resname="jury.previous">
+                <source>Previous proposal</source>
+                <target state="translated">Vorheriger Beitragsvorschlag</target>
+            </trans-unit>
+            <trans-unit id="jury.progress" resname="jury.progress">
+                <source>%1$s of %2$s members finished rating.</source>
+                <target state="translated">%1$s von %2$s Mitgliedern haben ihre Bewertung abgeschlossen.</target>
+            </trans-unit>
+            <trans-unit id="jury.proposal" resname="jury.proposal">
+                <source>Proposal</source>
+                <target state="translated">Beitragsvorschlag</target>
+            </trans-unit>
+            <trans-unit id="jury.range" resname="jury.range">
+                <source>Range</source>
+                <target state="translated">Spanne</target>
+            </trans-unit>
+            <trans-unit id="jury.ranking.all" resname="jury.ranking.all">
+                <source>Ranking with the ratings of all members</source>
+                <target state="translated">Rangfolge mit den Bewertungen aller Mitglieder</target>
+            </trans-unit>
+            <trans-unit id="jury.ranking.decided" resname="jury.ranking.decided">
+                <source>Order of the proposals</source>
+                <target state="translated">Reihenfolge der Beitragsvorschläge</target>
+            </trans-unit>
+            <trans-unit id="jury.ranking.own" resname="jury.ranking.own">
+                <source>Proposals with your ratings</source>
+                <target state="translated">Beitragsvorschläge mit Ihren Bewertungen</target>
+            </trans-unit>
+            <trans-unit id="jury.rate.closed" resname="jury.rate.closed">
+                <source>You can no longer rate this proposal.</source>
+                <target state="translated">Sie können diesen Beitragsvorschlag nicht mehr bewerten.</target>
+            </trans-unit>
+            <trans-unit id="jury.rated" resname="jury.rated">
+                <source>You rated %1$s of %2$s proposals.</source>
+                <target state="translated">Sie haben %1$s von %2$s Beitragsvorschlägen bewertet.</target>
+            </trans-unit>
+            <trans-unit id="jury.rating" resname="jury.rating">
+                <source>Rating</source>
+                <target state="translated">Bewertung</target>
+            </trans-unit>
+            <trans-unit id="jury.rating.legend" resname="jury.rating.legend">
+                <source>Rating from 1 (weak) to 10 (excellent)</source>
+                <target state="translated">Bewertung von 1 (schwach) bis 10 (hervorragend)</target>
+            </trans-unit>
+            <trans-unit id="jury.save" resname="jury.save">
+                <source>Save</source>
+                <target state="translated">Speichern</target>
+            </trans-unit>
+            <trans-unit id="jury.save.next" resname="jury.save.next">
+                <source>Save and go to the next proposal</source>
+                <target state="translated">Speichern und zum nächsten Beitragsvorschlag</target>
+            </trans-unit>
+            <trans-unit id="jury.scale.invalid" resname="jury.scale.invalid">
+                <source>Please choose a number from 1 to 10.</source>
+                <target state="translated">Bitte wählen Sie eine Zahl von 1 bis 10.</target>
+            </trans-unit>
+            <trans-unit id="jury.signIn" resname="jury.signIn">
+                <source>Please sign in to see the calls of your jury.</source>
+                <target state="translated">Bitte melden Sie sich an, um die Calls Ihrer Jury zu sehen.</target>
+            </trans-unit>
+            <trans-unit id="jury.signIn.link" resname="jury.signIn.link">
+                <source>Sign in</source>
+                <target state="translated">Anmelden</target>
+            </trans-unit>
+            <trans-unit id="jury.start" resname="jury.start">
+                <source>Begin the meeting</source>
+                <target state="translated">Sitzung beginnen</target>
+            </trans-unit>
+            <trans-unit id="jury.start.confirm" resname="jury.start.confirm">
+                <source>Yes, begin the meeting</source>
+                <target state="translated">Ja, Sitzung beginnen</target>
+            </trans-unit>
+            <trans-unit id="jury.start.confirm.text" resname="jury.start.confirm.text">
+                <source>Do you really want to begin the meeting? Members who have not finished can no longer rate.</source>
+                <target state="translated">Möchten Sie die Sitzung wirklich beginnen? Mitglieder, die noch nicht fertig sind, können dann nicht mehr bewerten.</target>
+            </trans-unit>
+            <trans-unit id="jury.start.hint" resname="jury.start.hint">
+                <source>The meeting begins by itself once all members finished. You can also begin it earlier; then nobody can rate anymore.</source>
+                <target state="translated">Die Sitzung beginnt von selbst, sobald alle Mitglieder ihre Bewertung abgeschlossen haben. Sie können sie auch früher beginnen; dann kann niemand mehr bewerten.</target>
+            </trans-unit>
+            <trans-unit id="jury.submitterNote" resname="jury.submitterNote">
+                <source>Note for the jury</source>
+                <target state="translated">Hinweis an die Jury</target>
+            </trans-unit>
+            <trans-unit id="jury.unrated" resname="jury.unrated">
+                <source>not rated</source>
+                <target state="translated">nicht bewertet</target>
+            </trans-unit>
+            <trans-unit id="jury.up" resname="jury.up">
+                <source>Up</source>
+                <target state="translated">Nach oben</target>
+            </trans-unit>
+            <trans-unit id="jury.x" resname="jury.x">
+                <source>Horizontal placement</source>
+                <target state="translated">Waagerechte Einordnung</target>
+            </trans-unit>
+            <trans-unit id="jury.y" resname="jury.y">
+                <source>Vertical placement</source>
+                <target state="translated">Senkrechte Einordnung</target>
+            </trans-unit>
             <trans-unit id="mail.call" resname="mail.call">
                 <source>Go to the call</source>
                 <target state="translated">Zum Call</target>

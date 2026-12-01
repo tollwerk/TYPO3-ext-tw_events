@@ -14,6 +14,7 @@
 declare(strict_types=1);
 
 use Tollwerk\TwEvents\Controller\EventController;
+use Tollwerk\TwEvents\Controller\JuryController;
 use Tollwerk\TwEvents\Controller\OrganizationController;
 use Tollwerk\TwEvents\Controller\PersonController;
 use Tollwerk\TwEvents\Controller\ProposalController;
@@ -39,6 +40,13 @@ ExtensionUtility::configurePlugin(
     'Proposals',
     [ProposalController::class => 'form'],
     [ProposalController::class => 'form'],
+);
+// The page of the jury, which only signed-in members and the lead see and change
+ExtensionUtility::configurePlugin(
+    'TwEvents',
+    'Jury',
+    [JuryController::class => 'show'],
+    [JuryController::class => 'show'],
 );
 ExtensionUtility::configurePlugin('TwEvents', 'Person', [PersonController::class => 'list, show']);
 ExtensionUtility::configurePlugin('TwEvents', 'Organization', [OrganizationController::class => 'list, show']);

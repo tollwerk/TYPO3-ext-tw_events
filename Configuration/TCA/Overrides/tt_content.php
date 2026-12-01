@@ -27,6 +27,7 @@ foreach (
         'Organization' => '',
         'PersonSelection' => 'FILE:EXT:tw_events/Configuration/FlexForms/PersonSelection.xml',
         'OrganizationSelection' => 'FILE:EXT:tw_events/Configuration/FlexForms/OrganizationSelection.xml',
+        'Jury' => '',
     ] as $plugin => $flexForm
 ) {
     ExtensionUtility::registerPlugin(

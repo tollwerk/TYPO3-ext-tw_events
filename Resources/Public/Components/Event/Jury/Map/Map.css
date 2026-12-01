@@ -1,0 +1,239 @@
+/**
+ * Proposals on the two axes of the jury
+ *
+ * The area is a square; each point sits at one of 19 steps per axis, from the lowest mean 1 to the highest 10 in
+ * halves.
+ */
+.JuryMap {
+    margin: 0 0 1.5em;
+}
+
+.JuryMap__caption {
+    margin: 0 0 0.5em;
+    font-weight: bold;
+}
+
+.JuryMap__frame {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto auto;
+    max-inline-size: 32em;
+    column-gap: 0.5em;
+}
+
+.JuryMap__area {
+    position: relative;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    aspect-ratio: 1;
+    margin: 1em;
+    padding: 0;
+    border: 1px solid currentcolor;
+    list-style: none;
+    background:
+        linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat,
+        linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat;
+}
+
+.JuryMap__end {
+    font-size: 0.875em;
+}
+
+.JuryMap__end--y-from {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: start;
+}
+
+.JuryMap__end--y-to {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+}
+
+.JuryMap__end--x-from {
+    grid-row: 3;
+    grid-column: 2;
+    justify-self: start;
+}
+
+.JuryMap__end--x-to {
+    grid-row: 3;
+    grid-column: 2;
+    justify-self: end;
+}
+
+.JuryMap__point {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 1.75em;
+    block-size: 1.75em;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    background: Canvas;
+    color: CanvasText;
+    font-size: 0.875em;
+    translate: -50% -50%;
+}
+
+.JuryMap__label {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+}
+
+.JuryMap__point--left-0 {
+    left: 0%;
+}
+
+.JuryMap__point--left-1 {
+    left: 5.5556%;
+}
+
+.JuryMap__point--left-2 {
+    left: 11.1111%;
+}
+
+.JuryMap__point--left-3 {
+    left: 16.6667%;
+}
+
+.JuryMap__point--left-4 {
+    left: 22.2222%;
+}
+
+.JuryMap__point--left-5 {
+    left: 27.7778%;
+}
+
+.JuryMap__point--left-6 {
+    left: 33.3333%;
+}
+
+.JuryMap__point--left-7 {
+    left: 38.8889%;
+}
+
+.JuryMap__point--left-8 {
+    left: 44.4444%;
+}
+
+.JuryMap__point--left-9 {
+    left: 50%;
+}
+
+.JuryMap__point--left-10 {
+    left: 55.5556%;
+}
+
+.JuryMap__point--left-11 {
+    left: 61.1111%;
+}
+
+.JuryMap__point--left-12 {
+    left: 66.6667%;
+}
+
+.JuryMap__point--left-13 {
+    left: 72.2222%;
+}
+
+.JuryMap__point--left-14 {
+    left: 77.7778%;
+}
+
+.JuryMap__point--left-15 {
+    left: 83.3333%;
+}
+
+.JuryMap__point--left-16 {
+    left: 88.8889%;
+}
+
+.JuryMap__point--left-17 {
+    left: 94.4444%;
+}
+
+.JuryMap__point--left-18 {
+    left: 100%;
+}
+
+.JuryMap__point--top-0 {
+    top: 0%;
+}
+
+.JuryMap__point--top-1 {
+    top: 5.5556%;
+}
+
+.JuryMap__point--top-2 {
+    top: 11.1111%;
+}
+
+.JuryMap__point--top-3 {
+    top: 16.6667%;
+}
+
+.JuryMap__point--top-4 {
+    top: 22.2222%;
+}
+
+.JuryMap__point--top-5 {
+    top: 27.7778%;
+}
+
+.JuryMap__point--top-6 {
+    top: 33.3333%;
+}
+
+.JuryMap__point--top-7 {
+    top: 38.8889%;
+}
+
+.JuryMap__point--top-8 {
+    top: 44.4444%;
+}
+
+.JuryMap__point--top-9 {
+    top: 50%;
+}
+
+.JuryMap__point--top-10 {
+    top: 55.5556%;
+}
+
+.JuryMap__point--top-11 {
+    top: 61.1111%;
+}
+
+.JuryMap__point--top-12 {
+    top: 66.6667%;
+}
+
+.JuryMap__point--top-13 {
+    top: 72.2222%;
+}
+
+.JuryMap__point--top-14 {
+    top: 77.7778%;
+}
+
+.JuryMap__point--top-15 {
+    top: 83.3333%;
+}
+
+.JuryMap__point--top-16 {
+    top: 88.8889%;
+}
+
+.JuryMap__point--top-17 {
+    top: 94.4444%;
+}
+
+.JuryMap__point--top-18 {
+    top: 100%;
+}

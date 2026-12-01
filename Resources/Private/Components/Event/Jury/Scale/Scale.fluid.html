@@ -1,0 +1,23 @@
+<f:argument name="id" type="string" description="Id of the group; its choices and errors take it as a prefix" />
+<f:argument name="name" type="string" description="Name of the choices" />
+<f:argument name="legend" type="string" description="Legend, which names the scale and, for screen readers, its ends" />
+<f:argument name="from" type="string" optional="1" default="" description="Visible label at the lowest value" />
+<f:argument name="to" type="string" optional="1" default="" description="Visible label at the highest value" />
+<f:argument name="value" type="int" optional="1" default="0" description="Chosen value; 0 for none" />
+<f:argument name="lowest" type="int" optional="1" default="1" description="Lowest value" />
+<f:argument name="highest" type="int" optional="1" default="10" description="Highest value" />
+<f:argument name="errors" type="array" optional="1" default="{}" description="Errors from the server" />
+<f:comment>A required choice on a scale of numbers in one row, labelled only with the numbers, between two optional ends whose words the legend also names</f:comment>
+<fieldset class="JuryScale{f:if(condition: errors, then: ' JuryScale--invalid')}" id="{id}" aria-describedby="{id}-errors">
+    <legend class="JuryScale__legend">{legend}</legend>
+    <p class="JuryScale__errors" id="{id}-errors"{f:if(condition: errors, else: ' hidden')}><f:for each="{errors}" as="error" iteration="i">{error}<f:if condition="!{i.isLast}"> </f:if></f:for></p>
+    <div class="JuryScale__row">
+        <f:if condition="{from}"><span class="JuryScale__end" aria-hidden="true">{from}</span></f:if>
+        <span class="JuryScale__choices">
+            <f:for each="{f:range(start: lowest, end: highest)}" as="number">
+                <label class="JuryScale__choice" for="{id}-{number}"><input class="JuryScale__input" id="{id}-{number}" name="{name}" type="radio" value="{number}"{f:if(condition: '{value} == {number}', then: ' checked')} required{f:if(condition: errors, then: ' aria-invalid="true"')}><span class="JuryScale__number">{number}</span></label>
+            </f:for>
+        </span>
+        <f:if condition="{to}"><span class="JuryScale__end" aria-hidden="true">{to}</span></f:if>
+    </div>
+</fieldset>

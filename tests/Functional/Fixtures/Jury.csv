@@ -1,0 +1,10 @@
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot","module","sorting"
+,6,1,"Jury","/jury",1,0,"",6
+"tt_content"
+,"uid","pid","CType","header","colPos","sorting"
+,2,6,"twevents_jury","",0,1
+"fe_groups"
+,"uid","pid","title"
+,1,3,"Jury"
+,2,3,"Lead"

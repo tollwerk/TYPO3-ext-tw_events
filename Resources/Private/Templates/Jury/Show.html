@@ -1,0 +1,229 @@
+<f:comment>
+    The page of the jury, without JavaScript: the calls of the person, a call with its ranking, or a proposal with the
+    rating form. The page renders it uncached below its own heading, so its headings start at the second level.
+    @param string prefix Namespace of the fields
+    @param int signIn Page of the sign-in
+    @param string redirect Path of the page, to come back after the sign-in
+    @param bool person Whether somebody is signed in
+    @param array calls Calls of the jury, each with its event and phase
+    @param Tollwerk\TwEvents\Call\Call call Shown call
+    @param string event Title of its event
+    @param string phase Phase of the jury: "waiting", "rating", "meeting" or "decided"
+    @param bool member Whether the person is a member of the jury
+    @param bool lead Whether the person leads the meeting
+    @param bool finished Whether the member finished rating
+    @param bool rating Whether the member can still rate
+    @param bool all Whether the person sees the ratings of all members
+    @param array ranking Proposals with the ratings the person sees, in their order
+    @param int rated How many proposals the person rated
+    @param array axes Words at the ends of the axes
+    @param bool mapped Whether the map shows
+    @param array points Points of the map
+    @param int members How many members the jury has
+    @param int ready How many members finished
+    @param array shown Shown proposal with the own rating, the notes and its neighbours
+    @param array form View of the rating form, from tw_fields
+    @param array values Values of the rating form
+    @param string asking Step the page asks to confirm: "finish", "start" or "decide"
+    @param string done What just succeeded
+    @param string here Address of the page with the call and the shown proposal
+</f:comment>
+<section class="Jury" aria-labelledby="jury-title">
+    <f:if condition="{call}">
+        <f:then><f:render section="call" arguments="{_all}" /></f:then>
+        <f:else if="{person}"><f:render section="calls" arguments="{_all}" /></f:else>
+        <f:else>
+            <h2 class="Jury__title" id="jury-title"><f:translate domain="tw_events.messages" key="jury.heading" /></h2>
+            <f:comment>A page that visitors cannot reach gives no address, and then no link</f:comment>
+            <f:variable name="signInUri" value="{f:if(condition: signIn, then: '{f:uri.page(pageUid: signIn, additionalParams: {redirect: redirect})}')}" />
+            <p class="Jury__sign-in"><f:translate domain="tw_events.messages" key="jury.signIn" />
+                <f:if condition="{signInUri}"><a href="{signInUri}"><f:translate domain="tw_events.messages" key="jury.signIn.link" /></a></f:if></p>
+        </f:else>
+    </f:if>
+</section>
+
+<f:section name="calls">
+    <h2 class="Jury__title" id="jury-title"><f:translate domain="tw_events.messages" key="jury.heading" /></h2>
+    <f:if condition="{calls}">
+        <f:then>
+            <ul class="Jury__calls">
+                <f:for each="{calls}" as="item">
+                    <li class="Jury__call">
+                        <a href="{f:uri.action(action: 'show', arguments: {call: item.call.uid})}"><f:translate domain="tw_events.messages" key="call.title.{item.call.kind.value}" />: {item.event}</a>
+                        <span class="Jury__phase">(<f:translate domain="tw_events.messages" key="jury.phase.{item.phase}" />)</span>
+                    </li>
+                </f:for>
+            </ul>
+        </f:then>
+        <f:else><p class="Jury__empty"><f:translate domain="tw_events.messages" key="jury.none" /></p></f:else>
+    </f:if>
+</f:section>
+
+<f:section name="call">
+    <p class="Jury__back"><a href="{f:uri.action(action: 'show')}"><f:translate domain="tw_events.messages" key="jury.back.calls" /></a></p>
+    <h2 class="Jury__title" id="jury-title"><f:translate domain="tw_events.messages" key="call.title.{call.kind.value}" />: {event}</h2>
+    <f:if condition="{done}"><twc:form.notice variant="success"><p id="jury-status"><f:translate domain="tw_events.messages" key="jury.done.{done}" /></p></twc:form.notice></f:if>
+    <p class="Jury__phase"><f:translate domain="tw_events.messages" key="jury.phase.{phase}.text" /></p>
+    <f:if condition="{asking}">
+        <f:then><f:render section="confirm" arguments="{_all}" /></f:then>
+        <f:else if="{shown}"><f:render section="proposal" arguments="{_all}" /></f:else>
+        <f:else if="{phase} == 'decided'"><f:render section="decided" arguments="{_all}" /></f:else>
+        <f:else><f:render section="overview" arguments="{_all}" /></f:else>
+    </f:if>
+</f:section>
+
+<f:section name="overview">
+    <f:if condition="{phase} == 'rating'">
+        <p class="Jury__progress"><f:translate domain="tw_events.messages" key="jury.progress" arguments="{0: ready, 1: members}" /></p>
+    </f:if>
+    <f:if condition="{rating}">
+        <p class="Jury__rated"><f:translate domain="tw_events.messages" key="jury.rated" arguments="{0: rated, 1: '{ranking -> f:count()}'}" /></p>
+    </f:if>
+    <f:if condition="{ranking}"><f:render section="ranking" arguments="{_all}" /></f:if>
+    <f:if condition="{mapped}"><twc:event.jury.map id="jury-map" caption="{f:translate(domain: 'tw_events.messages', key: 'jury.map')}" axes="{axes}" points="{points}" /></f:if>
+    <f:if condition="{rating}">
+        <form method="post" action="{here}#jury-title" class="Jury__step">
+            <p><f:translate domain="tw_events.messages" key="jury.finish.hint" /></p>
+            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.finish')}" name="{prefix}[ask]" value="finish" />
+        </form>
+    </f:if>
+    <f:if condition="{lead} && {phase} == 'rating'">
+        <form method="post" action="{here}#jury-title" class="Jury__step">
+            <p><f:translate domain="tw_events.messages" key="jury.start.hint" /></p>
+            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.start')}" variant="secondary" name="{prefix}[ask]" value="start" />
+        </form>
+    </f:if>
+    <f:if condition="{lead} && {phase} == 'meeting'">
+        <form method="post" action="{here}#jury-title" class="Jury__step">
+            <p><f:translate domain="tw_events.messages" key="jury.decide.hint" /></p>
+            <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.decide')}" name="{prefix}[ask]" value="decide" />
+        </form>
+    </f:if>
+</f:section>
+
+<f:section name="ranking">
+    <f:variable name="moving" value="{f:if(condition: '{lead} && {phase} == \'meeting\'', then: 1, else: 0)}" />
+    <form method="post" action="{here}" class="Jury__ranking">
+        <table class="Jury__table">
+            <caption><f:translate domain="tw_events.messages" key="jury.ranking.{f:if(condition: all, then: 'all', else: 'own')}" /></caption>
+            <thead>
+                <tr>
+                    <f:if condition="{all}"><th scope="col"><f:translate domain="tw_events.messages" key="jury.place" /></th></f:if>
+                    <th scope="col"><f:translate domain="tw_events.messages" key="jury.proposal" /></th>
+                    <f:if condition="{member}"><th scope="col"><f:translate domain="tw_events.messages" key="jury.own" /></th></f:if>
+                    <f:if condition="{all}">
+                        <th scope="col"><f:translate domain="tw_events.messages" key="jury.mean" /></th>
+                        <th scope="col"><f:translate domain="tw_events.messages" key="jury.range" /></th>
+                        <th scope="col"><f:translate domain="tw_events.messages" key="jury.count" /></th>
+                        <th scope="col"><f:translate domain="tw_events.messages" key="jury.axis.mean" arguments="{0: axes.xFrom, 1: axes.xTo}" /></th>
+                        <th scope="col"><f:translate domain="tw_events.messages" key="jury.axis.mean" arguments="{0: axes.yFrom, 1: axes.yTo}" /></th>
+                    </f:if>
+                    <f:if condition="{moving}"><th scope="col"><f:translate domain="tw_events.messages" key="jury.order" /></th></f:if>
+                </tr>
+            </thead>
+            <tbody>
+                <f:for each="{ranking}" as="row">
+                    <tr id="jury-proposal-{row.proposal.uid}">
+                        <f:if condition="{all}"><td>{row.place}</td></f:if>
+                        <th scope="row"><a href="{f:uri.action(action: 'show', arguments: {call: call.uid, proposal: row.proposal.uid}, section: 'jury-proposal-title')}">{row.proposal.data.title}</a></th>
+                        <f:if condition="{member}"><td><f:if condition="{row.own}"><f:then>{row.own.rating}</f:then><f:else><f:translate domain="tw_events.messages" key="jury.unrated" /></f:else></f:if></td></f:if>
+                        <f:if condition="{all}">
+                            <td>{row.mean}</td>
+                            <td><f:if condition="{row.count}">{row.lowest}–{row.highest}</f:if></td>
+                            <td>{row.count}</td>
+                            <td>{row.x}</td>
+                            <td>{row.y}</td>
+                        </f:if>
+                        <f:if condition="{moving}">
+                            <td class="Jury__order">
+                                <f:if condition="!{row.first}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.up')}" variant="secondary" name="{prefix}[up]" value="{row.proposal.uid}" /></f:if>
+                                <f:if condition="!{row.last}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.down')}" variant="secondary" name="{prefix}[down]" value="{row.proposal.uid}" /></f:if>
+                            </td>
+                        </f:if>
+                    </tr>
+                </f:for>
+            </tbody>
+        </table>
+    </form>
+</f:section>
+
+<f:section name="decided">
+    <h3 class="Jury__subtitle"><f:translate domain="tw_events.messages" key="jury.ranking.decided" /></h3>
+    <ol class="Jury__decided">
+        <f:for each="{ranking}" as="row"><li>{row.proposal.data.title}</li></f:for>
+    </ol>
+</f:section>
+
+<f:section name="confirm">
+    <form method="post" action="{here}#jury-title" class="Jury__confirm">
+        <p><f:translate domain="tw_events.messages" key="jury.{asking}.confirm.text" /></p>
+        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.{asking}.confirm')}" name="{prefix}[{asking}]" value="1" />
+        <a class="Jury__cancel" href="{here}#jury-title"><f:translate domain="tw_events.messages" key="jury.cancel" /></a>
+    </form>
+</f:section>
+
+<f:section name="proposal">
+    <f:variable name="proposal" value="{shown.proposal}" />
+    <nav class="Jury__pages" aria-label="{f:translate(domain: 'tw_events.messages', key: 'jury.pages')}">
+        <ul>
+            <li><a href="{f:uri.action(action: 'show', arguments: {call: call.uid}, section: 'jury-proposal-{proposal.uid}')}"><f:translate domain="tw_events.messages" key="jury.back.call" /></a></li>
+            <f:if condition="{shown.previous}"><li><a href="{f:uri.action(action: 'show', arguments: {call: call.uid, proposal: shown.previous}, section: 'jury-proposal-title')}" rel="prev"><f:translate domain="tw_events.messages" key="jury.previous" /></a></li></f:if>
+            <f:if condition="{shown.next}"><li><a href="{f:uri.action(action: 'show', arguments: {call: call.uid, proposal: shown.next}, section: 'jury-proposal-title')}" rel="next"><f:translate domain="tw_events.messages" key="jury.next" /></a></li></f:if>
+        </ul>
+    </nav>
+    <article class="Jury__proposal" aria-labelledby="jury-proposal-title">
+        <h3 class="Jury__subtitle" id="jury-proposal-title">{proposal.data.title}</h3>
+        <p class="Jury__position"><f:translate domain="tw_events.messages" key="jury.position" arguments="{0: shown.position, 1: shown.total}" /></p>
+        <f:if condition="{proposal.data.duration} || {call.remote}">
+        <dl class="Jury__facts">
+            <f:if condition="{proposal.data.duration}">
+                <dt><f:translate domain="tw_events.messages" key="proposal.duration" /></dt>
+                <dd><f:translate domain="tw_events.messages" key="proposal.duration.minutes" arguments="{0: proposal.data.duration}" /></dd>
+            </f:if>
+            <f:if condition="{call.remote}">
+                <dt><f:translate domain="tw_events.messages" key="proposal.attendance" /></dt>
+                <dd><f:translate domain="tw_events.messages" key="proposal.attendance.{proposal.data.attendanceMode}" /></dd>
+            </f:if>
+        </dl>
+        </f:if>
+        <h4 class="Jury__label"><f:translate domain="tw_events.messages" key="proposal.summary" /></h4>
+        <p class="Jury__summary">{proposal.data.summary}</p>
+        <h4 class="Jury__label"><f:translate domain="tw_events.messages" key="proposal.description" /></h4>
+        <div class="Jury__description"><f:format.html>{proposal.data.description}</f:format.html></div>
+        <f:if condition="{proposal.data.note}">
+            <h4 class="Jury__label"><f:translate domain="tw_events.messages" key="jury.submitterNote" /></h4>
+            <p class="Jury__note">{proposal.data.note}</p>
+        </f:if>
+    </article>
+    <f:if condition="{rating}">
+        <f:then><f:render section="form" arguments="{_all}" /></f:then>
+        <f:else if="{shown.own}">
+            <h3 class="Jury__subtitle"><f:translate domain="tw_events.messages" key="jury.own.heading" /></h3>
+            <p class="Jury__own"><f:translate domain="tw_events.messages" key="jury.own.text" arguments="{0: shown.own.rating, 1: axes.xFrom, 2: axes.xTo, 3: shown.own.x, 4: axes.yFrom, 5: axes.yTo, 6: shown.own.y}" /></p>
+            <f:if condition="{shown.own.note}"><p class="Jury__note">{shown.own.note}</p></f:if>
+        </f:else>
+    </f:if>
+    <f:if condition="{shown.notes}">
+        <h3 class="Jury__subtitle"><f:translate domain="tw_events.messages" key="jury.notes" /></h3>
+        <ul class="Jury__notes">
+            <f:for each="{shown.notes}" as="note"><li><strong>{note.name}:</strong> {note.note}</li></f:for>
+        </ul>
+    </f:if>
+</f:section>
+
+<f:section name="form">
+    <form method="post" action="{here}#{form.summary.id}" id="{form.id}" class="Jury__form">
+        <input type="hidden" name="{prefix}[proposal]" value="{shown.proposal.uid}">
+        <twc:form.summary id="{form.summary.id}" heading="{form.summary.heading}" level="3" titleOne="{form.summary.titleOne}" titleOther="{form.summary.titleOther}" errors="{form.summary.errors}" />
+        <f:variable name="field" value="{form.fields.rating}" />
+        <twc:event.jury.scale id="{field.id}" name="{field.name}" legend="{f:translate(domain: 'tw_events.messages', key: 'jury.rating.legend')}" value="{values.rating}" errors="{field.errors}" />
+        <f:variable name="field" value="{form.fields.x}" />
+        <twc:event.jury.scale id="{field.id}" name="{field.name}" legend="{f:translate(domain: 'tw_events.messages', key: 'jury.axis.legend', arguments: {0: axes.xFrom, 1: axes.xTo})}" from="{axes.xFrom}" to="{axes.xTo}" value="{values.x}" errors="{field.errors}" />
+        <f:variable name="field" value="{form.fields.y}" />
+        <twc:event.jury.scale id="{field.id}" name="{field.name}" legend="{f:translate(domain: 'tw_events.messages', key: 'jury.axis.legend', arguments: {0: axes.yFrom, 1: axes.yTo})}" from="{axes.yFrom}" to="{axes.yTo}" value="{values.y}" errors="{field.errors}" />
+        <f:variable name="field" value="{form.fields.note}" />
+        <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="textarea" marker="{field.marker}" maxlength="{field.maxlength}" value="{values.note}" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'jury.note.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
+        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.save')}" name="{prefix}[rate]" value="stay" />
+        <f:if condition="{shown.next}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'jury.save.next')}" variant="secondary" name="{prefix}[rate]" value="next" /></f:if>
+    </form>
+</f:section>

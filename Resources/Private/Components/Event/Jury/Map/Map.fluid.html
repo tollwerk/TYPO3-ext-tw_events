@@ -1,0 +1,19 @@
+<f:argument name="id" type="string" description="Id of the map; its caption takes it as a prefix" />
+<f:argument name="caption" type="string" description="Caption" />
+<f:argument name="axes" type="array" description="Words at the ends of the axes: xFrom, xTo, yFrom and yTo" />
+<f:argument name="points" type="array" description="Points, each with its place, title, the means x and y as text, and left and top as steps from 0 to 18 between the ends" />
+<f:comment>Proposals on the two axes of the jury, by the means of their placements; the numbers are their places in the ranking, whose table shows the same values</f:comment>
+<figure class="JuryMap" id="{id}" aria-labelledby="{id}-caption">
+    <figcaption class="JuryMap__caption" id="{id}-caption">{caption}</figcaption>
+    <div class="JuryMap__frame">
+        <span class="JuryMap__end JuryMap__end--y-from" aria-hidden="true">{axes.yFrom}</span>
+        <ol class="JuryMap__area">
+            <f:for each="{points}" as="point">
+                <li class="JuryMap__point JuryMap__point--left-{point.left} JuryMap__point--top-{point.top}" value="{point.place}"><span class="JuryMap__place" aria-hidden="true">{point.place}</span><span class="JuryMap__label">{point.title}: {axes.xFrom}–{axes.xTo} {point.x}, {axes.yFrom}–{axes.yTo} {point.y}</span></li>
+            </f:for>
+        </ol>
+        <span class="JuryMap__end JuryMap__end--y-to" aria-hidden="true">{axes.yTo}</span>
+        <span class="JuryMap__end JuryMap__end--x-from" aria-hidden="true">{axes.xFrom}</span>
+        <span class="JuryMap__end JuryMap__end--x-to" aria-hidden="true">{axes.xTo}</span>
+    </div>
+</figure>

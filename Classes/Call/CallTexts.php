@@ -88,6 +88,57 @@ final readonly class CallTexts
     }
 
     /**
+     * Ends of the two axes of the map of the jury, in the language of the request or else the default language
+     *
+     * @param Call                   $call    Call
+     * @param ServerRequestInterface $request Request, for its language
+     *
+     * @return array{xFrom: string, xTo: string, yFrom: string, yTo: string}
+     *
+     * @throws DBALException If the template cannot be read
+     */
+    public function axes(Call $call, ServerRequestInterface $request): array
+    {
+        $language = $request->getAttribute('language');
+        $id = $language instanceof SiteLanguage ? $language->getLanguageId() : 0;
+        $row = $this->template($call->template, $id) ?? $this->template($call->template, 0) ?? [];
+        $text = static fn(string $column): string => \is_string($row[$column] ?? null) ? $row[$column] : '';
+
+        return [
+            'xFrom' => $text('axis_x_from'),
+            'xTo' => $text('axis_x_to'),
+            'yFrom' => $text('axis_y_from'),
+            'yTo' => $text('axis_y_to'),
+        ];
+    }
+
+    /**
+     * A template in a language
+     *
+     * @param integer $template Uid of the template in the default language
+     * @param integer $language Uid of the language
+     *
+     * @return array<string, mixed>|null Row, or NULL without a template in the language
+     *
+     * @throws DBALException If the template cannot be read
+     */
+    private function template(int $template, int $language): ?array
+    {
+        $query = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $column = $language === 0 ? 'uid' : 'l10n_parent';
+        $row = $query->select('*')->from(self::TABLE)
+            ->where(
+                $query->expr()->eq($column, $query->createNamedParameter($template, Connection::PARAM_INT)),
+                $query->expr()->eq('sys_language_uid', $query->createNamedParameter($language, Connection::PARAM_INT)),
+            )
+            ->executeQuery()
+            ->fetchAssociative();
+
+        return \is_array($row) ? $row : null;
+    }
+
+    /**
      * The information of a template in a language
      *
      * @param integer $template Uid of the template in the default language

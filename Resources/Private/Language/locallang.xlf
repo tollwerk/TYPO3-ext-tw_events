@@ -68,6 +68,231 @@
             <trans-unit id="invitation.title" resname="invitation.title">
                 <source>Speaking along in “%1$s”, %2$s of %3$s</source>
             </trans-unit>
+            <trans-unit id="jury.axis.legend" resname="jury.axis.legend">
+                <source>Placement between %1$s (1) and %2$s (10)</source>
+            </trans-unit>
+            <trans-unit id="jury.axis.mean" resname="jury.axis.mean">
+                <source>%1$s–%2$s</source>
+            </trans-unit>
+            <trans-unit id="jury.axis.x.from" resname="jury.axis.x.from">
+                <source>Left</source>
+            </trans-unit>
+            <trans-unit id="jury.axis.x.to" resname="jury.axis.x.to">
+                <source>Right</source>
+            </trans-unit>
+            <trans-unit id="jury.axis.y.from" resname="jury.axis.y.from">
+                <source>Top</source>
+            </trans-unit>
+            <trans-unit id="jury.axis.y.to" resname="jury.axis.y.to">
+                <source>Bottom</source>
+            </trans-unit>
+            <trans-unit id="jury.back.call" resname="jury.back.call">
+                <source>Back to the overview</source>
+            </trans-unit>
+            <trans-unit id="jury.back.calls" resname="jury.back.calls">
+                <source>All calls of your juries</source>
+            </trans-unit>
+            <trans-unit id="jury.cancel" resname="jury.cancel">
+                <source>Cancel</source>
+            </trans-unit>
+            <trans-unit id="jury.count" resname="jury.count">
+                <source>Ratings</source>
+            </trans-unit>
+            <trans-unit id="jury.decide" resname="jury.decide">
+                <source>Close the jury</source>
+            </trans-unit>
+            <trans-unit id="jury.decide.confirm" resname="jury.decide.confirm">
+                <source>Yes, close the jury</source>
+            </trans-unit>
+            <trans-unit id="jury.decide.confirm.text" resname="jury.decide.confirm.text">
+                <source>Do you really want to close the jury? The order can no longer change, and the people behind the proposals are revealed.</source>
+            </trans-unit>
+            <trans-unit id="jury.decide.hint" resname="jury.decide.hint">
+                <source>Closing the jury fixes the order and reveals who submitted the proposals.</source>
+            </trans-unit>
+            <trans-unit id="jury.decimal" resname="jury.decimal">
+                <source>.</source>
+            </trans-unit>
+            <trans-unit id="jury.done.decided" resname="jury.done.decided">
+                <source>The jury is closed.</source>
+            </trans-unit>
+            <trans-unit id="jury.done.finished" resname="jury.done.finished">
+                <source>You finished rating. You now see the ratings and notes of all members.</source>
+            </trans-unit>
+            <trans-unit id="jury.done.moved" resname="jury.done.moved">
+                <source>The order is changed.</source>
+            </trans-unit>
+            <trans-unit id="jury.done.rated" resname="jury.done.rated">
+                <source>Your rating is saved.</source>
+            </trans-unit>
+            <trans-unit id="jury.done.started" resname="jury.done.started">
+                <source>The meeting has begun.</source>
+            </trans-unit>
+            <trans-unit id="jury.down" resname="jury.down">
+                <source>Down</source>
+            </trans-unit>
+            <trans-unit id="jury.finish" resname="jury.finish">
+                <source>Finish rating</source>
+            </trans-unit>
+            <trans-unit id="jury.finish.confirm" resname="jury.finish.confirm">
+                <source>Yes, finish rating</source>
+            </trans-unit>
+            <trans-unit id="jury.finish.confirm.text" resname="jury.finish.confirm.text">
+                <source>Do you really want to finish rating? You can no longer change your ratings afterwards.</source>
+            </trans-unit>
+            <trans-unit id="jury.finish.hint" resname="jury.finish.hint">
+                <source>Once you finish, you can no longer change your ratings, and you see those of the other members.</source>
+            </trans-unit>
+            <trans-unit id="jury.heading" resname="jury.heading">
+                <source>Your juries</source>
+            </trans-unit>
+            <trans-unit id="jury.map" resname="jury.map">
+                <source>Map of the proposals</source>
+            </trans-unit>
+            <trans-unit id="jury.mean" resname="jury.mean">
+                <source>Mean</source>
+            </trans-unit>
+            <trans-unit id="jury.next" resname="jury.next">
+                <source>Next proposal</source>
+            </trans-unit>
+            <trans-unit id="jury.none" resname="jury.none">
+                <source>You are not part of a jury.</source>
+            </trans-unit>
+            <trans-unit id="jury.note" resname="jury.note">
+                <source>Your note</source>
+            </trans-unit>
+            <trans-unit id="jury.note.hint" resname="jury.note.hint">
+                <source>The other members see your note once they finished rating.</source>
+            </trans-unit>
+            <trans-unit id="jury.notes" resname="jury.notes">
+                <source>Notes of the members</source>
+            </trans-unit>
+            <trans-unit id="jury.order" resname="jury.order">
+                <source>Order</source>
+            </trans-unit>
+            <trans-unit id="jury.own" resname="jury.own">
+                <source>Your rating</source>
+            </trans-unit>
+            <trans-unit id="jury.own.heading" resname="jury.own.heading">
+                <source>Your rating</source>
+            </trans-unit>
+            <trans-unit id="jury.own.text" resname="jury.own.text">
+                <source>Rating %1$s; %2$s–%3$s: %4$s; %5$s–%6$s: %7$s</source>
+            </trans-unit>
+            <trans-unit id="jury.pages" resname="jury.pages">
+                <source>Proposals</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.decided" resname="jury.phase.decided">
+                <source>closed</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.decided.text" resname="jury.phase.decided.text">
+                <source>The jury is closed and the order of the proposals is fixed.</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.meeting" resname="jury.phase.meeting">
+                <source>meeting</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.meeting.text" resname="jury.phase.meeting.text">
+                <source>The jury meets and agrees on the order of the proposals.</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.none" resname="jury.phase.none">
+                <source>no jury</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.none.text" resname="jury.phase.none.text">
+                <source>This call has no jury.</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.rating" resname="jury.phase.rating">
+                <source>rating</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.rating.text" resname="jury.phase.rating.text">
+                <source>Each member rates the proposals on their own. Until you finish, you see only your own ratings.</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.waiting" resname="jury.phase.waiting">
+                <source>still open</source>
+            </trans-unit>
+            <trans-unit id="jury.phase.waiting.text" resname="jury.phase.waiting.text">
+                <source>The call is still open. Once it ends, the jury rates the proposals.</source>
+            </trans-unit>
+            <trans-unit id="jury.place" resname="jury.place">
+                <source>Place</source>
+            </trans-unit>
+            <trans-unit id="jury.position" resname="jury.position">
+                <source>Proposal %1$s of %2$s</source>
+            </trans-unit>
+            <trans-unit id="jury.previous" resname="jury.previous">
+                <source>Previous proposal</source>
+            </trans-unit>
+            <trans-unit id="jury.progress" resname="jury.progress">
+                <source>%1$s of %2$s members finished rating.</source>
+            </trans-unit>
+            <trans-unit id="jury.proposal" resname="jury.proposal">
+                <source>Proposal</source>
+            </trans-unit>
+            <trans-unit id="jury.range" resname="jury.range">
+                <source>Range</source>
+            </trans-unit>
+            <trans-unit id="jury.ranking.all" resname="jury.ranking.all">
+                <source>Ranking with the ratings of all members</source>
+            </trans-unit>
+            <trans-unit id="jury.ranking.decided" resname="jury.ranking.decided">
+                <source>Order of the proposals</source>
+            </trans-unit>
+            <trans-unit id="jury.ranking.own" resname="jury.ranking.own">
+                <source>Proposals with your ratings</source>
+            </trans-unit>
+            <trans-unit id="jury.rate.closed" resname="jury.rate.closed">
+                <source>You can no longer rate this proposal.</source>
+            </trans-unit>
+            <trans-unit id="jury.rated" resname="jury.rated">
+                <source>You rated %1$s of %2$s proposals.</source>
+            </trans-unit>
+            <trans-unit id="jury.rating" resname="jury.rating">
+                <source>Rating</source>
+            </trans-unit>
+            <trans-unit id="jury.rating.legend" resname="jury.rating.legend">
+                <source>Rating from 1 (weak) to 10 (excellent)</source>
+            </trans-unit>
+            <trans-unit id="jury.save" resname="jury.save">
+                <source>Save</source>
+            </trans-unit>
+            <trans-unit id="jury.save.next" resname="jury.save.next">
+                <source>Save and go to the next proposal</source>
+            </trans-unit>
+            <trans-unit id="jury.scale.invalid" resname="jury.scale.invalid">
+                <source>Please choose a number from 1 to 10.</source>
+            </trans-unit>
+            <trans-unit id="jury.signIn" resname="jury.signIn">
+                <source>Please sign in to see the calls of your jury.</source>
+            </trans-unit>
+            <trans-unit id="jury.signIn.link" resname="jury.signIn.link">
+                <source>Sign in</source>
+            </trans-unit>
+            <trans-unit id="jury.start" resname="jury.start">
+                <source>Begin the meeting</source>
+            </trans-unit>
+            <trans-unit id="jury.start.confirm" resname="jury.start.confirm">
+                <source>Yes, begin the meeting</source>
+            </trans-unit>
+            <trans-unit id="jury.start.confirm.text" resname="jury.start.confirm.text">
+                <source>Do you really want to begin the meeting? Members who have not finished can no longer rate.</source>
+            </trans-unit>
+            <trans-unit id="jury.start.hint" resname="jury.start.hint">
+                <source>The meeting begins by itself once all members finished. You can also begin it earlier; then nobody can rate anymore.</source>
+            </trans-unit>
+            <trans-unit id="jury.submitterNote" resname="jury.submitterNote">
+                <source>Note for the jury</source>
+            </trans-unit>
+            <trans-unit id="jury.unrated" resname="jury.unrated">
+                <source>not rated</source>
+            </trans-unit>
+            <trans-unit id="jury.up" resname="jury.up">
+                <source>Up</source>
+            </trans-unit>
+            <trans-unit id="jury.x" resname="jury.x">
+                <source>Horizontal placement</source>
+            </trans-unit>
+            <trans-unit id="jury.y" resname="jury.y">
+                <source>Vertical placement</source>
+            </trans-unit>
             <trans-unit id="mail.call" resname="mail.call">
                 <source>Go to the call</source>
             </trans-unit>

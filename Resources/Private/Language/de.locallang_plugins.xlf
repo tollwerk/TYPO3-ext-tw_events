@@ -203,6 +203,14 @@
                 <source>Settings</source>
                 <target state="translated">Einstellungen</target>
             </trans-unit>
+            <trans-unit id="jury.description" resname="jury.description">
+                <source>The page of the jury: members rate the proposals of anonymous calls, and the lead runs the meeting.</source>
+                <target state="translated">Die Seite der Jury: Die Mitglieder bewerten die Beitragsvorschläge anonymer Calls, die Leitung führt die Sitzung.</target>
+            </trans-unit>
+            <trans-unit id="jury.title" resname="jury.title">
+                <source>Jury</source>
+                <target state="translated">Jury</target>
+            </trans-unit>
             <trans-unit id="module.events" resname="module.events">
                 <source>Events</source>
                 <target state="translated">Veranstaltungen</target>

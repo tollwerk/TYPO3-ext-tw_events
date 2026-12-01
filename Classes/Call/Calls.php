@@ -103,6 +103,40 @@ final readonly class Calls
     }
 
     /**
+     * Anonymous calls whose jury or lead is one of these groups, the newest event first
+     *
+     * @param list<integer> $groups Uids of the groups of a person
+     *
+     * @return list<Call>
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function ofJury(array $groups): array
+    {
+        $groups = array_values(array_filter($groups, static fn(int $group): bool => $group > 0));
+        if ($groups === []) {
+            return [];
+        }
+
+        $query = $this->query();
+        $in = $query->createNamedParameter($groups, Connection::PARAM_INT_ARRAY);
+        $rows = $query
+            ->where(
+                $query->expr()->eq(
+                    'templates.selection',
+                    $query->createNamedParameter(CallSelection::Anonymous->value),
+                ),
+                $query->expr()->or($query->expr()->in('calls.jury', $in), $query->expr()->in('calls.lead', $in)),
+            )
+            ->orderBy('events.start', 'DESC')
+            ->addOrderBy('calls.uid')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return array_map($this->call(...), $rows);
+    }
+
+    /**
      * The call of an event under a URL segment
      *
      * @param integer $event Uid of the event in the default language
