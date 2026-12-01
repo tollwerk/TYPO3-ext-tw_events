@@ -52,7 +52,7 @@ return [
     ],
     'palettes' => [
         'name' => ['showitem' => 'title, type, language'],
-        'schedule' => ['showitem' => 'start, duration'],
+        'schedule' => ['showitem' => 'start, duration, attendance_mode'],
         'address' => ['showitem' => 'slug, hashtag'],
     ],
     'columns' => [
@@ -148,6 +148,20 @@ return [
                     'lower' => 0,
                 ],
                 'default' => 0,
+            ],
+        ],
+        // How people take part; a session online only does not exist at events in person
+        'attendance_mode' => [
+            'l10n_mode' => 'exclude',
+            'label' => 'tw_events.db:tx_twevents_session.attendance_mode',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => 'tw_events.db:tx_twevents_session.attendance_mode.offline', 'value' => 'offline'],
+                    ['label' => 'tw_events.db:tx_twevents_session.attendance_mode.mixed', 'value' => 'mixed'],
+                ],
+                'default' => 'offline',
             ],
         ],
         'speakers' => [

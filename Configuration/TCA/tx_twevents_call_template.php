@@ -39,7 +39,7 @@ return [
         '0' => [
             'showitem' => '
                 --div--;core.form.tabs:general,
-                    title, --palette--;;selection, --palette--;;conditions, description,
+                    title, slug, --palette--;;selection, --palette--;;conditions, description,
                 --div--;core.form.tabs:language,
                     sys_language_uid, l10n_parent,
                 --div--;core.form.tabs:access,
@@ -49,7 +49,7 @@ return [
     ],
     'palettes' => [
         'selection' => ['showitem' => 'kind, selection'],
-        'conditions' => ['showitem' => 'response_days, remote'],
+        'conditions' => ['showitem' => 'durations, response_days'],
     ],
     'columns' => [
         'title' => [
@@ -102,13 +102,32 @@ return [
                 'default' => 3,
             ],
         ],
-        'remote' => [
+        // The address of the call under its event, such as "call-for-presentations"; events have one call per segment
+        'slug' => [
             'l10n_mode' => 'exclude',
-            'label' => 'tw_events.db:tx_twevents_call_template.remote',
+            'label' => 'tw_events.db:tx_twevents_call_template.slug',
+            'description' => 'tw_events.db:tx_twevents_call_template.slug.description',
             'config' => [
-                'type' => 'check',
-                'renderType' => 'checkboxToggle',
-                'default' => 0,
+                'type' => 'slug',
+                'generatorOptions' => [
+                    'fields' => ['title'],
+                    'replacements' => ['/' => '-'],
+                ],
+                'fallbackCharacter' => '-',
+                'prependSlash' => false,
+                'required' => true,
+            ],
+        ],
+        // Durations to choose from in the form; without them, it asks for none
+        'durations' => [
+            'l10n_mode' => 'exclude',
+            'label' => 'tw_events.db:tx_twevents_call_template.durations',
+            'description' => 'tw_events.db:tx_twevents_call_template.durations.description',
+            'config' => [
+                'type' => 'input',
+                'eval' => 'trim',
+                'placeholder' => '20, 30, 45, 60',
+                'max' => 100,
             ],
         ],
         'description' => [

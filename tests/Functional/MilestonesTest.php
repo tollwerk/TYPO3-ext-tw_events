@@ -46,7 +46,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  * starts in 2098 and which has a party of its own in 2022. A second record of the same kind of point in time starts
  * later and counts as little as a second event on the same page. A meetup in 2020 has no end. The Summit 2100 on a
  * page of its own is announced in 2098. The Summit has a Call for Presentations from 2020 until 2099, which counts
- * instead of its record of this kind.
+ * instead of its record of this kind, and an inactive Call for Workshops, which does not count.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -301,7 +301,7 @@ final class MilestonesTest extends FunctionalTestCase
     }
 
     /**
-     * The form of a call shows the field of the jury only for a template that selects anonymously
+     * The form of a call asks for a jury only with an anonymous template, for remote participation only with workshops
      *
      * @return void
      *
@@ -325,7 +325,9 @@ final class MilestonesTest extends FunctionalTestCase
         };
 
         self::assertContains('jury', $fields(1));
+        self::assertNotContains('remote', $fields(1));
         self::assertNotContains('jury', $fields(2));
+        self::assertContains('remote', $fields(2));
         unset($GLOBALS['BE_USER'], $GLOBALS['LANG']);
     }
 

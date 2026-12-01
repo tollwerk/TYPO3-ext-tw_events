@@ -32,7 +32,7 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'template, --palette--;;period, jury',
+            'showitem' => 'active, template, --palette--;;period, remote, jury',
         ],
     ],
     'palettes' => [
@@ -62,13 +62,23 @@ return [
                 'required' => true,
             ],
         ],
+        // A call without a period is open while it is active, such as for a meetup
+        'active' => [
+            'label' => 'tw_events.db:tx_twevents_call.active',
+            'description' => 'tw_events.db:tx_twevents_call.active.description',
+            'config' => [
+                'type' => 'check',
+                'renderType' => 'checkboxToggle',
+                'default' => 1,
+            ],
+        ],
         'start' => [
             'label' => 'tw_events.db:tx_twevents_call.start',
-            'description' => 'tw_events.db:local_time',
+            'description' => 'tw_events.db:tx_twevents_call.start.description',
             'config' => [
                 'type' => 'datetime',
                 'dbType' => 'datetime',
-                'required' => true,
+                'nullable' => true,
             ],
         ],
         'end' => [
@@ -78,6 +88,17 @@ return [
                 'type' => 'datetime',
                 'dbType' => 'datetime',
                 'nullable' => true,
+            ],
+        ],
+        // Not every event can offer workshops remotely; people who propose one then choose
+        'remote' => [
+            'label' => 'tw_events.db:tx_twevents_call.remote',
+            'description' => 'tw_events.db:tx_twevents_call.remote.description',
+            'displayCond' => 'USER:' . CallConditions::class . '->isForWorkshops',
+            'config' => [
+                'type' => 'check',
+                'renderType' => 'checkboxToggle',
+                'default' => 0,
             ],
         ],
         // Members of the group rate the proposals of an anonymous call

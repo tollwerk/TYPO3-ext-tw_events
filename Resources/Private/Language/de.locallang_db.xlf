@@ -135,6 +135,14 @@
                 <source>Call for proposals</source>
                 <target state="translated">Call für Beiträge</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.active" resname="tx_twevents_call.active">
+                <source>Active</source>
+                <target state="translated">Aktiv</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.active.description" resname="tx_twevents_call.active.description">
+                <source>An active call is open during its period; without a period, until it is switched off. It closes at the latest when the event starts.</source>
+                <target state="translated">Ein aktiver Call ist in seinem Zeitraum offen, ohne Zeitraum, bis er ausgeschaltet wird. Spätestens mit Beginn der Veranstaltung ist er geschlossen.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.end" resname="tx_twevents_call.end">
                 <source>End</source>
                 <target state="translated">Ende</target>
@@ -151,9 +159,21 @@
                 <source>Group of website users who rate the proposals of this anonymous call.</source>
                 <target state="translated">Gruppe der Website-Benutzer, die die Beiträge dieses anonymen Calls bewerten.</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.remote" resname="tx_twevents_call.remote">
+                <source>Remote participation possible</source>
+                <target state="translated">Remote-Teilnahme möglich</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.remote.description" resname="tx_twevents_call.remote.description">
+                <source>People who propose a workshop then choose whether participants can only attend in person or also remotely.</source>
+                <target state="translated">Wer einen Workshop vorschlägt, wählt dann, ob die Teilnahme nur vor Ort oder auch remote möglich ist.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
                 <source>Start</source>
                 <target state="translated">Beginn</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.start.description" resname="tx_twevents_call.start.description">
+                <source>Local time at the event, in its time zone. Without a start, the call is open as soon as it is active.</source>
+                <target state="translated">Ortszeit der Veranstaltung, in ihrer Zeitzone. Ohne Beginn ist der Call offen, sobald er aktiv ist.</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call.template" resname="tx_twevents_call.template">
                 <source>Template</source>
@@ -175,6 +195,14 @@
                 <source>Shown above the form: conditions, dates and what the call is looking for. Placeholders take the dates of each event: {event.title}, {event.start}, {event.end}, {call.start} and {call.end}.</source>
                 <target state="translated">Steht über dem Formular: Bedingungen, Termine und was der Call sucht. Platzhalter setzen die Daten der jeweiligen Veranstaltung ein: {event.title}, {event.start}, {event.end}, {call.start} und {call.end}.</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call_template.durations" resname="tx_twevents_call_template.durations">
+                <source>Durations to choose from</source>
+                <target state="translated">Dauern zur Auswahl</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.durations.description" resname="tx_twevents_call_template.durations.description">
+                <source>In minutes, separated by commas, such as “20, 30, 45, 60” or “180, 360”. Without durations, the form asks for none.</source>
+                <target state="translated">In Minuten, durch Kommas getrennt, etwa „20, 30, 45, 60“ oder „180, 360“. Ohne Dauern fragt das Formular nach keiner.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call_template.kind" resname="tx_twevents_call_template.kind">
                 <source>Proposals for</source>
                 <target state="translated">Beiträge für</target>
@@ -190,10 +218,6 @@
             <trans-unit id="tx_twevents_call_template.kind.workshop" resname="tx_twevents_call_template.kind.workshop">
                 <source>Workshops</source>
                 <target state="translated">Workshops</target>
-            </trans-unit>
-            <trans-unit id="tx_twevents_call_template.remote" resname="tx_twevents_call_template.remote">
-                <source>Remote presentations possible</source>
-                <target state="translated">Remote vortragen möglich</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.response_days" resname="tx_twevents_call_template.response_days">
                 <source>Days to accept</source>
@@ -214,6 +238,14 @@
             <trans-unit id="tx_twevents_call_template.selection.open" resname="tx_twevents_call_template.selection.open">
                 <source>Open: the editors choose</source>
                 <target state="translated">Offen: die Redaktion wählt aus</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.slug" resname="tx_twevents_call_template.slug">
+                <source>URL segment</source>
+                <target state="translated">URL-Segment</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.slug.description" resname="tx_twevents_call_template.slug.description">
+                <source>The address of the call under its event, such as “call-for-presentations”. An event has one call per segment.</source>
+                <target state="translated">Die Adresse des Calls unter seiner Veranstaltung, etwa „call-for-presentations“. Eine Veranstaltung hat je Segment einen Call.</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.title" resname="tx_twevents_call_template.title">
                 <source>Name</source>
@@ -578,6 +610,18 @@
             <trans-unit id="tx_twevents_participation.event" resname="tx_twevents_participation.event">
                 <source>Event</source>
                 <target state="translated">Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode" resname="tx_twevents_session.attendance_mode">
+                <source>Participation</source>
+                <target state="translated">Teilnahme</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode.mixed" resname="tx_twevents_session.attendance_mode.mixed">
+                <source>In person and remotely</source>
+                <target state="translated">Vor Ort und remote</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode.offline" resname="tx_twevents_session.attendance_mode.offline">
+                <source>In person only</source>
+                <target state="translated">Nur vor Ort</target>
             </trans-unit>
             <trans-unit id="tx_twevents_session.event" resname="tx_twevents_session.event">
                 <source>Event</source>

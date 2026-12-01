@@ -24,8 +24,8 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
  * Named points in time of events, from their records and their calls
  *
  * Editors keep points in time as records at their event. The period of a call is the point in time of its kind, the
- * Call for Proposals or the Call for Workshops, so it is not kept twice: once an event has a call of a kind, records
- * of that kind no longer count.
+ * Call for Proposals or the Call for Workshops, so it is not kept twice: once an event has an active call of a kind,
+ * records of that kind no longer count. A call without a period gives a point in time without start and end.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -89,7 +89,10 @@ final readonly class MilestoneRecords
         $rows = $query->select('calls.uid', 'calls.event', 'templates.kind', 'calls.start', 'calls.end')
             ->from('tx_twevents_call', 'calls')
             ->join('calls', 'tx_twevents_call_template', 'templates', 'templates.uid = calls.template')
-            ->where($query->expr()->in('calls.event', $events))
+            ->where(
+                $query->expr()->in('calls.event', $events),
+                $query->expr()->eq('calls.active', $query->createNamedParameter(1, Connection::PARAM_INT)),
+            )
             ->executeQuery()
             ->fetchAllAssociative();
 

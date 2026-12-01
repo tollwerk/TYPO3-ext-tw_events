@@ -102,6 +102,12 @@
             <trans-unit id="tx_twevents_call" resname="tx_twevents_call">
                 <source>Call for proposals</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.active" resname="tx_twevents_call.active">
+                <source>Active</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.active.description" resname="tx_twevents_call.active.description">
+                <source>An active call is open during its period; without a period, until it is switched off. It closes at the latest when the event starts.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.end" resname="tx_twevents_call.end">
                 <source>End</source>
             </trans-unit>
@@ -114,8 +120,17 @@
             <trans-unit id="tx_twevents_call.jury.description" resname="tx_twevents_call.jury.description">
                 <source>Group of website users who rate the proposals of this anonymous call.</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.remote" resname="tx_twevents_call.remote">
+                <source>Remote participation possible</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.remote.description" resname="tx_twevents_call.remote.description">
+                <source>People who propose a workshop then choose whether participants can only attend in person or also remotely.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.start" resname="tx_twevents_call.start">
                 <source>Start</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.start.description" resname="tx_twevents_call.start.description">
+                <source>Local time at the event, in its time zone. Without a start, the call is open as soon as it is active.</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call.template" resname="tx_twevents_call.template">
                 <source>Template</source>
@@ -132,6 +147,12 @@
             <trans-unit id="tx_twevents_call_template.description.description" resname="tx_twevents_call_template.description.description">
                 <source>Shown above the form: conditions, dates and what the call is looking for. Placeholders take the dates of each event: {event.title}, {event.start}, {event.end}, {call.start} and {call.end}.</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call_template.durations" resname="tx_twevents_call_template.durations">
+                <source>Durations to choose from</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.durations.description" resname="tx_twevents_call_template.durations.description">
+                <source>In minutes, separated by commas, such as “20, 30, 45, 60” or “180, 360”. Without durations, the form asks for none.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call_template.kind" resname="tx_twevents_call_template.kind">
                 <source>Proposals for</source>
             </trans-unit>
@@ -143,9 +164,6 @@
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.kind.workshop" resname="tx_twevents_call_template.kind.workshop">
                 <source>Workshops</source>
-            </trans-unit>
-            <trans-unit id="tx_twevents_call_template.remote" resname="tx_twevents_call_template.remote">
-                <source>Remote presentations possible</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.response_days" resname="tx_twevents_call_template.response_days">
                 <source>Days to accept</source>
@@ -161,6 +179,12 @@
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.selection.open" resname="tx_twevents_call_template.selection.open">
                 <source>Open: the editors choose</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.slug" resname="tx_twevents_call_template.slug">
+                <source>URL segment</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.slug.description" resname="tx_twevents_call_template.slug.description">
+                <source>The address of the call under its event, such as “call-for-presentations”. An event has one call per segment.</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.title" resname="tx_twevents_call_template.title">
                 <source>Name</source>
@@ -434,6 +458,15 @@
             </trans-unit>
             <trans-unit id="tx_twevents_participation.event" resname="tx_twevents_participation.event">
                 <source>Event</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode" resname="tx_twevents_session.attendance_mode">
+                <source>Participation</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode.mixed" resname="tx_twevents_session.attendance_mode.mixed">
+                <source>In person and remotely</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_session.attendance_mode.offline" resname="tx_twevents_session.attendance_mode.offline">
+                <source>In person only</source>
             </trans-unit>
             <trans-unit id="tx_twevents_session.event" resname="tx_twevents_session.event">
                 <source>Event</source>
