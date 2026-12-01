@@ -20,14 +20,17 @@ use DateTimeZone;
 use Doctrine\DBAL\Exception as DBALException;
 use Dom\HTMLDocument;
 use InvalidArgumentException;
+use LogicException;
 use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
+use SodiumException;
 use Tollwerk\TwAccounts\Invitation\Invitations;
 use Tollwerk\TwAccounts\Person\Accounts;
 use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
+use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
@@ -491,6 +494,9 @@ final class CallPageTest extends FunctionalTestCase
      * @throws DBALException If the proposals or the invitations cannot be read or written
      * @throws InvalidArgumentException If the request is invalid
      * @throws SiteNotFoundException If the site is missing
+     * @throws CipherException If a secret invitation cannot be encrypted again
+     * @throws LogicException If a hash cannot be made
+     * @throws SodiumException If the key of the invitations cannot be derived
      */
     public function testPeopleInviteFurtherSpeakers(): void
     {
