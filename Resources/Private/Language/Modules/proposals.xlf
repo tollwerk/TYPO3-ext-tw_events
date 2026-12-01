@@ -40,7 +40,7 @@
                 <source>Duration</source>
             </trans-unit>
             <trans-unit id="column.person" resname="column.person">
-                <source>Person</source>
+                <source>Speakers</source>
             </trans-unit>
             <trans-unit id="column.submitted" resname="column.submitted">
                 <source>Submitted</source>

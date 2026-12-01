@@ -93,7 +93,8 @@ final class ProposalModuleTest extends FunctionalTestCase
         foreach ([1 => 'Anonymous talk', 2 => 'Workshop', 3 => 'Meetup talk'] as $uid => $title) {
             $call = $this->get(Calls::class)->find($uid);
             self::assertInstanceOf(Call::class, $call);
-            $proposals->submit($call, 42, new ProposalData($title, '', '', $uid === 3 ? 20 : 0), $now);
+            $proposal = $proposals->submit($call, 42, new ProposalData($title, '', '', $uid === 3 ? 20 : 0), $now);
+            $proposals->join($call, $proposal, 44, $now);
         }
     }
 
@@ -137,8 +138,14 @@ final class ProposalModuleTest extends FunctionalTestCase
         self::assertStringContainsString('Anonymous talk', $anonymous);
         self::assertStringContainsString('anonymous', $anonymous);
         self::assertStringNotContainsString('Ada', $anonymous);
+        self::assertStringNotContainsString('Alan', $anonymous);
         $workshop = $page->querySelector('#call-2')?->parentElement;
-        self::assertStringContainsString('Ada Lovelace', (string) $workshop?->textContent);
+        $people = [];
+        foreach ($workshop?->querySelectorAll('td li a') ?? [] as $person) {
+            $people[] = trim((string) $person->textContent);
+        }
+
+        self::assertSame(['Ada Lovelace', 'Alan Turing'], $people);
         $link = (string) $workshop?->querySelector('th a')?->getAttribute('href');
         self::assertStringContainsString('tx_twevents_proposal', $link);
         $meetup = (string) $page->querySelector('#call-3')?->parentElement?->textContent;

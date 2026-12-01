@@ -27,8 +27,9 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 /**
  * Proposals in a folder, grouped by their call, as the backend lists them
  *
- * Every proposal lies in the folder of its event. The list names the person only in an open call; in an anonymous
- * call, the backend has no key to the identity and shows none. Times are in the time zone of the event.
+ * Every proposal lies in the folder of its event. The list names the person who submitted it and the further
+ * speakers only in an open call; in an anonymous call, the backend has no key to the identities and shows none. Times
+ * are in the time zone of the event.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -63,6 +64,7 @@ final readonly class ProposalRows
      *         duration: integer,
      *         person: integer,
      *         name: string,
+     *         speakers: list<array{person: integer, name: string}>,
      *         submitted: DateTimeImmutable
      *     }>
      * }>
@@ -72,7 +74,17 @@ final readonly class ProposalRows
     public function onPage(int $page): array
     {
         $rows = $this->rows($page);
-        $names = $this->names($rows);
+        $speakers = $this->speakers($rows);
+        $people = array_merge(...array_values($speakers));
+        foreach ($rows as $row) {
+            if (!($this->text($row['selection'] ?? null) !== CallSelection::Anonymous->value)) {
+                continue;
+            }
+
+            $people[] = $this->int($row['person'] ?? null);
+        }
+
+        $names = $this->names($people);
         $calls = [];
         foreach ($rows as $row) {
             $call = $this->int($row['call_uid'] ?? null);
@@ -85,13 +97,18 @@ final readonly class ProposalRows
                 'proposals' => [],
             ];
             $person = $anonymous ? 0 : $this->int($row['person'] ?? null);
+            $uid = $this->int($row['uid'] ?? null);
             $calls[$call]['proposals'][] = [
-                'uid' => $this->int($row['uid'] ?? null),
+                'uid' => $uid,
                 'title' => $this->text($row['title'] ?? null),
                 'status' => $this->text($row['status'] ?? null),
                 'duration' => $this->int($row['duration'] ?? null),
                 'person' => $person,
                 'name' => $names[$person] ?? '',
+                'speakers' => array_map(
+                    static fn(int $speaker): array => ['person' => $speaker, 'name' => $names[$speaker] ?? ''],
+                    $speakers[$uid] ?? [],
+                ),
                 'submitted' => new DateTimeImmutable()
                     ->setTimestamp($this->int($row['crdate'] ?? null))
                     ->setTimezone(LocalTime::zone($this->text($row['timezone'] ?? null))),
@@ -151,26 +168,63 @@ final readonly class ProposalRows
     }
 
     /**
-     * Names of the people of open calls
+     * Further speakers of the proposals in open calls; in anonymous calls their rows name no person
      *
      * @param list<array<string, mixed>> $rows Proposals
+     *
+     * @return array<integer, list<integer>> Uids of the people by proposal, in the order they joined
+     *
+     * @throws DBALException If they cannot be read
+     */
+    private function speakers(array $rows): array
+    {
+        $proposals = [];
+        foreach ($rows as $row) {
+            if ($this->text($row['selection'] ?? null) === CallSelection::Anonymous->value) {
+                continue;
+            }
+
+            $proposals[] = $this->int($row['uid'] ?? null);
+        }
+
+        if ($proposals === []) {
+            return [];
+        }
+
+        $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_proposal_person');
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $records = $query->select('proposal', 'person')->from('tx_twevents_proposal_person')
+            ->where(
+                $query->expr()->in(
+                    'proposal',
+                    $query->createNamedParameter($proposals, Connection::PARAM_INT_ARRAY),
+                ),
+                $query->expr()->eq('role', $query->createNamedParameter('speaker')),
+                $query->expr()->gt('person', $query->createNamedParameter(0, Connection::PARAM_INT)),
+            )
+            ->orderBy('uid')
+            ->executeQuery()
+            ->fetchAllAssociative();
+        $speakers = [];
+        foreach ($records as $record) {
+            $speakers[$this->int($record['proposal'] ?? null)][] = $this->int($record['person'] ?? null);
+        }
+
+        return $speakers;
+    }
+
+    /**
+     * Names of people
+     *
+     * @param list<integer> $people Uids of the people; 0 for none
      *
      * @return array<integer, string> Names by uid
      *
      * @throws DBALException If they cannot be read
      */
-    private function names(array $rows): array
+    private function names(array $people): array
     {
-        $people = [];
-        foreach ($rows as $row) {
-            $person = $this->int($row['person'] ?? null);
-            if ($person <= 0 || $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value) {
-                continue;
-            }
-
-            $people[] = $person;
-        }
-
+        $people = array_values(array_filter($people, static fn(int $person): bool => $person > 0));
         if ($people === []) {
             return [];
         }

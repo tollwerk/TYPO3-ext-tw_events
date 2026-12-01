@@ -52,8 +52,8 @@
                 <target state="translated">Dauer</target>
             </trans-unit>
             <trans-unit id="column.person" resname="column.person">
-                <source>Person</source>
-                <target state="translated">Person</target>
+                <source>Speakers</source>
+                <target state="translated">Vortragende</target>
             </trans-unit>
             <trans-unit id="column.submitted" resname="column.submitted">
                 <source>Submitted</source>

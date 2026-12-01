@@ -342,14 +342,19 @@ final class ProposalsTest extends FunctionalTestCase
         self::assertInstanceOf(Call::class, $workshops);
         self::assertInstanceOf(Call::class, $meetup);
         $proposals->submit($meetup, 43, new ProposalData('Meetup talk', '', '', 20), $now);
-        $proposals->submit($presentations, 42, new ProposalData('Talk', '', ''), $now);
-        $proposals->submit($workshops, 42, new ProposalData('Workshop', '', '', 360), $now);
+        $talkUid = $proposals->submit($presentations, 42, new ProposalData('Talk', '', ''), $now);
+        $workshopUid = $proposals->submit($workshops, 42, new ProposalData('Workshop', '', '', 360), $now);
+        $proposals->join($presentations, $talkUid, 45, $now);
+        $proposals->join($workshops, $workshopUid, 44, $now);
+        $proposals->join($workshops, $workshopUid, 46, $now);
 
         $rows = $this->get(ProposalRows::class)->onPage(2);
         self::assertSame([1, 2, 3], array_column($rows, 'call'));
         self::assertSame(['Summit', 'Summit', 'Meetup'], array_column($rows, 'event'));
         $summit = $rows[0] ?? null;
         $workshop = $rows[1]['proposals'][0] ?? null;
+        self::assertSame([], $rows[0]['proposals'][0]['speakers'] ?? null);
+        self::assertSame(['Alan Turing', 'Edsger Dijkstra'], array_column($workshop['speakers'] ?? [], 'name'));
         $meetup = $rows[2] ?? null;
         self::assertTrue($summit['anonymous'] ?? null);
         self::assertSame(0, $summit['proposals'][0]['person'] ?? null);

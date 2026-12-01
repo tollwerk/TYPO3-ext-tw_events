@@ -32,8 +32,8 @@ use TYPO3\CMS\Core\Type\Bitmask\Permission;
  * Backend module that lists the proposals in a folder
  *
  * Proposals lie in the folder of their event. The module lists those in the folder chosen in the page tree, grouped
- * by call, each with a link to its record; in an open call also its person. It needs read access to the folder and
- * to the table of proposals.
+ * by call, each with a link to its record; in an open call also its person and its further speakers. It needs read
+ * access to the folder and to the table of proposals.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -107,6 +107,10 @@ final readonly class ProposalModuleController
                     'personEdit' => $proposal['person'] > 0
                         ? $this->edit('fe_users', $proposal['person'], $return)
                         : '',
+                    'speakers' => array_map(fn(array $speaker): array => [
+                        ...$speaker,
+                        'edit' => $this->edit('fe_users', $speaker['person'], $return),
+                    ], $proposal['speakers']),
                 ];
             }
         }
