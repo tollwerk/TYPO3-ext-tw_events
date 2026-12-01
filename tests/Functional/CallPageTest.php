@@ -403,8 +403,8 @@ final class CallPageTest extends FunctionalTestCase
     }
 
     /**
-     * A person changes their proposal in the form they submitted it with, and withdraws it after a confirmation;
-     * nobody else sees or changes it
+     * A person changes their proposal in the form they submitted it with, and withdraws it after a confirmation,
+     * which the mails confirm; nobody else sees or changes it
      *
      * @return void
      *
@@ -463,6 +463,11 @@ final class CallPageTest extends FunctionalTestCase
 
         self::assertSame(303, $this->send($path, ['withdraw' => $uid, 'confirm' => '1'], 1)->getStatusCode());
         self::assertSame('withdrawn', $this->latest('status'));
+        $mails = $this->mails();
+        self::assertCount(4, $mails);
+        self::assertStringContainsString('Subject: Withdrawn: Forms for all', $mails[2]);
+        self::assertStringContainsString('You withdrew your proposal to the Call for Presentations', $mails[2]);
+        self::assertStringContainsString('Ada Lovelace withdrew a proposal', $mails[3]);
         $own = $this->page($path, 1);
         self::assertNull($own->querySelector('.Proposal__actions'));
         self::assertStringContainsString('withdrawn', (string) $own->querySelector('.Proposal__status')?->textContent);

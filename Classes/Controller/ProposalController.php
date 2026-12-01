@@ -157,7 +157,7 @@ final class ProposalController extends ActionController
         $this->view->assignMultiple(['form' => $form->view(), 'values' => []]);
         if ($this->request->getMethod() === 'POST') {
             if ($this->uidArgument('withdraw') > 0) {
-                $this->withdraw($call, $uid, $user, $now);
+                $this->withdraw($call, $person, $user, $now);
             } elseif (max($this->uidArgument('edit'), $this->uidArgument('proposal')) > 0) {
                 $this->edit($call, $uid, $user, $now);
             } elseif ($call->isOpen($now) && $missing === []) {
@@ -218,10 +218,8 @@ final class ProposalController extends ActionController
         $data = $this->check($form, $call, $values);
         if ($data instanceof ProposalData) {
             $this->proposals->submit($call, Accounts::uid($person), $data, $now);
-            $event = $this->eventRepository->findByUid($call->event);
-            $link = (string) $this->request->getUri()->withQuery('')->withFragment('');
-            $title = $event instanceof Event ? $event->getTitle() : '';
-            $this->mails->submitted($this->request, $call, $title, $person, $data, $link);
+            $title = $this->eventTitle($call);
+            $this->mails->submitted($this->request, $call, $title, $person, $data, $this->link());
             $this->succeeded($user, 'submitted');
         }
 
@@ -266,10 +264,10 @@ final class ProposalController extends ActionController
     }
 
     /**
-     * Ask whether to withdraw an own proposal, and withdraw it after the confirmation
+     * Ask whether to withdraw an own proposal, and withdraw it after the confirmation and send the mails about it
      *
      * @param Call                       $call   Call
-     * @param integer                    $person Uid of the person
+     * @param array<string, mixed>       $person Record of the person
      * @param FrontendUserAuthentication $user   Session of the person
      * @param DateTimeImmutable          $now    Time
      *
@@ -278,20 +276,54 @@ final class ProposalController extends ActionController
      * @throws DBALException If it cannot be read or written
      * @throws PropagateResponseException To load the page again after the proposal is withdrawn
      * @throws InvalidArgumentException If the address of the page is invalid
+     * @throws ContainerExceptionInterface If the address of the editors is not defined
+     * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
      */
-    private function withdraw(Call $call, int $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
-    {
-        $proposal = $this->own($this->uidArgument('withdraw'), $person, $call);
+    private function withdraw(
+        Call $call,
+        array $person,
+        FrontendUserAuthentication $user,
+        DateTimeImmutable $now,
+    ): void {
+        $proposal = $this->own($this->uidArgument('withdraw'), Accounts::uid($person), $call);
         if (!$proposal instanceof Proposal || !$proposal->isWithdrawable()) {
             return;
         }
 
         if ($this->argument('confirm') === '1') {
             $this->proposals->withdraw($proposal, $now);
+            $title = $this->eventTitle($call);
+            $this->mails->withdrawn($this->request, $call, $title, $person, $proposal->data, $this->link());
             $this->succeeded($user, 'withdrawn');
         }
 
         $this->view->assign('withdrawing', $proposal);
+    }
+
+    /**
+     * Title of the event of a call, in the language of the page
+     *
+     * @param Call $call Call
+     *
+     * @return string Title, or an empty string if the event cannot be found
+     */
+    private function eventTitle(Call $call): string
+    {
+        $event = $this->eventRepository->findByUid($call->event);
+
+        return $event instanceof Event ? $event->getTitle() : '';
+    }
+
+    /**
+     * Address of the page of the call
+     *
+     * @return string
+     *
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function link(): string
+    {
+        return (string) $this->request->getUri()->withQuery('')->withFragment('');
     }
 
     /**

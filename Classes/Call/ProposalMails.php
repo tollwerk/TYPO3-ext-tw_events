@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Mails about a new proposal: the confirmation to its person and the notice to the editors
+ * Mails about a new or withdrawn proposal: the confirmation to its person and the notice to the editors
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -32,11 +32,12 @@ use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use UnexpectedValueException;
 
 /**
- * Mails about a new proposal: the confirmation to its person and the notice to the editors
+ * Mails about a new or withdrawn proposal: the confirmation to its person and the notice to the editors
  *
  * The editors get the notice at the address of the site setting "twEvents.calls.editors", or else at the contact
  * address of tw_base; without either, no notice goes out. In an anonymous call, the notice does not name the person.
- * The proposal is stored before the mails go out, so a mail that cannot be sent is logged and loses nothing.
+ * The proposal is stored or withdrawn before the mails go out, so a mail that cannot be sent is logged and loses
+ * nothing.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -92,19 +93,83 @@ final readonly class ProposalMails
         ProposalData $data,
         string $link,
     ): void {
+        $this->changed('submitted', $request, $call, $event, $person, $data, $link);
+    }
+
+    /**
+     * Confirm a withdrawn proposal to its person and tell the editors about it
+     *
+     * @param ServerRequestInterface $request Request, for the site and its language
+     * @param Call                   $call    Call
+     * @param string                 $event   Title of the event
+     * @param array<string, mixed>   $person  Record of the person
+     * @param ProposalData           $data    What the person entered
+     * @param string                 $link    Address of the page of the call
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the format of mails or an address is invalid
+     * @throws ContainerExceptionInterface If a setting is not defined
+     * @throws DBALException If the page of the legal notice cannot be read
+     * @throws UnexpectedValueException If the page of the legal notice cannot be read
+     */
+    public function withdrawn(
+        ServerRequestInterface $request,
+        Call $call,
+        string $event,
+        array $person,
+        ProposalData $data,
+        string $link,
+    ): void {
+        $this->changed('withdrawn', $request, $call, $event, $person, $data, $link);
+    }
+
+    /**
+     * Tell the person and the editors that a proposal changed
+     *
+     * @param string                 $change  What changed: "submitted" or "withdrawn"
+     * @param ServerRequestInterface $request Request, for the site and its language
+     * @param Call                   $call    Call
+     * @param string                 $event   Title of the event
+     * @param array<string, mixed>   $person  Record of the person
+     * @param ProposalData           $data    What the person entered
+     * @param string                 $link    Address of the page of the call
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException If the format of mails or an address is invalid
+     * @throws ContainerExceptionInterface If a setting is not defined
+     * @throws DBALException If the page of the legal notice cannot be read
+     * @throws UnexpectedValueException If the page of the legal notice cannot be read
+     */
+    private function changed(
+        string $change,
+        ServerRequestInterface $request,
+        Call $call,
+        string $event,
+        array $person,
+        ProposalData $data,
+        string $link,
+    ): void {
         $labels = $this->labels($request);
         $title = $labels->sL(self::LABELS . 'call.title.' . $call->kind->value);
-        $variables = ['call' => $title, 'event' => $event, 'title' => $data->title, 'link' => $link];
+        $variables = [
+            'change' => $change,
+            'call' => $title,
+            'event' => $event,
+            'title' => $data->title,
+            'anonymous' => $call->isAnonymous(),
+            'link' => $link,
+        ];
         $name = Accounts::name($person);
         $email = Accounts::text($person['email'] ?? null);
         if ($email !== '') {
-            $this->send($request, new Address($email, $name), 'TwEvents/ProposalSubmitted', \sprintf(
-                $labels->sL(self::LABELS . 'mail.submitted.subject'),
+            $this->send($request, new Address($email, $name), 'TwEvents/ProposalConfirmation', \sprintf(
+                $labels->sL(self::LABELS . 'mail.confirmation.' . $change . '.subject'),
                 $data->title,
             ), [
                 ...$variables,
                 'name' => $name,
-                'anonymous' => $call->isAnonymous(),
                 'days' => $call->responseDays,
                 'facts' => $this->facts($labels, $call, $data, false),
             ]);
@@ -115,14 +180,13 @@ final readonly class ProposalMails
             return;
         }
 
-        $this->send($request, new Address($editors), 'TwEvents/ProposalReceived', \sprintf(
-            $labels->sL(self::LABELS . 'mail.received.subject'),
+        $this->send($request, new Address($editors), 'TwEvents/ProposalNotice', \sprintf(
+            $labels->sL(self::LABELS . 'mail.notice.' . $change . '.subject'),
             $title,
             $event,
         ), [
             ...$variables,
             'submitter' => $call->isAnonymous() ? '' : $name,
-            'anonymous' => $call->isAnonymous(),
             'facts' => $this->facts($labels, $call, $data, true),
         ]);
     }

@@ -1,0 +1,11 @@
+<f:layout name="TwBase" />
+<f:section name="Main"><f:comment>The text part is no HTML: escaped, names and titles would show "&amp;" and "&#039;". Nothing here reaches a browser.</f:comment><f:format.raw><f:translate key="tw_accounts.messages:mail.greeting" />
+
+<f:if condition="{submitter}"><f:then><f:translate key="tw_events.messages:mail.notice.{change}.intro.person" arguments="{0: submitter, 1: call, 2: event}" /></f:then><f:else><f:translate key="tw_events.messages:mail.notice.{change}.intro" arguments="{0: call, 1: event}" /></f:else></f:if>
+<f:for each="{facts}" as="fact">
+{fact.label}: {fact.value}</f:for><f:if condition="{anonymous}">
+
+<f:translate key="tw_events.messages:mail.notice.anonymous" /></f:if><f:if condition="{link}">
+
+{link}</f:if><f:comment>The raw text part above ends here.</f:comment></f:format.raw></f:section>
+<f:section name="Reason"><f:comment>As above, the reason is text, not HTML.</f:comment><f:format.raw><f:translate key="tw_events.messages:mail.notice.reason" arguments="{0: website}" /></f:format.raw></f:section>

@@ -1,5 +1,6 @@
 <f:comment>
-    Mail to a person after they submitted a proposal
+    Mail to a person after they submitted or withdrew a proposal
+    @param string change What happened: "submitted" or "withdrawn"
     @param string name Name of the person, or '' if unknown
     @param string call Name of the call, such as "Call for Presentations"
     @param string event Title of the event
@@ -13,10 +14,10 @@
 <f:layout name="TwBase" />
 <f:section name="Main">
     <twc:mail.paragraph><f:if condition="{name}"><f:then><f:translate key="tw_accounts.messages:mail.greeting.name" arguments="{0: name}" /></f:then><f:else><f:translate key="tw_accounts.messages:mail.greeting" /></f:else></f:if></twc:mail.paragraph>
-    <twc:mail.paragraph><f:translate key="tw_events.messages:mail.submitted.intro" arguments="{0: call, 1: event}" /></twc:mail.paragraph>
+    <twc:mail.paragraph><f:translate key="tw_events.messages:mail.confirmation.{change}.intro" arguments="{0: call, 1: event}" /></twc:mail.paragraph>
     <twc:mail.facts items="{facts}" />
-    <twc:mail.paragraph><f:render section="next" arguments="{_all}" /></twc:mail.paragraph>
+    <f:if condition="{change} == 'submitted'"><twc:mail.paragraph><f:render section="next" arguments="{_all}" /></twc:mail.paragraph></f:if>
     <f:if condition="{link}"><twc:mail.button href="{link}" label="{f:translate(key: 'tw_events.messages:mail.call')}" /></f:if>
 </f:section>
-<f:section name="next"><f:if condition="{anonymous}"><f:then><f:translate key="tw_events.messages:mail.submitted.anonymous" /></f:then><f:else if="{days}"><f:translate key="tw_events.messages:mail.submitted.days" arguments="{0: days}" /></f:else><f:else><f:translate key="tw_events.messages:mail.submitted.open" /></f:else></f:if></f:section>
-<f:section name="Reason"><f:translate key="tw_events.messages:mail.submitted.reason" arguments="{0: website}" /></f:section>
+<f:section name="next"><f:if condition="{anonymous}"><f:then><f:translate key="tw_events.messages:mail.confirmation.next.anonymous" /></f:then><f:else if="{days}"><f:translate key="tw_events.messages:mail.confirmation.next.days" arguments="{0: days}" /></f:else><f:else><f:translate key="tw_events.messages:mail.confirmation.next.open" /></f:else></f:if></f:section>
+<f:section name="Reason"><f:translate key="tw_events.messages:mail.confirmation.{change}.reason" arguments="{0: website}" /></f:section>
