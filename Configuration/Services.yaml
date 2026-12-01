@@ -48,3 +48,10 @@ services:
 
   Tollwerk\TwEvents\Tca\LongitudeEvaluation:
     public: true
+
+  # Other extensions, such as the account of a person, read calls and the own proposals
+  Tollwerk\TwEvents\Call\Calls:
+    public: true
+
+  Tollwerk\TwEvents\Call\Proposals:
+    public: true

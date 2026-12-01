@@ -67,6 +67,10 @@
                 <source>Calls</source>
                 <target state="translated">Calls</target>
             </trans-unit>
+            <trans-unit id="tabs.conditions" resname="tabs.conditions">
+                <source>Conditions</source>
+                <target state="translated">Bedingungen</target>
+            </trans-unit>
             <trans-unit id="tabs.links_coverage" resname="tabs.links_coverage">
                 <source>Links &amp; coverage</source>
                 <target state="translated">Links &amp; Berichte</target>
@@ -594,6 +598,54 @@
             <trans-unit id="tx_twevents_participation.role.supporter" resname="tx_twevents_participation.role.supporter">
                 <source>Supporter</source>
                 <target state="translated">Unterstützende</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal" resname="tx_twevents_proposal">
+                <source>Proposal</source>
+                <target state="translated">Beitragsvorschlag</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.call" resname="tx_twevents_proposal.call">
+                <source>Call</source>
+                <target state="translated">Call</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.consented_at" resname="tx_twevents_proposal.consented_at">
+                <source>Agreed to the code of conduct and the privacy policy</source>
+                <target state="translated">Code of Conduct und Datenschutz zugestimmt</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.event" resname="tx_twevents_proposal.event">
+                <source>Event</source>
+                <target state="translated">Veranstaltung</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.invoice" resname="tx_twevents_proposal.invoice">
+                <source>Confirmed being able to issue a proper invoice</source>
+                <target state="translated">Hat bestätigt, eine ordentliche Rechnung stellen zu können</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.kind" resname="tx_twevents_proposal.kind">
+                <source>Session type</source>
+                <target state="translated">Typ der Session</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.note" resname="tx_twevents_proposal.note">
+                <source>Note to the jury or the editors</source>
+                <target state="translated">Notiz an Jury oder Redaktion</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.revenue" resname="tx_twevents_proposal.revenue">
+                <source>Wants the ticket revenue of the workshop</source>
+                <target state="translated">Möchte die Einnahmen aus den Tickets des Workshops</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status" resname="tx_twevents_proposal.status">
+                <source>Status</source>
+                <target state="translated">Stand</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.submitted" resname="tx_twevents_proposal.status.submitted">
+                <source>Submitted</source>
+                <target state="translated">Eingereicht</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.withdrawn" resname="tx_twevents_proposal.status.withdrawn">
+                <source>Withdrawn</source>
+                <target state="translated">Zurückgezogen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.title" resname="tx_twevents_proposal.title">
+                <source>Title</source>
+                <target state="translated">Titel</target>
             </trans-unit>
             <trans-unit id="tx_twevents_series" resname="tx_twevents_series">
                 <source>Series</source>

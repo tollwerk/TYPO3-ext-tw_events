@@ -1,0 +1,21 @@
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot","sorting"
+,1,0,"Accessibility Club","/",1,1,1
+,2,1,"Events","/events",254,0,2
+"tx_twevents_event"
+,"uid","pid","title","slug","start","end","timezone","announce_at"
+,1,2,"Summit","summit","2099-06-01 09:00:00","2099-06-02 18:00:00","Europe/Berlin",0
+,2,2,"Meetup","meetup","2099-03-17 18:30:00",\NULL,"Europe/Berlin",0
+"fe_groups"
+,"uid","pid","title"
+,1,1,"Jury 2099"
+"tx_twevents_call_template"
+,"uid","pid","title","slug","kind","selection","durations","response_days"
+,1,1,"Call for Presentations (Summit)","call-for-presentations","talk","anonymous","",3
+,2,1,"Call for Workshops (Summit)","call-for-workshops","workshop","open","180, 360",5
+,3,1,"Call for Presentations (Meetup)","call-for-presentations","talk","open","20, 30, 45, 60",3
+"tx_twevents_call"
+,"uid","pid","event","template","start","end","active","remote","jury"
+,1,2,1,1,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,0,1
+,2,2,1,2,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,1,0
+,3,2,2,3,\NULL,\NULL,1,0,0

@@ -48,6 +48,30 @@ CREATE TABLE tx_twevents_call (
 	KEY event (event)
 );
 
+CREATE TABLE tx_twevents_proposal (
+	# Values of CallKind and ProposalStatus
+	kind varchar(16) DEFAULT 'talk' NOT NULL,
+	status varchar(16) DEFAULT 'submitted' NOT NULL,
+	attendance_mode varchar(16) DEFAULT 'offline' NOT NULL,
+	KEY call_uid (call_uid, status)
+);
+
+# The people of a proposal. In an anonymous call, person is 0 and identity holds the uid of the person encrypted, so
+# the proposal does not lead to anyone until the jury has finished; lookup finds the proposals of a person without
+# decrypting, see Identities. No TCA: the backend does not show these records.
+CREATE TABLE tx_twevents_proposal_person (
+	uid int(10) unsigned NOT NULL auto_increment,
+	proposal int(10) unsigned DEFAULT '0' NOT NULL,
+	person int(10) unsigned DEFAULT '0' NOT NULL,
+	identity text,
+	lookup varchar(64) DEFAULT '' NOT NULL,
+	role varchar(16) DEFAULT 'submitter' NOT NULL,
+	crdate int(10) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY proposal (proposal),
+	KEY lookup (lookup)
+);
+
 CREATE TABLE tt_content (
 	# A point in time of the event on the page and its edge, such as "tickets.start", see MilestoneItems
 	tx_twevents_visible_from varchar(64) DEFAULT '' NOT NULL,

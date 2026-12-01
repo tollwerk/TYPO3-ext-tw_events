@@ -51,6 +51,9 @@
             <trans-unit id="tabs.calls" resname="tabs.calls">
                 <source>Calls</source>
             </trans-unit>
+            <trans-unit id="tabs.conditions" resname="tabs.conditions">
+                <source>Conditions</source>
+            </trans-unit>
             <trans-unit id="tabs.links_coverage" resname="tabs.links_coverage">
                 <source>Links &amp; coverage</source>
             </trans-unit>
@@ -446,6 +449,42 @@
             </trans-unit>
             <trans-unit id="tx_twevents_participation.role.supporter" resname="tx_twevents_participation.role.supporter">
                 <source>Supporter</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal" resname="tx_twevents_proposal">
+                <source>Proposal</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.call" resname="tx_twevents_proposal.call">
+                <source>Call</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.consented_at" resname="tx_twevents_proposal.consented_at">
+                <source>Agreed to the code of conduct and the privacy policy</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.event" resname="tx_twevents_proposal.event">
+                <source>Event</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.invoice" resname="tx_twevents_proposal.invoice">
+                <source>Confirmed being able to issue a proper invoice</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.kind" resname="tx_twevents_proposal.kind">
+                <source>Session type</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.note" resname="tx_twevents_proposal.note">
+                <source>Note to the jury or the editors</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.revenue" resname="tx_twevents_proposal.revenue">
+                <source>Wants the ticket revenue of the workshop</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status" resname="tx_twevents_proposal.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.submitted" resname="tx_twevents_proposal.status.submitted">
+                <source>Submitted</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.status.withdrawn" resname="tx_twevents_proposal.status.withdrawn">
+                <source>Withdrawn</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.title" resname="tx_twevents_proposal.title">
+                <source>Title</source>
             </trans-unit>
             <trans-unit id="tx_twevents_series" resname="tx_twevents_series">
                 <source>Series</source>

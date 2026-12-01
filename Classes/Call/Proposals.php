@@ -1,0 +1,293 @@
+<?php
+
+/**
+ * Proposals for sessions: submit, change, withdraw and find the own ones
+ *
+ * @category  Tollwerk
+ * @package   Tollwerk\TwEvents
+ * @author    Joschi Kuphal <joschi@tollwerk.de>
+ * @copyright 2026 tollwerk GmbH
+ * @license   https://spdx.org/licenses/GPL-2.0-or-later.html GPL-2.0-or-later
+ * @link      https://code.tollwerk.net/tollwerk/typo3/extensions/tw-events
+ */
+
+declare(strict_types=1);
+
+namespace Tollwerk\TwEvents\Call;
+
+use DateTimeImmutable;
+use Doctrine\DBAL\Exception as DBALException;
+use SodiumException;
+use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
+
+/**
+ * Proposals for sessions: submit, change, withdraw and find the own ones
+ *
+ * Every call stores its proposals alike, in the folder of its event. Only the record that connects a proposal with
+ * its person differs: in an anonymous call, it holds the person encrypted, see Identities. The person finds their own
+ * proposals by a keyed hash in every call.
+ *
+ * @category  Tollwerk
+ * @package   Tollwerk\TwEvents
+ * @author    Joschi Kuphal <joschi@tollwerk.de>
+ * @copyright 2026 tollwerk GmbH
+ * @license   https://spdx.org/licenses/GPL-2.0-or-later.html GPL-2.0-or-later
+ * @link      https://code.tollwerk.net/tollwerk/typo3/extensions/tw-events
+ */
+final readonly class Proposals
+{
+    /**
+     * Table of the proposals
+     *
+     * @var string
+     */
+    private const string TABLE = 'tx_twevents_proposal';
+
+    /**
+     * Table of the people of the proposals
+     *
+     * @var string
+     */
+    private const string PEOPLE = 'tx_twevents_proposal_person';
+
+    /**
+     * Role of the person who submitted a proposal
+     *
+     * @var string
+     */
+    private const string SUBMITTER = 'submitter';
+
+    /**
+     * Constructor
+     *
+     * @param ConnectionPool $connectionPool Database
+     * @param Identities     $identities     Hidden identities in anonymous calls
+     */
+    public function __construct(
+        private ConnectionPool $connectionPool,
+        private Identities $identities,
+    ) {}
+
+    /**
+     * Submit a proposal to a call
+     *
+     * The proposal and its person are written together, so an anonymous proposal never exists with its person in the
+     * clear, and none exists without its person.
+     *
+     * @param Call              $call   Call
+     * @param integer           $person Uid of the person
+     * @param ProposalData      $data   What the person entered
+     * @param DateTimeImmutable $now    Time, when the person agreed to the conditions
+     *
+     * @return integer Uid of the proposal
+     *
+     * @throws DBALException   If it cannot be written
+     * @throws CipherException If the person cannot be encrypted
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    public function submit(Call $call, int $person, ProposalData $data, DateTimeImmutable $now): int
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
+
+        return $connection->transactional(function () use ($connection, $call, $person, $data, $now): int {
+            $connection->insert(self::TABLE, [
+                'pid' => $call->pid,
+                'event' => $call->event,
+                'call_uid' => $call->uid,
+                'kind' => $call->kind->value,
+                'status' => ProposalStatus::Submitted->value,
+                'consented_at' => $now->getTimestamp(),
+                'crdate' => $now->getTimestamp(),
+                'tstamp' => $now->getTimestamp(),
+                ...$data->columns(),
+            ]);
+            $proposal = (int) $connection->lastInsertId();
+            $this->connectionPool->getConnectionForTable(self::PEOPLE)->insert(self::PEOPLE, [
+                'proposal' => $proposal,
+                'person' => $call->isAnonymous() ? 0 : $person,
+                'identity' => $call->isAnonymous() ? $this->identities->encrypt($person, $proposal) : '',
+                'lookup' => $this->identities->lookup($person),
+                'role' => self::SUBMITTER,
+                'crdate' => $now->getTimestamp(),
+            ]);
+
+            return $proposal;
+        });
+    }
+
+    /**
+     * Change what the person entered for a proposal
+     *
+     * @param Proposal          $proposal Proposal of the person
+     * @param ProposalData      $data     What the person entered
+     * @param DateTimeImmutable $now      Time
+     *
+     * @return void
+     *
+     * @throws DBALException If it cannot be written
+     */
+    public function change(Proposal $proposal, ProposalData $data, DateTimeImmutable $now): void
+    {
+        $this->connectionPool->getConnectionForTable(self::TABLE)->update(
+            self::TABLE,
+            ['tstamp' => $now->getTimestamp(), ...$data->columns()],
+            ['uid' => $proposal->uid, 'status' => ProposalStatus::Submitted->value],
+        );
+    }
+
+    /**
+     * Withdraw a proposal
+     *
+     * @param Proposal          $proposal Proposal of the person
+     * @param DateTimeImmutable $now      Time
+     *
+     * @return void
+     *
+     * @throws DBALException If it cannot be written
+     */
+    public function withdraw(Proposal $proposal, DateTimeImmutable $now): void
+    {
+        $this->connectionPool->getConnectionForTable(self::TABLE)->update(
+            self::TABLE,
+            ['tstamp' => $now->getTimestamp(), 'status' => ProposalStatus::Withdrawn->value],
+            ['uid' => $proposal->uid, 'status' => ProposalStatus::Submitted->value],
+        );
+    }
+
+    /**
+     * Proposals of a person, the newest first
+     *
+     * @param integer      $person Uid of the person
+     * @param integer|null $call   Uid of a call, or NULL for all calls
+     *
+     * @return list<Proposal>
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function ofPerson(int $person, ?int $call = null): array
+    {
+        $query = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $query->select('proposals.*', 'people.person AS person', 'people.identity AS identity')
+            ->from(self::TABLE, 'proposals')
+            ->join('proposals', self::PEOPLE, 'people', 'people.proposal = proposals.uid')
+            ->where($query->expr()->eq(
+                'people.lookup',
+                $query->createNamedParameter($this->identities->lookup($person)),
+            ))
+            ->orderBy('proposals.crdate', 'DESC')
+            ->addOrderBy('proposals.uid', 'DESC');
+        if ($call !== null) {
+            $query->andWhere($query->expr()->eq(
+                'proposals.call_uid',
+                $query->createNamedParameter($call, Connection::PARAM_INT),
+            ));
+        }
+
+        $proposals = [];
+        foreach ($query->executeQuery()->fetchAllAssociative() as $row) {
+            // The hash only finds the records; the person or the identity proves them
+            if ($this->personOf($row) !== $person) {
+                continue;
+            }
+
+            $proposals[] = $this->proposal($row);
+        }
+
+        return $proposals;
+    }
+
+    /**
+     * A proposal of a person
+     *
+     * @param integer $uid    Uid of the proposal
+     * @param integer $person Uid of the person
+     *
+     * @return Proposal|null Proposal, or NULL if the person did not submit or join it
+     *
+     * @throws DBALException If it cannot be read
+     */
+    public function find(int $uid, int $person): ?Proposal
+    {
+        return array_find(
+            $this->ofPerson($person),
+            static fn(Proposal $proposal): bool => $proposal->uid === $uid,
+        );
+    }
+
+    /**
+     * Person of a stored proposal
+     *
+     * @param array<string, mixed> $row Proposal with person and identity
+     *
+     * @return integer|null Uid of the person, or NULL if it is unknown
+     */
+    private function personOf(array $row): ?int
+    {
+        $person = $this->int($row['person'] ?? null);
+        if ($person > 0) {
+            return $person;
+        }
+
+        $identity = $row['identity'] ?? null;
+
+        return \is_string($identity) && $identity !== ''
+            ? $this->identities->decrypt($identity, $this->int($row['uid'] ?? null))
+            : null;
+    }
+
+    /**
+     * A proposal from a database row
+     *
+     * @param array<string, mixed> $row Row
+     *
+     * @return Proposal
+     */
+    private function proposal(array $row): Proposal
+    {
+        return new Proposal(
+            $this->int($row['uid'] ?? null),
+            $this->int($row['call_uid'] ?? null),
+            $this->int($row['event'] ?? null),
+            ProposalStatus::tryFrom($this->text($row['status'] ?? null)) ?? ProposalStatus::Submitted,
+            new ProposalData(
+                $this->text($row['title'] ?? null),
+                $this->text($row['summary'] ?? null),
+                $this->text($row['description'] ?? null),
+                $this->int($row['duration'] ?? null),
+                $this->text($row['attendance_mode'] ?? null),
+                $this->text($row['note'] ?? null),
+                $this->int($row['revenue'] ?? null) === 1,
+                $this->int($row['invoice'] ?? null) === 1,
+            ),
+            new DateTimeImmutable()->setTimestamp($this->int($row['crdate'] ?? null)),
+        );
+    }
+
+    /**
+     * A stored number
+     *
+     * @param mixed $value Value
+     *
+     * @return integer
+     */
+    private function int(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    /**
+     * A stored text
+     *
+     * @param mixed $value Value
+     *
+     * @return string
+     */
+    private function text(mixed $value): string
+    {
+        return \is_string($value) ? $value : '';
+    }
+}
