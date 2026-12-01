@@ -12,36 +12,56 @@
     @param array form View of the form, from tw_fields
     @param array values Submitted values
     @param array durations Durations to choose from, in minutes
-    @param string done What just succeeded: "submitted"
-    @param array own Own proposals in the call
+    @param string prefix Namespace of the fields
+    @param string done What just succeeded: "submitted", "changed" or "withdrawn"
+    @param Tollwerk\TwEvents\Call\Proposal editing Own proposal the person changes
+    @param Tollwerk\TwEvents\Call\Proposal withdrawing Own proposal the person wants to withdraw
+    @param array own Own proposals in the call, each with whether the person can still change and withdraw it
 </f:comment>
 <section class="Proposals" aria-labelledby="proposals-title">
     <f:if condition="{done}"><twc:form.notice variant="success"><p id="proposals-status"><f:translate domain="tw_events.messages" key="proposal.done.{done}" /></p></twc:form.notice></f:if>
-    <f:if condition="{open}">
-        <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.{call.kind.value}" /></h2>
-        <f:if condition="{person}">
-            <f:then>
-                <f:if condition="{missing}">
-                    <f:then><f:render section="missing" arguments="{_all}" /></f:then>
-                    <f:else><f:render section="form" arguments="{_all}" /></f:else>
-                </f:if>
-            </f:then>
-            <f:else>
-                <f:comment>A page that visitors cannot reach gives no address, and then no link</f:comment>
-                <f:variable name="signInUri" value="{f:if(condition: signIn, then: '{f:uri.page(pageUid: signIn, additionalParams: {redirect: redirect})}')}" />
-                <p class="Proposals__sign-in"><f:translate domain="tw_events.messages" key="proposal.signIn" />
-                    <f:if condition="{signInUri}"><a href="{signInUri}"><f:translate domain="tw_events.messages" key="proposal.signIn.link" /></a></f:if></p>
-            </f:else>
-        </f:if>
+    <f:if condition="{editing}">
+        <f:then>
+            <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.edit" /></h2>
+            <f:render section="form" arguments="{_all}" />
+        </f:then>
+        <f:else if="{withdrawing}">
+            <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.withdraw" /></h2>
+            <f:render section="withdraw" arguments="{_all}" />
+        </f:else>
+        <f:else if="{open}">
+            <h2 class="Proposals__title" id="proposals-title"><f:translate domain="tw_events.messages" key="proposal.heading.{call.kind.value}" /></h2>
+            <f:if condition="{person}">
+                <f:then>
+                    <f:if condition="{missing}">
+                        <f:then><f:render section="missing" arguments="{_all}" /></f:then>
+                        <f:else><f:render section="form" arguments="{_all}" /></f:else>
+                    </f:if>
+                </f:then>
+                <f:else>
+                    <f:comment>A page that visitors cannot reach gives no address, and then no link</f:comment>
+                    <f:variable name="signInUri" value="{f:if(condition: signIn, then: '{f:uri.page(pageUid: signIn, additionalParams: {redirect: redirect})}')}" />
+                    <p class="Proposals__sign-in"><f:translate domain="tw_events.messages" key="proposal.signIn" />
+                        <f:if condition="{signInUri}"><a href="{signInUri}"><f:translate domain="tw_events.messages" key="proposal.signIn.link" /></a></f:if></p>
+                </f:else>
+            </f:if>
+        </f:else>
     </f:if>
     <f:if condition="{own}">
-        <h2 class="Proposals__title" id="{f:if(condition: open, then: 'proposals-own-title', else: 'proposals-title')}"><f:translate domain="tw_events.messages" key="proposal.heading.own" /></h2>
+        <h2 class="Proposals__title" id="{f:if(condition: '{open} || {editing} || {withdrawing}', then: 'proposals-own-title', else: 'proposals-title')}"><f:translate domain="tw_events.messages" key="proposal.heading.own" /></h2>
         <ul class="Proposals__own">
-            <f:for each="{own}" as="proposal">
+            <f:for each="{own}" as="item">
+                <f:variable name="proposal" value="{item.proposal}" />
                 <li class="Proposal">
                     <strong class="Proposal__title">{proposal.data.title}</strong>
                     <span class="Proposal__status"><f:translate domain="tw_events.messages" key="proposal.status.{proposal.status.value}" /></span>
                     <span class="Proposal__submitted"><f:translate domain="tw_events.messages" key="proposal.submitted" arguments="{0: '{events:format.date(date: proposal.submittedAt, format: \'date\')}'}" /></span>
+                    <f:if condition="{item.editable} || {item.withdrawable}">
+                        <form method="post" action="{redirect}#proposals-title" class="Proposal__actions">
+                            <f:if condition="{item.editable}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.edit')}" variant="secondary" name="{prefix}[edit]" value="{proposal.uid}" /></f:if>
+                            <f:if condition="{item.withdrawable}"><twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw')}" variant="secondary" name="{prefix}[withdraw]" value="{proposal.uid}" /></f:if>
+                        </form>
+                    </f:if>
                 </li>
             </f:for>
         </ul>
@@ -64,7 +84,8 @@
 
 <f:section name="form">
     <f:if condition="{anonymous}"><p class="Proposals__anonymous"><f:translate domain="tw_events.messages" key="proposal.anonymous" /></p></f:if>
-    <form method="post" action="{redirect}" id="{form.id}" class="Proposals__form">
+    <form method="post" action="{redirect}#proposals-title" id="{form.id}" class="Proposals__form">
+        <f:if condition="{editing}"><input type="hidden" name="{prefix}[proposal]" value="{editing.uid}"></f:if>
         <twc:form.summary id="{form.summary.id}" heading="{form.summary.heading}" level="3" titleOne="{form.summary.titleOne}" titleOther="{form.summary.titleOther}" errors="{form.summary.errors}" />
         <f:variable name="field" value="{form.fields.title}" />
         <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="{field.type}" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.title}" errors="{field.errors}" messages="{field.messages}" />
@@ -96,8 +117,25 @@
         </f:if>
         <f:variable name="field" value="{form.fields.note}" />
         <twc:form.field id="{field.id}" name="{field.name}" label="{field.label}" type="textarea" marker="{field.marker}" required="{field.required}" maxlength="{field.maxlength}" value="{values.note}" hints="{0: '{f:translate(domain: \'tw_events.messages\', key: \'proposal.note.hint\')}'}" errors="{field.errors}" messages="{field.messages}" />
-        <f:variable name="field" value="{form.fields.consent}" />
-        <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.consent} == '1'" required="{field.required}" marker="{field.marker}" errors="{field.errors}" messages="{field.messages}" />
-        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.submit')}" />
+        <f:if condition="{editing}">
+            <f:then>
+                <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.save')}" />
+                <a class="Proposals__cancel" href="{redirect}#proposals-title"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
+            </f:then>
+            <f:else>
+                <f:variable name="field" value="{form.fields.consent}" />
+                <twc:form.choice id="{field.id}" name="{field.name}" value="1" label="{field.label}" type="checkbox" checked="{values.consent} == '1'" required="{field.required}" marker="{field.marker}" errors="{field.errors}" messages="{field.messages}" />
+                <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.submit')}" />
+            </f:else>
+        </f:if>
+    </form>
+</f:section>
+
+<f:section name="withdraw">
+    <p><f:translate domain="tw_events.messages" key="proposal.withdraw.question" arguments="{0: withdrawing.data.title}" /></p>
+    <form method="post" action="{redirect}#proposals-title" class="Proposals__form">
+        <input type="hidden" name="{prefix}[withdraw]" value="{withdrawing.uid}">
+        <twc:form.button label="{f:translate(domain: 'tw_events.messages', key: 'proposal.withdraw.confirm')}" name="{prefix}[confirm]" value="1" />
+        <a class="Proposals__cancel" href="{redirect}#proposals-title"><f:translate domain="tw_events.messages" key="proposal.cancel" /></a>
     </form>
 </f:section>

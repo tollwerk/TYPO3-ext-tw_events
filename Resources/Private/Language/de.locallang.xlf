@@ -286,6 +286,10 @@
                 <source>In person only</source>
                 <target state="translated">Nur vor Ort</target>
             </trans-unit>
+            <trans-unit id="proposal.cancel" resname="proposal.cancel">
+                <source>Cancel</source>
+                <target state="translated">Abbrechen</target>
+            </trans-unit>
             <trans-unit id="proposal.consent" resname="proposal.consent">
                 <source>I agree to the code of conduct and to the processing of my data for this call.</source>
                 <target state="translated">Ich stimme dem Code of Conduct und der Verarbeitung meiner Daten für diesen Call zu.</target>
@@ -298,9 +302,17 @@
                 <source>What you talk about, for whom, and what people take home.</source>
                 <target state="translated">Worum es geht, für wen, und was die Teilnehmenden mitnehmen.</target>
             </trans-unit>
+            <trans-unit id="proposal.done.changed" resname="proposal.done.changed">
+                <source>Your changes are saved.</source>
+                <target state="translated">Ihre Änderungen sind gespeichert.</target>
+            </trans-unit>
             <trans-unit id="proposal.done.submitted" resname="proposal.done.submitted">
                 <source>Thank you! Your proposal is submitted.</source>
                 <target state="translated">Vielen Dank! Ihr Beitragsvorschlag ist eingereicht.</target>
+            </trans-unit>
+            <trans-unit id="proposal.done.withdrawn" resname="proposal.done.withdrawn">
+                <source>Your proposal is withdrawn.</source>
+                <target state="translated">Ihr Beitragsvorschlag ist zurückgezogen.</target>
             </trans-unit>
             <trans-unit id="proposal.duration" resname="proposal.duration">
                 <source>Duration</source>
@@ -314,6 +326,14 @@
                 <source>%s minutes</source>
                 <target state="translated">%s Minuten</target>
             </trans-unit>
+            <trans-unit id="proposal.edit" resname="proposal.edit">
+                <source>Edit</source>
+                <target state="translated">Bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="proposal.heading.edit" resname="proposal.heading.edit">
+                <source>Edit your proposal</source>
+                <target state="translated">Beitragsvorschlag bearbeiten</target>
+            </trans-unit>
             <trans-unit id="proposal.heading.own" resname="proposal.heading.own">
                 <source>Your proposals</source>
                 <target state="translated">Ihre Beitragsvorschläge</target>
@@ -321,6 +341,10 @@
             <trans-unit id="proposal.heading.talk" resname="proposal.heading.talk">
                 <source>Propose a presentation</source>
                 <target state="translated">Vortrag vorschlagen</target>
+            </trans-unit>
+            <trans-unit id="proposal.heading.withdraw" resname="proposal.heading.withdraw">
+                <source>Withdraw your proposal</source>
+                <target state="translated">Beitragsvorschlag zurückziehen</target>
             </trans-unit>
             <trans-unit id="proposal.heading.workshop" resname="proposal.heading.workshop">
                 <source>Propose a workshop</source>
@@ -358,6 +382,10 @@
                 <source>The workshop then has tickets of its own, whose revenue you invoice.</source>
                 <target state="translated">Der Workshop hat dann eigene Tickets, deren Einnahmen Sie in Rechnung stellen.</target>
             </trans-unit>
+            <trans-unit id="proposal.save" resname="proposal.save">
+                <source>Save changes</source>
+                <target state="translated">Änderungen speichern</target>
+            </trans-unit>
             <trans-unit id="proposal.signIn" resname="proposal.signIn">
                 <source>Sign in to submit a proposal.</source>
                 <target state="translated">Melden Sie sich an, um einen Beitrag vorzuschlagen.</target>
@@ -393,6 +421,18 @@
             <trans-unit id="proposal.title" resname="proposal.title">
                 <source>Title</source>
                 <target state="translated">Titel</target>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw" resname="proposal.withdraw">
+                <source>Withdraw</source>
+                <target state="translated">Zurückziehen</target>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw.confirm" resname="proposal.withdraw.confirm">
+                <source>Withdraw proposal</source>
+                <target state="translated">Beitragsvorschlag zurückziehen</target>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw.question" resname="proposal.withdraw.question">
+                <source>Do you want to withdraw your proposal “%s”? You cannot undo this.</source>
+                <target state="translated">Möchten Sie Ihren Beitragsvorschlag „%s“ zurückziehen? Das lässt sich nicht rückgängig machen.</target>
             </trans-unit>
             <trans-unit id="session.at" resname="session.at">
                 <source>part of</source>

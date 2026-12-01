@@ -341,7 +341,10 @@ final class CallPageTest extends FunctionalTestCase
 
         $response = $this->send('/event/meetup/call-for-presentations', $values, 1);
         self::assertSame(303, $response->getStatusCode());
-        self::assertSame('http://localhost/event/meetup/call-for-presentations', $response->getHeaderLine('Location'));
+        self::assertSame(
+            'http://localhost/event/meetup/call-for-presentations#proposals-status',
+            $response->getHeaderLine('Location'),
+        );
         self::assertSame(1, $this->proposals());
         self::assertSame('Forms for everyone', $this->latest('title'));
         self::assertSame(30, $this->latest('duration'));
@@ -352,6 +355,74 @@ final class CallPageTest extends FunctionalTestCase
         $list = (string) $own->querySelector('.Proposals__own')?->textContent;
         self::assertStringContainsString('Forms for everyone', $list);
         self::assertNull($this->page('/event/meetup/call-for-presentations', 3)->querySelector('.Proposals__own'));
+    }
+
+    /**
+     * A person changes their proposal in the form they submitted it with, and withdraws it after a confirmation;
+     * nobody else sees or changes it
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    public function testPeopleChangeAndWithdrawTheirProposals(): void
+    {
+        $path = '/event/meetup/call-for-presentations';
+        $values = [
+            'title' => 'Forms for everyone',
+            'summary' => 'Labels, errors and hints.',
+            'description' => "Why forms fail.\n\nAnd how *not* to.",
+            'duration' => '30',
+            'consent' => '1',
+        ];
+        $this->send($path, $values, 1);
+        $uid = $this->latest('uid');
+        self::assertIsInt($uid);
+        $uid = (string) $uid;
+        self::assertNotNull($this->page($path, 1)->querySelector('.Proposal__actions button[value="' . $uid . '"]'));
+
+        $edit = $this->sent($path, ['edit' => $uid], 1);
+        self::assertSame('Edit your proposal', $edit->querySelector('#proposals-title')?->textContent);
+        self::assertSame('Forms for everyone', $edit->querySelector('#proposal-field-title')?->getAttribute('value'));
+        $description = $edit->querySelector('#proposal-field-description')?->textContent;
+        self::assertSame("Why forms fail.\n\nAnd how *not* to.", $description);
+        $duration = $edit->querySelector('input[name="tx_twevents_proposals[duration]"][checked]');
+        self::assertSame('30', $duration?->getAttribute('value'));
+        self::assertNull($edit->querySelector('input[name="tx_twevents_proposals[consent]"]'));
+
+        $changed = [
+            'proposal' => $uid,
+            'title' => 'Forms for all',
+            'summary' => 'Labels.',
+            'description' => 'Why.',
+            'duration' => '45',
+        ];
+        $other = $this->sent($path, $changed, 3);
+        self::assertNull($other->querySelector('#proposal-field-title[value="Forms for everyone"]'));
+        self::assertSame(200, $this->send($path, [...$changed, 'title' => ''], 1)->getStatusCode());
+        self::assertSame('Forms for everyone', $this->latest('title'));
+
+        $response = $this->send($path, $changed, 1);
+        self::assertSame(303, $response->getStatusCode());
+        self::assertStringEndsWith('#proposals-status', $response->getHeaderLine('Location'));
+        self::assertSame('Forms for all', $this->latest('title'));
+        self::assertSame(45, $this->latest('duration'));
+
+        $this->send($path, ['withdraw' => $uid], 3);
+        $question = $this->sent($path, ['withdraw' => $uid], 1);
+        $text = (string) $question->querySelector('.Proposals')?->textContent;
+        self::assertStringContainsString('“Forms for all”', $text);
+        self::assertSame('submitted', $this->latest('status'));
+
+        self::assertSame(303, $this->send($path, ['withdraw' => $uid, 'confirm' => '1'], 1)->getStatusCode());
+        self::assertSame('withdrawn', $this->latest('status'));
+        $own = $this->page($path, 1);
+        self::assertNull($own->querySelector('.Proposal__actions'));
+        self::assertStringContainsString('withdrawn', (string) $own->querySelector('.Proposal__status')?->textContent);
+        $late = $this->sent($path, ['edit' => $uid], 1);
+        self::assertNull($late->querySelector('input[name="tx_twevents_proposals[proposal]"]'));
     }
 
     /**
@@ -459,6 +530,22 @@ final class CallPageTest extends FunctionalTestCase
             ->withParsedBody($body);
 
         return $this->executeFrontendSubRequest($request, new InternalRequestContext()->withFrontendUserId($person));
+    }
+
+    /**
+     * The page after sending the form of a call as a person
+     *
+     * @param string                $path   Path of the call
+     * @param array<string, string> $values Values of the fields
+     * @param integer               $person Uid of the person
+     *
+     * @return HTMLDocument
+     *
+     * @throws InvalidArgumentException If the request is invalid
+     */
+    private function sent(string $path, array $values, int $person): HTMLDocument
+    {
+        return HTMLDocument::createFromString((string) $this->send($path, $values, $person)->getBody(), LIBXML_NOERROR);
     }
 
     /**

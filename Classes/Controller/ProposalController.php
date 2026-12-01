@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The form of a call: submit a proposal and see the own ones
+ * The form of a call: submit, change and withdraw the own proposals
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Tollwerk\TwEvents\Controller;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DBALException;
 use InvalidArgumentException;
 use Psr\Container\ContainerExceptionInterface;
@@ -26,6 +27,7 @@ use Tollwerk\TwAccounts\Person\ProfileCheck;
 use Tollwerk\TwAccounts\Person\ProfileText;
 use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Domain\CallKind;
@@ -43,12 +45,13 @@ use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 
 /**
- * The form of a call: submit a proposal and see the own ones
+ * The form of a call: submit, change and withdraw the own proposals
  *
  * The page of a call stays in the cache and renders this plugin uncached, with the uids of the event and the call as
  * the data of its content object. Only a person with an account and a valid profile submits; workshops also need a
- * tagline. The form works without JavaScript: the server checks every value, and after a proposal is submitted, the
- * browser loads the page again, so that reloading sends nothing twice.
+ * tagline. Below the form, the person finds their proposals in the call, to change them while they can and to
+ * withdraw them after a confirmation. Everything works without JavaScript: the server checks every value, and after a
+ * change, the browser loads the page again, so that reloading sends nothing twice.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -105,7 +108,7 @@ final class ProposalController extends ActionController
     ) {}
 
     /**
-     * Show the form of the call and the own proposals, and submit a proposal
+     * Show the form of the call and the own proposals; submit, change or withdraw one
      *
      * @return ResponseInterface
      *
@@ -113,7 +116,7 @@ final class ProposalController extends ActionController
      * @throws CipherException If the person cannot be encrypted
      * @throws SodiumException If the person cannot be encrypted
      * @throws LogicException If the rules of the form are invalid
-     * @throws PropagateResponseException To load the page again after a proposal is submitted
+     * @throws PropagateResponseException To load the page again after a change
      * @throws ContainerExceptionInterface If a page setting is not defined
      * @throws InvalidArgumentException If the address of the page is invalid
      */
@@ -141,19 +144,15 @@ final class ProposalController extends ActionController
         }
 
         $missing = $this->missing($person, $call);
-        $form = $this->form($call);
-        $values = [];
-        if ($this->request->getMethod() === 'POST' && $call->isOpen($now) && $missing === []) {
-            $values = $this->values($form);
-            $data = $this->check($form, $call, $values);
-            if ($data instanceof ProposalData) {
-                $this->proposals->submit($call, $uid, $data, $now);
-                $user->setAndSaveSessionData(self::DONE, 'submitted');
-
-                throw new PropagateResponseException(
-                    new RedirectResponse((string) $this->request->getUri()->withQuery('')->withFragment(''), 303),
-                    1796112001,
-                );
+        $form = $this->form($call, false);
+        $this->view->assignMultiple(['form' => $form->view(), 'values' => []]);
+        if ($this->request->getMethod() === 'POST') {
+            if ($this->uidArgument('withdraw') > 0) {
+                $this->withdraw($call, $uid, $user, $now);
+            } elseif (max($this->uidArgument('edit'), $this->uidArgument('proposal')) > 0) {
+                $this->edit($call, $uid, $user, $now);
+            } elseif ($call->isOpen($now) && $missing === []) {
+                $this->submit($call, $form, $uid, $user, $now);
             }
         }
 
@@ -162,17 +161,215 @@ final class ProposalController extends ActionController
             $user->setAndSaveSessionData(self::DONE, null);
         }
 
+        $own = $this->proposals->ofPerson($uid, $call->uid);
         $this->view->assignMultiple([
+            'prefix' => self::PREFIX,
             'person' => $person,
             'missing' => $missing,
-            'form' => $form->view(),
-            'values' => $values,
             'durations' => $call->durations,
             'done' => \is_string($done) ? $done : '',
-            'own' => $this->proposals->ofPerson($uid, $call->uid),
+            'own' => array_map(static fn(Proposal $proposal): array => [
+                'proposal' => $proposal,
+                'editable' => $proposal->isEditable($call, $now),
+                'withdrawable' => $proposal->isWithdrawable(),
+            ], $own),
         ]);
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * Submit a new proposal, or show what is wrong with it
+     *
+     * @param Call                       $call   Call
+     * @param Form                       $form   Form of a new proposal
+     * @param integer                    $person Uid of the person
+     * @param FrontendUserAuthentication $user   Session of the person
+     * @param DateTimeImmutable          $now    Time
+     *
+     * @return void
+     *
+     * @throws DBALException If it cannot be written
+     * @throws CipherException If the person cannot be encrypted
+     * @throws SodiumException If the person cannot be encrypted
+     * @throws LogicException If a field is not declared
+     * @throws PropagateResponseException To load the page again after the proposal is submitted
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function submit(
+        Call $call,
+        Form $form,
+        int $person,
+        FrontendUserAuthentication $user,
+        DateTimeImmutable $now,
+    ): void {
+        $values = $this->values($form);
+        $data = $this->check($form, $call, $values);
+        if ($data instanceof ProposalData) {
+            $this->proposals->submit($call, $person, $data, $now);
+            $this->succeeded($user, 'submitted');
+        }
+
+        $this->view->assignMultiple(['form' => $form->view(), 'values' => $values]);
+    }
+
+    /**
+     * Show the form of an own proposal, and change it with the values from that form
+     *
+     * @param Call                       $call   Call
+     * @param integer                    $person Uid of the person
+     * @param FrontendUserAuthentication $user   Session of the person
+     * @param DateTimeImmutable          $now    Time
+     *
+     * @return void
+     *
+     * @throws DBALException If it cannot be read or written
+     * @throws LogicException If the rules of the form are invalid
+     * @throws PropagateResponseException To load the page again after the proposal is changed
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function edit(Call $call, int $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
+    {
+        $changed = $this->uidArgument('proposal');
+        $proposal = $this->own(max($this->uidArgument('edit'), $changed), $person, $call);
+        if (!$proposal instanceof Proposal || !$proposal->isEditable($call, $now)) {
+            return;
+        }
+
+        $form = $this->form($call, true);
+        $values = $this->stored($proposal);
+        if ($changed > 0) {
+            $values = $this->values($form);
+            $data = $this->check($form, $call, $values);
+            if ($data instanceof ProposalData) {
+                $this->proposals->change($proposal, $data, $now);
+                $this->succeeded($user, 'changed');
+            }
+        }
+
+        $this->view->assignMultiple(['editing' => $proposal, 'form' => $form->view(), 'values' => $values]);
+    }
+
+    /**
+     * Ask whether to withdraw an own proposal, and withdraw it after the confirmation
+     *
+     * @param Call                       $call   Call
+     * @param integer                    $person Uid of the person
+     * @param FrontendUserAuthentication $user   Session of the person
+     * @param DateTimeImmutable          $now    Time
+     *
+     * @return void
+     *
+     * @throws DBALException If it cannot be read or written
+     * @throws PropagateResponseException To load the page again after the proposal is withdrawn
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function withdraw(Call $call, int $person, FrontendUserAuthentication $user, DateTimeImmutable $now): void
+    {
+        $proposal = $this->own($this->uidArgument('withdraw'), $person, $call);
+        if (!$proposal instanceof Proposal || !$proposal->isWithdrawable()) {
+            return;
+        }
+
+        if ($this->argument('confirm') === '1') {
+            $this->proposals->withdraw($proposal, $now);
+            $this->succeeded($user, 'withdrawn');
+        }
+
+        $this->view->assign('withdrawing', $proposal);
+    }
+
+    /**
+     * Load the page again after a change, so that reloading sends nothing twice, and tell it what succeeded
+     *
+     * @param FrontendUserAuthentication $user Session of the person
+     * @param string                     $done What succeeded: "submitted", "changed" or "withdrawn"
+     *
+     * @return never
+     *
+     * @throws PropagateResponseException To load the page again
+     * @throws InvalidArgumentException If the address of the page is invalid
+     */
+    private function succeeded(FrontendUserAuthentication $user, string $done): never
+    {
+        $user->setAndSaveSessionData(self::DONE, $done);
+
+        throw new PropagateResponseException(
+            new RedirectResponse(
+                (string) $this->request->getUri()->withQuery('')->withFragment('proposals-status'),
+                303,
+            ),
+            1796112001,
+        );
+    }
+
+    /**
+     * A proposal of the person in the call
+     *
+     * @param integer $proposal Uid of the proposal
+     * @param integer $person   Uid of the person
+     * @param Call    $call     Call
+     *
+     * @return Proposal|null Proposal, or NULL if the person submitted none with the uid to the call
+     *
+     * @throws DBALException If it cannot be read
+     */
+    private function own(int $proposal, int $person, Call $call): ?Proposal
+    {
+        $found = $proposal > 0 ? $this->proposals->find($proposal, $person) : null;
+
+        return $found?->call === $call->uid ? $found : null;
+    }
+
+    /**
+     * A submitted text
+     *
+     * @param string $name Name of the field
+     *
+     * @return string Text, or an empty string without one
+     */
+    private function argument(string $name): string
+    {
+        $value = $this->request->hasArgument($name) ? $this->request->getArgument($name) : '';
+
+        return \is_string($value) ? trim($value) : '';
+    }
+
+    /**
+     * A submitted uid
+     *
+     * @param string $name Name of the field
+     *
+     * @return integer Uid, or 0 without a valid one
+     */
+    private function uidArgument(string $name): int
+    {
+        $value = $this->argument($name);
+
+        return ctype_digit($value) ? (int) $value : 0;
+    }
+
+    /**
+     * The values of a proposal as the form shows them
+     *
+     * @param Proposal $proposal Proposal
+     *
+     * @return array<string, string>
+     */
+    private function stored(Proposal $proposal): array
+    {
+        $data = $proposal->data;
+
+        return [
+            'title' => $data->title,
+            'summary' => $data->summary,
+            'description' => ProfileText::toMarkdown($data->description),
+            'duration' => $data->duration > 0 ? (string) $data->duration : '',
+            'attendance' => $data->attendanceMode,
+            'revenue' => $data->revenue ? '1' : '',
+            'invoice' => $data->invoice ? '1' : '',
+            'note' => $data->note,
+        ];
     }
 
     /**
@@ -221,13 +418,16 @@ final class ProposalController extends ActionController
     /**
      * Form of a proposal, with the fields the call asks for
      *
-     * @param Call $call Call
+     * The person agrees to the conditions once, when submitting the proposal.
+     *
+     * @param Call    $call    Call
+     * @param boolean $editing Whether the person changes a proposal
      *
      * @return Form
      *
      * @throws LogicException If the rules are invalid
      */
-    private function form(Call $call): Form
+    private function form(Call $call, bool $editing): Form
     {
         $form = $this->formFactory->create($this->request, 'proposal', self::MESSAGES . 'proposal', self::PREFIX);
         $form->field('title', self::MESSAGES . 'proposal.title', new Rules(true, maxLength: self::LENGTHS['title']));
@@ -260,6 +460,10 @@ final class ProposalController extends ActionController
             new Rules(type: 'textarea', maxLength: self::LENGTHS['note']),
         );
 
+        if ($editing) {
+            return $form;
+        }
+
         return $form->field('consent', self::MESSAGES . 'proposal.consent', new Rules(true, 'checkbox'));
     }
 
@@ -274,8 +478,7 @@ final class ProposalController extends ActionController
     {
         $values = [];
         foreach (array_keys($form->view()['fields']) as $field) {
-            $value = $this->request->hasArgument($field) ? $this->request->getArgument($field) : '';
-            $values[$field] = \is_string($value) ? trim($value) : '';
+            $values[$field] = $this->argument($field);
         }
 
         return $values;

@@ -216,6 +216,9 @@
             <trans-unit id="proposal.attendance.offline" resname="proposal.attendance.offline">
                 <source>In person only</source>
             </trans-unit>
+            <trans-unit id="proposal.cancel" resname="proposal.cancel">
+                <source>Cancel</source>
+            </trans-unit>
             <trans-unit id="proposal.consent" resname="proposal.consent">
                 <source>I agree to the code of conduct and to the processing of my data for this call.</source>
             </trans-unit>
@@ -225,8 +228,14 @@
             <trans-unit id="proposal.description.hint" resname="proposal.description.hint">
                 <source>What you talk about, for whom, and what people take home.</source>
             </trans-unit>
+            <trans-unit id="proposal.done.changed" resname="proposal.done.changed">
+                <source>Your changes are saved.</source>
+            </trans-unit>
             <trans-unit id="proposal.done.submitted" resname="proposal.done.submitted">
                 <source>Thank you! Your proposal is submitted.</source>
+            </trans-unit>
+            <trans-unit id="proposal.done.withdrawn" resname="proposal.done.withdrawn">
+                <source>Your proposal is withdrawn.</source>
             </trans-unit>
             <trans-unit id="proposal.duration" resname="proposal.duration">
                 <source>Duration</source>
@@ -237,11 +246,20 @@
             <trans-unit id="proposal.duration.minutes" resname="proposal.duration.minutes">
                 <source>%s minutes</source>
             </trans-unit>
+            <trans-unit id="proposal.edit" resname="proposal.edit">
+                <source>Edit</source>
+            </trans-unit>
+            <trans-unit id="proposal.heading.edit" resname="proposal.heading.edit">
+                <source>Edit your proposal</source>
+            </trans-unit>
             <trans-unit id="proposal.heading.own" resname="proposal.heading.own">
                 <source>Your proposals</source>
             </trans-unit>
             <trans-unit id="proposal.heading.talk" resname="proposal.heading.talk">
                 <source>Propose a presentation</source>
+            </trans-unit>
+            <trans-unit id="proposal.heading.withdraw" resname="proposal.heading.withdraw">
+                <source>Withdraw your proposal</source>
             </trans-unit>
             <trans-unit id="proposal.heading.workshop" resname="proposal.heading.workshop">
                 <source>Propose a workshop</source>
@@ -270,6 +288,9 @@
             <trans-unit id="proposal.revenue.hint" resname="proposal.revenue.hint">
                 <source>The workshop then has tickets of its own, whose revenue you invoice.</source>
             </trans-unit>
+            <trans-unit id="proposal.save" resname="proposal.save">
+                <source>Save changes</source>
+            </trans-unit>
             <trans-unit id="proposal.signIn" resname="proposal.signIn">
                 <source>Sign in to submit a proposal.</source>
             </trans-unit>
@@ -296,6 +317,15 @@
             </trans-unit>
             <trans-unit id="proposal.title" resname="proposal.title">
                 <source>Title</source>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw" resname="proposal.withdraw">
+                <source>Withdraw</source>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw.confirm" resname="proposal.withdraw.confirm">
+                <source>Withdraw proposal</source>
+            </trans-unit>
+            <trans-unit id="proposal.withdraw.question" resname="proposal.withdraw.question">
+                <source>Do you want to withdraw your proposal “%s”? You cannot undo this.</source>
             </trans-unit>
             <trans-unit id="session.at" resname="session.at">
                 <source>part of</source>
