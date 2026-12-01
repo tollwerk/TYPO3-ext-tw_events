@@ -16,11 +16,8 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\ViewHelpers\Format;
 
 use DateTimeInterface;
-use IntlDateFormatter;
-use Psr\Http\Message\ServerRequestInterface;
 use Tollwerk\TwBase\ViewHelpers\TypedArguments;
-use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
-use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
+use Tollwerk\TwEvents\Domain\DateFormatter;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 
 /**
@@ -46,18 +43,11 @@ final class DateViewHelper extends AbstractViewHelper
     use TypedArguments;
 
     /**
-     * Patterns of the formats in English, if a language has none
+     * Constructor
      *
-     * @var array<string, string>
+     * @param DateFormatter $dateFormatter Formats dates
      */
-    private const array PATTERNS = ['date' => 'MMMM d, y', 'time' => 'h:mm a', 'day' => 'EEEE, MMMM d'];
-
-    /**
-     * Locale without a request
-     *
-     * @var string
-     */
-    private const string LOCALE = 'en-US';
+    public function __construct(private readonly DateFormatter $dateFormatter) {}
 
     /**
      * Register the arguments
@@ -79,29 +69,10 @@ final class DateViewHelper extends AbstractViewHelper
     {
         $date = $this->arguments['date'] ?? null;
         $format = $this->stringArgument('format') ?? '';
-        if (!$date instanceof DateTimeInterface || !isset(self::PATTERNS[$format])) {
+        if (!$date instanceof DateTimeInterface) {
             return '';
         }
 
-        $request = $this->request();
-        $language = ($request instanceof ServerRequestInterface) ? $request->getAttribute('language') : null;
-        $locale = ($language instanceof SiteLanguage) ? (string) $language->getLocale() : self::LOCALE;
-        $pattern = LocalizationUtility::translate(
-            'LLL:EXT:tw_events/Resources/Private/Language/locallang.xlf:format.' . $format,
-            null,
-            null,
-            ($language instanceof SiteLanguage) ? $language->getLocale() : null,
-            $request,
-        );
-        $formatter = new IntlDateFormatter(
-            $locale,
-            IntlDateFormatter::NONE,
-            IntlDateFormatter::NONE,
-            $date->getTimezone(),
-            IntlDateFormatter::GREGORIAN,
-            (($pattern ?? '') !== '') ? $pattern : self::PATTERNS[$format],
-        );
-
-        return (string) $formatter->format($date);
+        return $this->dateFormatter->format($date, $format, $this->request());
     }
 }

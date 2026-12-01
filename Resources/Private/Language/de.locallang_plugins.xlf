@@ -123,6 +123,10 @@
                 <source>Date, time and status</source>
                 <target state="translated">Datum, Uhrzeit und Status</target>
             </trans-unit>
+            <trans-unit id="flexform.parts.calls" resname="flexform.parts.calls">
+                <source>Calls</source>
+                <target state="translated">Calls</target>
+            </trans-unit>
             <trans-unit id="flexform.parts.coverage" resname="flexform.parts.coverage">
                 <source>Coverage</source>
                 <target state="translated">Berichte</target>

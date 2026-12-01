@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Lists events and shows an event or a session
+ * Lists events and shows an event, a session or a call
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -21,6 +21,9 @@ use Doctrine\DBAL\Exception;
 use InvalidArgumentException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
+use Tollwerk\TwEvents\Call\Call;
+use Tollwerk\TwEvents\Call\Calls;
+use Tollwerk\TwEvents\Call\CallTexts;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Model\Session;
@@ -38,6 +41,7 @@ use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use UnexpectedValueException;
 
 /**
@@ -61,6 +65,7 @@ final class EventController extends AbstractRecordController
         'basics',
         'description',
         'tickets',
+        'calls',
         'livestream',
         'schedule',
         'coverage',
@@ -79,6 +84,8 @@ final class EventController extends AbstractRecordController
      * @param RecordUris          $recordUris          Addresses of records
      * @param ShownEvent          $shownEvent          Event and session the page shows
      * @param Context             $context             Context of the request, with its time
+     * @param Calls               $calls               Calls of events
+     * @param CallTexts           $callTexts           Texts of calls
      */
     public function __construct(
         RecordTitleProvider $recordTitleProvider,
@@ -86,6 +93,8 @@ final class EventController extends AbstractRecordController
         private readonly RecordUris $recordUris,
         private readonly ShownEvent $shownEvent,
         private readonly Context $context,
+        private readonly Calls $calls,
+        private readonly CallTexts $callTexts,
     ) {
         parent::__construct($recordTitleProvider);
     }
@@ -203,6 +212,54 @@ final class EventController extends AbstractRecordController
         $this->cacheUntilNextPhase($event, LocalTime::now());
         $this->shownEvent->show($event, $session);
         $this->view->assignMultiple(['event' => $event, 'session' => $session]);
+
+        return $this->htmlResponse();
+    }
+
+    /**
+     * Show a call of an event, under the URL segment of its template
+     *
+     * The page stays in the cache until the call opens or closes.
+     *
+     * @param Event   $event Event
+     * @param integer $call  Uid of a template with the URL segment of the call
+     *
+     * @return ResponseInterface
+     *
+     * @throws Exception If the call cannot be read
+     * @throws PropagateResponseException If the event has no call under the segment
+     * @throws PageNotFoundException If there is no error page
+     * @throws InvalidArgumentException If the request is invalid
+     * @throws AspectNotFoundException If the context has no time
+     */
+    public function callAction(Event $event, int $call): ResponseInterface
+    {
+        $found = $this->calls->bySegmentOf((int) $event->getUid(), $call);
+        if (!$found instanceof Call) {
+            $this->notFound('The event has no call under this address');
+        }
+
+        $title = LocalizationUtility::translate(
+            'LLL:EXT:tw_events/Resources/Private/Language/locallang.xlf:call.title.' . $found->kind->value,
+            null,
+            null,
+            null,
+            $this->request,
+        );
+        $this->recordTitleProvider->setTitle(($title ?? '') . ': ' . $event->getTitle());
+        $this->shownEvent->show($event);
+        $now = LocalTime::now();
+        $change = $found->nextChange($now);
+        if ($change instanceof DateTimeImmutable) {
+            $this->cacheUntilChange($change);
+        }
+
+        $this->view->assignMultiple([
+            'event' => $event,
+            'call' => $found,
+            'phase' => $found->phase($now),
+            'description' => $this->callTexts->description($found, $event, $this->request),
+        ]);
 
         return $this->htmlResponse();
     }

@@ -3,6 +3,38 @@
     <file source-language="en" target-language="de" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/locallang.xlf" product-name="tw_events">
         <header/>
         <body>
+            <trans-unit id="call.for" resname="call.for">
+                <source>for</source>
+                <target state="translated">für</target>
+            </trans-unit>
+            <trans-unit id="call.phase.closed" resname="call.phase.closed">
+                <source>The call is closed.</source>
+                <target state="translated">Der Call ist geschlossen.</target>
+            </trans-unit>
+            <trans-unit id="call.phase.open" resname="call.phase.open">
+                <source>The call is open.</source>
+                <target state="translated">Der Call ist offen.</target>
+            </trans-unit>
+            <trans-unit id="call.phase.open.until" resname="call.phase.open.until">
+                <source>The call is open until %s.</source>
+                <target state="translated">Der Call ist bis %s offen.</target>
+            </trans-unit>
+            <trans-unit id="call.phase.upcoming" resname="call.phase.upcoming">
+                <source>The call opens on %s.</source>
+                <target state="translated">Der Call öffnet am %s.</target>
+            </trans-unit>
+            <trans-unit id="call.title.talk" resname="call.title.talk">
+                <source>Call for Presentations</source>
+                <target state="translated">Call for Presentations</target>
+            </trans-unit>
+            <trans-unit id="call.title.workshop" resname="call.title.workshop">
+                <source>Call for Workshops</source>
+                <target state="translated">Call for Workshops</target>
+            </trans-unit>
+            <trans-unit id="call.until" resname="call.until">
+                <source>until %s</source>
+                <target state="translated">bis %s</target>
+            </trans-unit>
             <trans-unit id="coverage.by" resname="coverage.by">
                 <source>by %s</source>
                 <target state="translated">von %s</target>
@@ -26,6 +58,10 @@
             <trans-unit id="coverage.type.video" resname="coverage.type.video">
                 <source>Video</source>
                 <target state="translated">Video</target>
+            </trans-unit>
+            <trans-unit id="event.heading.calls" resname="event.heading.calls">
+                <source>Calls</source>
+                <target state="translated">Calls</target>
             </trans-unit>
             <trans-unit id="event.website" resname="event.website">
                 <source>Website of the event</source>

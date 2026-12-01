@@ -13,15 +13,15 @@ settings:
   twEvents.parts.upcoming:
     category: twEvents.parts
     type: stringlist
-    default: [basics, description, tickets, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
+    default: [basics, description, tickets, calls, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
   twEvents.parts.running:
     category: twEvents.parts
     type: stringlist
-    default: [basics, description, tickets, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
+    default: [basics, description, tickets, calls, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
   twEvents.parts.past:
     category: twEvents.parts
     type: stringlist
-    default: [basics, description, tickets, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
+    default: [basics, description, tickets, calls, livestream, schedule, coverage, downloads, speakers, location, organizers, participations]
   twEvents.hosts.photo:
     category: twEvents.hosts
     type: bool

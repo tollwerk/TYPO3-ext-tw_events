@@ -31,7 +31,7 @@ defined('TYPO3') || die();
 LocalTime::requireUtc(date_default_timezone_get());
 
 ExtensionUtility::configurePlugin('TwEvents', 'EventList', [EventController::class => 'list']);
-ExtensionUtility::configurePlugin('TwEvents', 'Event', [EventController::class => 'show, session']);
+ExtensionUtility::configurePlugin('TwEvents', 'Event', [EventController::class => 'show, session, call']);
 ExtensionUtility::configurePlugin('TwEvents', 'Person', [PersonController::class => 'list, show']);
 ExtensionUtility::configurePlugin('TwEvents', 'Organization', [OrganizationController::class => 'list, show']);
 ExtensionUtility::configurePlugin('TwEvents', 'PersonSelection', [PersonController::class => 'selection']);

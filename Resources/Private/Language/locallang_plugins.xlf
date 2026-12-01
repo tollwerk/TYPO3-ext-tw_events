@@ -93,6 +93,9 @@
             <trans-unit id="flexform.parts.basics" resname="flexform.parts.basics">
                 <source>Date, time and status</source>
             </trans-unit>
+            <trans-unit id="flexform.parts.calls" resname="flexform.parts.calls">
+                <source>Calls</source>
+            </trans-unit>
             <trans-unit id="flexform.parts.coverage" resname="flexform.parts.coverage">
                 <source>Coverage</source>
             </trans-unit>

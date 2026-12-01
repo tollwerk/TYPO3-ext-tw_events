@@ -11,6 +11,9 @@ routeEnhancers:
         _controller: 'Event::show'
       - routePath: '/{event}/{session}'
         _controller: 'Event::session'
+      # Calls stand under their event like sessions, by the URL segment of their template
+      - routePath: '/{event}/{call}'
+        _controller: 'Event::call'
     defaultController: 'Event::show'
     aspects:
       event:
@@ -20,6 +23,10 @@ routeEnhancers:
       session:
         type: PersistedAliasMapper
         tableName: tx_twevents_session
+        routeFieldName: slug
+      call:
+        type: PersistedAliasMapper
+        tableName: tx_twevents_call_template
         routeFieldName: slug
   TwEventsPerson:
     type: Extbase

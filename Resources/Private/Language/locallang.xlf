@@ -3,6 +3,30 @@
     <file source-language="en" datatype="plaintext" original="EXT:tw_events/Resources/Private/Language/locallang.xlf" product-name="tw_events">
         <header/>
         <body>
+            <trans-unit id="call.for" resname="call.for">
+                <source>for</source>
+            </trans-unit>
+            <trans-unit id="call.phase.closed" resname="call.phase.closed">
+                <source>The call is closed.</source>
+            </trans-unit>
+            <trans-unit id="call.phase.open" resname="call.phase.open">
+                <source>The call is open.</source>
+            </trans-unit>
+            <trans-unit id="call.phase.open.until" resname="call.phase.open.until">
+                <source>The call is open until %s.</source>
+            </trans-unit>
+            <trans-unit id="call.phase.upcoming" resname="call.phase.upcoming">
+                <source>The call opens on %s.</source>
+            </trans-unit>
+            <trans-unit id="call.title.talk" resname="call.title.talk">
+                <source>Call for Presentations</source>
+            </trans-unit>
+            <trans-unit id="call.title.workshop" resname="call.title.workshop">
+                <source>Call for Workshops</source>
+            </trans-unit>
+            <trans-unit id="call.until" resname="call.until">
+                <source>until %s</source>
+            </trans-unit>
             <trans-unit id="coverage.by" resname="coverage.by">
                 <source>by %s</source>
             </trans-unit>
@@ -20,6 +44,9 @@
             </trans-unit>
             <trans-unit id="coverage.type.video" resname="coverage.type.video">
                 <source>Video</source>
+            </trans-unit>
+            <trans-unit id="event.heading.calls" resname="event.heading.calls">
+                <source>Calls</source>
             </trans-unit>
             <trans-unit id="format.date" resname="format.date">
                 <source>MMMM d, y</source>

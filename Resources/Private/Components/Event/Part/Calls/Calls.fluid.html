@@ -1,0 +1,17 @@
+<f:argument name="event" type="Tollwerk\TwEvents\Domain\Model\Event" description="Event" />
+<f:comment>The open calls of an event, each with its deadline if it has one; nothing while none is open</f:comment>
+<f:variable name="open" value="{events:event.calls(event: event)}" />
+<f:if condition="{open}">
+    <section class="Event__calls" id="calls">
+        <base:heading content="{f:translate(domain: 'tw_events.messages', key: 'event.heading.calls')}">
+            <ul class="Event__call-list">
+                <f:for each="{open}" as="item">
+                    <li class="Event__call">
+                        <a href="{item.uri}"><f:translate domain="tw_events.messages" key="call.title.{item.call.kind.value}" /></a>
+                        <f:if condition="{item.end}"><f:translate domain="tw_events.messages" key="call.until" arguments="{0: '{events:format.date(date: item.end, format: \'date\')}, {events:format.date(date: item.end, format: \'time\')}'}" /></f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </base:heading>
+    </section>
+</f:if>

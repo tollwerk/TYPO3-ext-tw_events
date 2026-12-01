@@ -25,34 +25,38 @@
                                     <value>tickets</value>
                                 </numIndex>
                                 <numIndex index="3">
+                                    <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.calls</label>
+                                    <value>calls</value>
+                                </numIndex>
+                                <numIndex index="4">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.livestream</label>
                                     <value>livestream</value>
                                 </numIndex>
-                                <numIndex index="4">
+                                <numIndex index="5">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.schedule</label>
                                     <value>schedule</value>
                                 </numIndex>
-                                <numIndex index="5">
+                                <numIndex index="6">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.coverage</label>
                                     <value>coverage</value>
                                 </numIndex>
-                                <numIndex index="6">
+                                <numIndex index="7">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.downloads</label>
                                     <value>downloads</value>
                                 </numIndex>
-                                <numIndex index="7">
+                                <numIndex index="8">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.speakers</label>
                                     <value>speakers</value>
                                 </numIndex>
-                                <numIndex index="8">
+                                <numIndex index="9">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.location</label>
                                     <value>location</value>
                                 </numIndex>
-                                <numIndex index="9">
+                                <numIndex index="10">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.organizers</label>
                                     <value>organizers</value>
                                 </numIndex>
-                                <numIndex index="10">
+                                <numIndex index="11">
                                     <label>LLL:EXT:tw_events/Resources/Private/Language/locallang_plugins.xlf:flexform.parts.participations</label>
                                     <value>participations</value>
                                 </numIndex>

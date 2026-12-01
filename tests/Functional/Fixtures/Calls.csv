@@ -1,0 +1,31 @@
+"be_users"
+,"uid","pid","username","password","admin"
+,1,0,"admin","$1$tCrlLajZ$C0sikFQQ3SWaFAZ1Me0Z/1",1
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot","module","sorting"
+,1,0,"Accessibility Club","/",1,1,"",1
+,2,1,"Events","/event",1,0,"events",2
+,3,1,"Records","/records",254,0,"",3
+"tt_content"
+,"uid","pid","CType","header","colPos","sorting"
+,1,2,"twevents_event","",0,1
+"tx_twevents_event"
+,"uid","pid","sys_language_uid","l10n_parent","title","slug","start","end","timezone","status"
+,1,3,0,0,"Summit 2099","summit","2099-06-01 09:00:00","2099-06-02 18:00:00","Europe/Berlin","scheduled"
+,2,3,0,0,"Meetup 2099","meetup","2099-03-17 18:30:00",\NULL,"Europe/Berlin","scheduled"
+,3,3,0,0,"Cancelled meetup","cancelled","2099-04-17 18:30:00",\NULL,"Europe/Berlin","cancelled"
+,4,3,0,0,"Quiet meetup","quiet","2099-05-17 18:30:00",\NULL,"Europe/Berlin","scheduled"
+,5,3,1,1,"Summit 2099","summit","2099-06-01 09:00:00","2099-06-02 18:00:00","Europe/Berlin","scheduled"
+"tx_twevents_call_template"
+,"uid","pid","sys_language_uid","l10n_parent","title","slug","kind","selection","durations","description"
+,1,3,0,0,"Call for Presentations (Summit)","call-for-presentations","talk","anonymous","","<p>Propose a talk for {event.title} on {event.start} until {call.end}.</p>"
+,2,3,0,0,"Call for Workshops (Summit)","call-for-workshops","workshop","open","180, 360","<p>Workshops at {event.title}.</p>"
+,3,3,0,0,"Call for Presentations (Meetup)","call-for-presentations","talk","open","20, 30, 45, 60","<p>Speak at {event.title} & friends.</p>"
+,4,3,1,1,"Call for Presentations (Summit)","call-for-presentations","talk","anonymous","","<p>Schlage bis {call.end} einen Vortrag für {event.title} vor.</p>"
+"tx_twevents_call"
+,"uid","pid","event","template","start","end","active"
+,1,3,1,1,"2020-01-01 10:00:00","2099-01-01 23:59:00",1
+,2,3,1,2,"2098-01-01 10:00:00","2098-02-01 23:59:00",1
+,3,3,2,3,\NULL,\NULL,1
+,4,3,3,3,\NULL,\NULL,1
+,5,3,4,3,\NULL,\NULL,0

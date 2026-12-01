@@ -22,6 +22,7 @@ use Exception;
 use Tollwerk\TwEvents\Domain\CallKind;
 use Tollwerk\TwEvents\Domain\CallSelection;
 use Tollwerk\TwEvents\Domain\LocalTime;
+use Tollwerk\TwEvents\Domain\Model\Event;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -50,6 +51,7 @@ final readonly class Calls
         'calls.uid', 'calls.event', 'calls.template', 'calls.active', 'calls.start', 'calls.end', 'calls.remote',
         'calls.jury', 'templates.slug', 'templates.kind', 'templates.selection', 'templates.durations',
         'templates.response_days', 'events.pid', 'events.start AS event_start', 'events.timezone',
+        'events.status AS event_status',
     ];
 
     /**
@@ -116,6 +118,30 @@ final readonly class Calls
     }
 
     /**
+     * The call of an event under the URL segment of a template, as the address of the call names it
+     *
+     * Templates of different events may share a segment, so the segment counts, not the template.
+     *
+     * @param integer $event    Uid of the event in the default language
+     * @param integer $template Uid of a template with the segment
+     *
+     * @return Call|null Call, or NULL if the event has none under the segment
+     *
+     * @throws DBALException If it cannot be read
+     */
+    public function bySegmentOf(int $event, int $template): ?Call
+    {
+        $query = $this->connectionPool->getQueryBuilderForTable('tx_twevents_call_template');
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $slug = $query->select('slug')->from('tx_twevents_call_template')
+            ->where($query->expr()->eq('uid', $query->createNamedParameter($template, Connection::PARAM_INT)))
+            ->executeQuery()
+            ->fetchOne();
+
+        return \is_string($slug) && $slug !== '' ? $this->bySlug($event, $slug) : null;
+    }
+
+    /**
      * Query of calls with their templates and events, also hidden ones and events not announced yet
      *
      * @return QueryBuilder
@@ -162,6 +188,7 @@ final readonly class Calls
             $this->time($row['event_start'] ?? null, $zone),
             $this->int($row['remote'] ?? null) === 1,
             $this->int($row['jury'] ?? null),
+            $this->text($row['event_status'] ?? null) === Event::STATUS_CANCELLED,
         );
     }
 

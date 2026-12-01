@@ -23,7 +23,7 @@ use Tollwerk\TwEvents\Domain\CallSelection;
  * A call for proposals of an event, with the settings of its template
  *
  * An active call is open during its period, without one until it is switched off, and closes when its event starts
- * at the latest.
+ * at the latest. A call of a cancelled event is closed.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -52,6 +52,7 @@ final readonly class Call
      * @param DateTimeImmutable|null $eventStart   Start of the event, or NULL without one
      * @param boolean                $remote       Whether workshops may offer remote participation
      * @param integer                $jury         Uid of the group of the jury, or 0
+     * @param boolean                $cancelled    Whether the event is cancelled
      */
     public function __construct(
         public int $uid,
@@ -69,6 +70,7 @@ final readonly class Call
         public ?DateTimeImmutable $eventStart,
         public bool $remote,
         public int $jury,
+        public bool $cancelled = false,
     ) {}
 
     /**
@@ -81,9 +83,51 @@ final readonly class Call
     public function isOpen(DateTimeImmutable $now): bool
     {
         return $this->active
+            && !$this->cancelled
             && (!$this->start instanceof DateTimeImmutable || $this->start <= $now)
             && (!$this->end instanceof DateTimeImmutable || $now < $this->end)
             && (!$this->eventStart instanceof DateTimeImmutable || $now < $this->eventStart);
+    }
+
+    /**
+     * Phase of the call: "open", "upcoming" while its start is ahead, or "closed"
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return string
+     */
+    public function phase(DateTimeImmutable $now): string
+    {
+        if ($this->isOpen($now)) {
+            return 'open';
+        }
+
+        $upcoming = $this->active && !$this->cancelled && $this->start instanceof DateTimeImmutable
+            && $now < $this->start
+            && (!$this->eventStart instanceof DateTimeImmutable || $this->start < $this->eventStart);
+
+        return $upcoming ? 'upcoming' : 'closed';
+    }
+
+    /**
+     * Next time that the call opens or closes
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return DateTimeImmutable|null Time, or NULL if none is ahead or the call is switched off
+     */
+    public function nextChange(DateTimeImmutable $now): ?DateTimeImmutable
+    {
+        if (!$this->active || $this->cancelled) {
+            return null;
+        }
+
+        $times = array_filter(
+            [$this->start, $this->end, $this->eventStart],
+            static fn(?DateTimeImmutable $time): bool => $time instanceof DateTimeImmutable && $now < $time,
+        );
+
+        return $times === [] ? null : min($times);
     }
 
     /**

@@ -17,6 +17,8 @@ namespace Tollwerk\TwEvents\Hook;
 
 use Doctrine\DBAL\Exception as DBALException;
 use Tollwerk\TwEvents\Domain\EventTimes;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Cache\Exception\NoSuchCacheGroupException;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
@@ -26,7 +28,8 @@ use TYPO3\CMS\Core\DataHandling\DataHandler;
  *
  * New events, changed ones, copies and translations all pass here, and so do their named points in time, which
  * DataHandler saves after their event, copies with it and deletes on their own. Once all records are saved, each event
- * they touch stores its points in time again, with its translations.
+ * they touch stores its points in time again, with its translations. Events whose calls change leave the cache, since
+ * their pages list the open calls.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -52,12 +55,24 @@ final readonly class EventTimesHook
     private const string MILESTONES = 'tx_twevents_milestone';
 
     /**
+     * Table of the calls
+     *
+     * @var string
+     */
+    private const string CALLS = 'tx_twevents_call';
+
+    /**
      * Constructor
      *
      * @param EventTimes     $eventTimes     Points in time of events
      * @param ConnectionPool $connectionPool Database
+     * @param CacheManager   $cacheManager   Caches, to flush the pages of events whose calls change
      */
-    public function __construct(private EventTimes $eventTimes, private ConnectionPool $connectionPool) {}
+    public function __construct(
+        private EventTimes $eventTimes,
+        private ConnectionPool $connectionPool,
+        private CacheManager $cacheManager,
+    ) {}
 
     /**
      * Store the points in time of the events that DataHandler saved, or whose named points in time it saved
@@ -67,12 +82,15 @@ final readonly class EventTimesHook
      * @return void
      *
      * @throws DBALException If an event cannot be read or written
+     * @throws NoSuchCacheGroupException If there is no cache of pages
      */
     public function processDatamap_afterAllOperations(DataHandler $dataHandler): void
     {
         $events = $this->uids($dataHandler, array_keys($dataHandler->datamap[self::EVENTS] ?? []));
         $milestones = $this->uids($dataHandler, array_keys($dataHandler->datamap[self::MILESTONES] ?? []));
         $this->update([...$events, ...$this->eventsOf($milestones)]);
+        $calls = $this->uids($dataHandler, array_keys($dataHandler->datamap[self::CALLS] ?? []));
+        $this->flush($this->eventsOf($calls, self::CALLS));
     }
 
     /**
@@ -84,6 +102,7 @@ final readonly class EventTimesHook
      * @return void
      *
      * @throws DBALException If an event cannot be read or written
+     * @throws NoSuchCacheGroupException If there is no cache of pages
      */
     public function processCmdmap_afterFinish(DataHandler $dataHandler): void
     {
@@ -97,6 +116,44 @@ final readonly class EventTimesHook
         ];
         $milestones = $this->eventsOf($this->uids($dataHandler, $milestones));
         $this->update([...$this->uids($dataHandler, $events), ...$milestones]);
+        $calls = [
+            ...$this->ids($dataHandler->cmdmap, self::CALLS, true),
+            ...$this->ids($dataHandler->copyMappingArray_merged, self::CALLS, false),
+        ];
+        $this->flush($this->eventsOf($this->uids($dataHandler, $calls), self::CALLS));
+    }
+
+    /**
+     * Flush the cached pages of events, whose calls changed: an event lists its open calls
+     *
+     * @param list<integer> $events Uids of events in the default language
+     *
+     * @return void
+     *
+     * @throws DBALException If the translations cannot be read
+     * @throws NoSuchCacheGroupException If there is no cache of pages
+     */
+    private function flush(array $events): void
+    {
+        $events = array_values(array_unique(array_filter($events, static fn(int $uid): bool => $uid > 0)));
+        if ($events === []) {
+            return;
+        }
+
+        $query = $this->connectionPool->getQueryBuilderForTable(self::EVENTS);
+        $query->getRestrictions()->removeAll();
+        $translations = $query->select('uid')->from(self::EVENTS)
+            ->where($query->expr()->in(
+                'l10n_parent',
+                $query->createNamedParameter($events, Connection::PARAM_INT_ARRAY),
+            ))
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $tags = array_map(
+            static fn(int $uid): string => self::EVENTS . '_' . $uid,
+            [...$events, ...array_map($this->int(...), $translations)],
+        );
+        $this->cacheManager->flushCachesInGroupByTags('pages', $tags);
     }
 
     /**
@@ -133,24 +190,25 @@ final readonly class EventTimesHook
     }
 
     /**
-     * Events of named points in time, also of deleted ones
+     * Events of named points in time or of calls, also of deleted ones
      *
-     * @param list<integer> $milestones Uids of the points in time
+     * @param list<integer> $records Uids of the points in time or calls
+     * @param string        $table   Their table
      *
      * @return list<integer> Uids of their events
      *
      * @throws DBALException If they cannot be read
      */
-    private function eventsOf(array $milestones): array
+    private function eventsOf(array $records, string $table = self::MILESTONES): array
     {
-        if ($milestones === []) {
+        if ($records === []) {
             return [];
         }
 
-        $query = $this->connectionPool->getQueryBuilderForTable(self::MILESTONES);
+        $query = $this->connectionPool->getQueryBuilderForTable($table);
         $query->getRestrictions()->removeAll();
-        $events = $query->select('event')->from(self::MILESTONES)
-            ->where($query->expr()->in('uid', $query->createNamedParameter($milestones, Connection::PARAM_INT_ARRAY)))
+        $events = $query->select('event')->from($table)
+            ->where($query->expr()->in('uid', $query->createNamedParameter($records, Connection::PARAM_INT_ARRAY)))
             ->executeQuery()
             ->fetchFirstColumn();
 

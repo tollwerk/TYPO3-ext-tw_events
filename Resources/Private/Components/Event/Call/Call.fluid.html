@@ -1,0 +1,24 @@
+<f:argument name="event" type="Tollwerk\TwEvents\Domain\Model\Event" description="Event" />
+<f:argument name="call" type="Tollwerk\TwEvents\Call\Call" description="Call of the event" />
+<f:argument name="phase" type="string" description="Phase of the call: &quot;open&quot;, &quot;upcoming&quot; or &quot;closed&quot;" />
+<f:argument name="description" type="string" optional="1" default="" description="Information about the call as HTML, with the dates of the event" />
+<f:comment>A call of an event: which event it is for, whether it is open and until when, and the information from its template</f:comment>
+<article class="Call">
+    <base:heading content="{f:translate(domain: 'tw_events.messages', key: 'call.title.{call.kind.value}')}" class="Call__title">
+        <f:variable name="eventUri" value="{events:uri.event(event: event)}" />
+        <p class="Call__event"><f:translate domain="tw_events.messages" key="call.for" />
+            <f:if condition="{eventUri}"><f:then><a href="{eventUri}">{event.title}</a></f:then><f:else>{event.title}</f:else></f:if>,
+            <twc:event.dateRange start="{event.startDate}" end="{event.endDate}" /></p>
+        <f:switch expression="{phase}">
+            <f:case value="open">
+                <f:if condition="{call.end}">
+                    <f:then><p class="Call__phase Call__phase--open"><f:translate domain="tw_events.messages" key="call.phase.open.until" arguments="{0: '{events:format.date(date: call.end, format: \'date\')}, {events:format.date(date: call.end, format: \'time\')}'}" /></p></f:then>
+                    <f:else><p class="Call__phase Call__phase--open"><f:translate domain="tw_events.messages" key="call.phase.open" /></p></f:else>
+                </f:if>
+            </f:case>
+            <f:case value="upcoming"><p class="Call__phase Call__phase--upcoming"><f:translate domain="tw_events.messages" key="call.phase.upcoming" arguments="{0: '{events:format.date(date: call.start, format: \'date\')}, {events:format.date(date: call.start, format: \'time\')}'}" /></p></f:case>
+            <f:defaultCase><p class="Call__phase Call__phase--closed"><f:translate domain="tw_events.messages" key="call.phase.closed" /></p></f:defaultCase>
+        </f:switch>
+        <f:if condition="{description}"><div class="Call__description"><f:format.html>{description}</f:format.html></div></f:if>
+    </base:heading>
+</article>

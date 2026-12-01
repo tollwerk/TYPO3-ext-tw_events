@@ -17,6 +17,7 @@ namespace Tollwerk\TwEvents\Page;
 
 use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ServerRequestInterface;
+use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Domain\Model\Event;
 use Tollwerk\TwEvents\Domain\Model\Organization;
 use Tollwerk\TwEvents\Domain\Model\Person;
@@ -204,6 +205,30 @@ final readonly class RecordUris
         $arguments = ['event' => $event, 'session' => $session];
 
         return $this->uri($site, PluginPages::EVENTS, 'Event', 'session', $arguments, $language);
+    }
+
+    /**
+     * Address of a call of an event, on the page of the events
+     *
+     * @param ServerRequestInterface $request Current request
+     * @param Event                  $event   Event
+     * @param Call                   $call    Call of the event
+     *
+     * @return string Address, or an empty string without a page of the events
+     *
+     * @throws Exception If the query for the page fails
+     * @throws InvalidRouteArgumentsException If the route cannot be built
+     */
+    public function call(ServerRequestInterface $request, Event $event, Call $call): string
+    {
+        $site = $request->getAttribute('site');
+        if (!$site instanceof Site) {
+            return '';
+        }
+
+        $arguments = ['event' => (int) $event->getUid(), 'call' => $call->template];
+
+        return $this->uri($site, PluginPages::EVENTS, 'Event', 'call', $arguments, $this->language($request), $request);
     }
 
     /**
