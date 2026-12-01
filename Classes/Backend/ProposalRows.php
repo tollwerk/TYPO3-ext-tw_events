@@ -29,7 +29,7 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
  *
  * Every proposal lies in the folder of its event. The list names the person who submitted it and the further
  * speakers in an open call, and in an anonymous call once it is revealed; before, the backend has no key to the
- * identities and shows none. Times are in the time zone of the event.
+ * identities and shows none. Times are in the time zone of the event; an anonymous call stores only the day.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -57,6 +57,7 @@ final readonly class ProposalRows
      *     event: string,
      *     template: string,
      *     anonymous: boolean,
+     *     day: boolean,
      *     proposals: list<array{
      *         uid: integer,
      *         title: string,
@@ -94,6 +95,7 @@ final readonly class ProposalRows
                 'event' => $this->text($row['event_title'] ?? null),
                 'template' => $this->text($row['template_title'] ?? null),
                 'anonymous' => $anonymous,
+                'day' => $this->text($row['selection'] ?? null) === CallSelection::Anonymous->value,
                 'proposals' => [],
             ];
             $person = $anonymous ? 0 : $this->int($row['person'] ?? null);

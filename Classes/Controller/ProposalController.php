@@ -371,7 +371,7 @@ final class ProposalController extends ActionController
             $addresses = $this->addresses($form, $values, $person, $this->speakers->taken($proposal->uid));
             $data = $this->check($form, $call, $values);
             if ($data instanceof ProposalData) {
-                $this->proposals->change($proposal, $data, $now);
+                $this->proposals->change($call, $proposal, $data, $now);
                 $this->speakers->invite($this->request, $call, $proposal->uid, Accounts::uid($person), $addresses);
                 $this->succeeded($user, 'changed');
             }
@@ -409,7 +409,7 @@ final class ProposalController extends ActionController
         }
 
         if ($this->argument('confirm') === '1') {
-            $this->proposals->withdraw($proposal, $now);
+            $this->proposals->withdraw($call, $proposal, $now);
             $this->speakers->close($proposal->uid);
             $title = $this->eventTitle($call);
             $this->mails->withdrawn($this->request, $call, $title, $person, $proposal->data, $this->link());

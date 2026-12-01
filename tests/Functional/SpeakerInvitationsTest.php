@@ -157,7 +157,7 @@ final class SpeakerInvitationsTest extends FunctionalTestCase
 
         $submitted = $proposals->find($uid, 42);
         self::assertNotNull($submitted);
-        $proposals->withdraw($submitted, $now);
+        $proposals->withdraw($call, $submitted, $now);
         self::assertSame('', $handler->describe($edsger, $request));
         $closed = $handler->accept($edsger, $this->person(46), $request);
         self::assertSame('The proposal was withdrawn or decided meanwhile.', $closed);

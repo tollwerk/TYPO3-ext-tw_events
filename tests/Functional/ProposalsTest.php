@@ -256,18 +256,18 @@ final class ProposalsTest extends FunctionalTestCase
         self::assertTrue($proposal->isEditable($presentations, $now));
         self::assertFalse($proposal->isEditable($presentations, new DateTimeImmutable('2099-01-02 12:00:00')));
 
-        $proposals->change($proposal, new ProposalData('Better talk', 'Short', '<p>Long</p>'), $now);
+        $proposals->change($presentations, $proposal, new ProposalData('Better talk', 'Short', '<p>Long</p>'), $now);
         $proposal = $proposals->find($uid, 42);
         self::assertSame('Better talk', $proposal?->data->title);
 
-        $proposals->withdraw($proposal, $now);
+        $proposals->withdraw($presentations, $proposal, $now);
         $proposal = $proposals->find($uid, 42);
         self::assertSame(ProposalStatus::Withdrawn, $proposal?->status);
         self::assertFalse($proposal->isEditable($presentations, $now));
         self::assertFalse($proposal->isWithdrawable());
 
         // A withdrawn proposal does not change any more
-        $proposals->change($proposal, new ProposalData('Changed', '', ''), $now);
+        $proposals->change($presentations, $proposal, new ProposalData('Changed', '', ''), $now);
         self::assertSame('Better talk', $proposals->find($uid, 42)?->data->title);
 
         // In an open call, the person changes a proposal after the call until the editors decide
@@ -317,6 +317,47 @@ final class ProposalsTest extends FunctionalTestCase
         self::assertSame([], $proposals->speakers($uid));
         self::assertNull($proposals->find($uid, 43));
         self::assertNotNull($proposals->find($uid, 42));
+    }
+
+    /**
+     * An anonymous call stores only the day of its proposals and their people, so that no time links them to a
+     * person; an open call stores the time
+     *
+     * @return void
+     *
+     * @throws CipherException If the person cannot be encrypted
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    public function testAnonymousCallsStoreOnlyTheDay(): void
+    {
+        $calls = $this->get(Calls::class);
+        $proposals = $this->get(Proposals::class);
+        $presentations = $calls->find(1);
+        $meetup = $calls->find(3);
+        self::assertInstanceOf(Call::class, $presentations);
+        self::assertInstanceOf(Call::class, $meetup);
+        $now = new DateTimeImmutable('2026-12-01 09:41:17', new DateTimeZone('UTC'));
+        $noon = new DateTimeImmutable('2026-12-01 12:00:00', new DateTimeZone('UTC'))->getTimestamp();
+        $anonymous = $proposals->submit($presentations, 42, new ProposalData('Talk', '', ''), $now);
+        $proposals->join($presentations, $anonymous, 43, $now);
+        $open = $proposals->submit($meetup, 42, new ProposalData('Meetup talk', '', '', 20), $now);
+        foreach (['crdate', 'tstamp', 'consented_at'] as $column) {
+            self::assertSame($noon, $this->int($this->column($anonymous, $column)), $column);
+            self::assertSame($now->getTimestamp(), $this->int($this->column($open, $column)), $column);
+        }
+
+        $people = $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_proposal_person')
+            ->select(['crdate'], 'tx_twevents_proposal_person', ['proposal' => $anonymous])
+            ->fetchFirstColumn();
+        self::assertSame([$noon, $noon], array_map($this->int(...), $people));
+
+        $later = new DateTimeImmutable('2026-12-02 18:05:00', new DateTimeZone('UTC'));
+        $proposal = $proposals->find($anonymous, 42);
+        self::assertNotNull($proposal);
+        $proposals->change($presentations, $proposal, new ProposalData('Better talk', '', ''), $later);
+        self::assertSame($noon + 86400, $this->int($this->column($anonymous, 'tstamp')));
     }
 
     /**
@@ -407,5 +448,17 @@ final class ProposalsTest extends FunctionalTestCase
         return $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_proposal')
             ->select([$column], 'tx_twevents_proposal', ['uid' => $proposal])
             ->fetchOne();
+    }
+
+    /**
+     * A stored number
+     *
+     * @param mixed $value Value
+     *
+     * @return integer
+     */
+    private function int(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : -1;
     }
 }

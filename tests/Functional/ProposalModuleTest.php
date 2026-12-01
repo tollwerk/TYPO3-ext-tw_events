@@ -139,6 +139,8 @@ final class ProposalModuleTest extends FunctionalTestCase
         self::assertStringContainsString('anonymous', $anonymous);
         self::assertStringNotContainsString('Ada', $anonymous);
         self::assertStringNotContainsString('Alan', $anonymous);
+        $time = $page->querySelector('#call-1')?->parentElement?->querySelector('time');
+        self::assertSame('2026-12-01', $time?->getAttribute('datetime'), 'An anonymous call shows only the day');
         $workshop = $page->querySelector('#call-2')?->parentElement;
         $people = [];
         foreach ($workshop?->querySelectorAll('td li a') ?? [] as $person) {

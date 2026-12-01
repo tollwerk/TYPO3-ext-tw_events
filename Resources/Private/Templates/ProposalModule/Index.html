@@ -2,7 +2,7 @@
     The proposals in a folder, by call
     @param int page Uid of the folder; 0 if none is chosen
     @param bool allowed Whether the user may see the proposals in the folder
-    @param array calls Calls with their event, the title of their template, whether they are anonymous, and their proposals
+    @param array calls Calls with their event, the title of their template, whether they hide their people, whether they store only the day, and their proposals
 </f:comment>
 <f:layout name="Module" />
 <f:section name="Content">
@@ -34,7 +34,7 @@
                                         <td><f:translate key="tw_events.db:tx_twevents_proposal.status.{proposal.status}" /></td>
                                         <td><f:if condition="{proposal.duration}"><f:translate key="tw_events.modules.proposals:duration" arguments="{0: proposal.duration}" /></f:if></td>
                                         <td><f:if condition="{call.anonymous}"><f:then><f:translate key="tw_events.modules.proposals:person.anonymous" /></f:then><f:else if="{proposal.speakers}"><ul class="list-unstyled mb-0"><f:if condition="{proposal.personEdit}"><li><a href="{proposal.personEdit}">{proposal.name}</a></li></f:if><f:for each="{proposal.speakers}" as="speaker"><li><a href="{speaker.edit}">{speaker.name}</a></li></f:for></ul></f:else><f:else if="{proposal.personEdit}"><a href="{proposal.personEdit}">{proposal.name}</a></f:else></f:if></td>
-                                        <td><time datetime="{proposal.submitted -> f:format.date(format: 'c')}">{proposal.submitted -> f:format.date(format: 'd.m.Y H:i')}</time></td>
+                                        <td><f:if condition="{call.day}"><f:then><time datetime="{proposal.submitted -> f:format.date(format: 'Y-m-d')}">{proposal.submitted -> f:format.date(format: 'd.m.Y')}</time></f:then><f:else><time datetime="{proposal.submitted -> f:format.date(format: 'c')}">{proposal.submitted -> f:format.date(format: 'd.m.Y H:i')}</time></f:else></f:if></td>
                                     </tr>
                                 </f:for>
                             </tbody>

@@ -86,15 +86,16 @@ final readonly class Proposals
         $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
 
         return $connection->transactional(function () use ($connection, $call, $person, $data, $now): int {
+            $time = $this->time($call, $now);
             $connection->insert(self::TABLE, [
                 'pid' => $call->pid,
                 'event' => $call->event,
                 'call_uid' => $call->uid,
                 'kind' => $call->kind->value,
                 'status' => ProposalStatus::Submitted->value,
-                'consented_at' => $now->getTimestamp(),
-                'crdate' => $now->getTimestamp(),
-                'tstamp' => $now->getTimestamp(),
+                'consented_at' => $time,
+                'crdate' => $time,
+                'tstamp' => $time,
                 ...$data->columns(),
             ]);
             $proposal = (int) $connection->lastInsertId();
@@ -104,7 +105,7 @@ final readonly class Proposals
                 'identity' => $call->conceals() ? $this->identities->encrypt($person, $proposal) : '',
                 'lookup' => $this->identities->lookup($person),
                 'role' => ProposalRole::Submitter->value,
-                'crdate' => $now->getTimestamp(),
+                'crdate' => $time,
             ]);
 
             return $proposal;
@@ -114,6 +115,7 @@ final readonly class Proposals
     /**
      * Change what the person entered for a proposal
      *
+     * @param Call              $call     Call of the proposal
      * @param Proposal          $proposal Proposal of the person
      * @param ProposalData      $data     What the person entered
      * @param DateTimeImmutable $now      Time
@@ -122,11 +124,11 @@ final readonly class Proposals
      *
      * @throws DBALException If it cannot be written
      */
-    public function change(Proposal $proposal, ProposalData $data, DateTimeImmutable $now): void
+    public function change(Call $call, Proposal $proposal, ProposalData $data, DateTimeImmutable $now): void
     {
         $this->connectionPool->getConnectionForTable(self::TABLE)->update(
             self::TABLE,
-            ['tstamp' => $now->getTimestamp(), ...$data->columns()],
+            ['tstamp' => $this->time($call, $now), ...$data->columns()],
             ['uid' => $proposal->uid, 'status' => ProposalStatus::Submitted->value],
         );
     }
@@ -134,6 +136,7 @@ final readonly class Proposals
     /**
      * Withdraw a proposal
      *
+     * @param Call              $call     Call of the proposal
      * @param Proposal          $proposal Proposal of the person
      * @param DateTimeImmutable $now      Time
      *
@@ -141,11 +144,11 @@ final readonly class Proposals
      *
      * @throws DBALException If it cannot be written
      */
-    public function withdraw(Proposal $proposal, DateTimeImmutable $now): void
+    public function withdraw(Call $call, Proposal $proposal, DateTimeImmutable $now): void
     {
         $this->connectionPool->getConnectionForTable(self::TABLE)->update(
             self::TABLE,
-            ['tstamp' => $now->getTimestamp(), 'status' => ProposalStatus::Withdrawn->value],
+            ['tstamp' => $this->time($call, $now), 'status' => ProposalStatus::Withdrawn->value],
             ['uid' => $proposal->uid, 'status' => ProposalStatus::Submitted->value],
         );
     }
@@ -172,6 +175,7 @@ final readonly class Proposals
                 $query->createNamedParameter($this->identities->lookup($person)),
             ))
             ->orderBy('proposals.crdate', 'DESC')
+            ->addOrderBy('proposals.uid', 'DESC')
             ->addOrderBy('proposals.uid', 'DESC');
         if ($call !== null) {
             $query->andWhere($query->expr()->eq(
@@ -325,7 +329,7 @@ final readonly class Proposals
             'identity' => $call->conceals() ? $this->identities->encrypt($person, $proposal) : '',
             'lookup' => $this->identities->lookup($person),
             'role' => ProposalRole::Speaker->value,
-            'crdate' => $now->getTimestamp(),
+            'crdate' => $this->time($call, $now),
         ]);
     }
 
@@ -426,6 +430,24 @@ final readonly class Proposals
             new DateTimeImmutable()->setTimestamp($this->int($row['crdate'] ?? null)),
             $role,
         );
+    }
+
+    /**
+     * Time to store for a proposal or its people
+     *
+     * A call that hides its people stores only the day, as noon UTC, which is the same date in the time zones of
+     * Europe and the Americas, so that no time links a proposal to the person who was active at that moment.
+     *
+     * @param Call              $call Call of the proposal
+     * @param DateTimeImmutable $now  Time
+     *
+     * @return integer Timestamp
+     */
+    private function time(Call $call, DateTimeImmutable $now): int
+    {
+        $time = $now->getTimestamp();
+
+        return $call->conceals() ? intdiv($time, 86400) * 86400 + 43200 : $time;
     }
 
     /**
