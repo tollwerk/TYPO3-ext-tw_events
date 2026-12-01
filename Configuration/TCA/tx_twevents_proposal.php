@@ -41,7 +41,7 @@ return [
         ],
     ],
     'palettes' => [
-        'origin' => ['showitem' => 'event, call_uid, status'],
+        'origin' => ['showitem' => 'event, call_uid, status, jury_rank'],
         'format' => ['showitem' => 'kind, duration, attendance_mode'],
         'workshop' => ['showitem' => 'revenue, invoice'],
     ],
@@ -172,6 +172,15 @@ return [
             'config' => [
                 'type' => 'datetime',
                 'readOnly' => true,
+            ],
+        ],
+        // Place in the order the jury agrees on in its meeting; 0 before the meeting
+        'jury_rank' => [
+            'label' => 'tw_events.db:tx_twevents_proposal.jury_rank',
+            'config' => [
+                'type' => 'number',
+                'readOnly' => true,
+                'default' => 0,
             ],
         ],
     ],

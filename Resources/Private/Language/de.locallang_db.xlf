@@ -147,6 +147,14 @@
                 <source>An active call is open during its period; without a period, until it is switched off. It closes at the latest when the event starts.</source>
                 <target state="translated">Ein aktiver Call ist in seinem Zeitraum offen, ohne Zeitraum, bis er ausgeschaltet wird. Spätestens mit Beginn der Veranstaltung ist er geschlossen.</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.decided" resname="tx_twevents_call.decided">
+                <source>Jury closed</source>
+                <target state="translated">Jury abgeschlossen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.decided.description" resname="tx_twevents_call.decided.description">
+                <source>When the lead closed the jury; the order of the proposals is fixed since.</source>
+                <target state="translated">Wann die Leitung die Jury abgeschlossen hat; seitdem steht die Reihenfolge der Beitragsvorschläge fest.</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.end" resname="tx_twevents_call.end">
                 <source>End</source>
                 <target state="translated">Ende</target>
@@ -162,6 +170,22 @@
             <trans-unit id="tx_twevents_call.jury.description" resname="tx_twevents_call.jury.description">
                 <source>Group of website users who rate the proposals of this anonymous call.</source>
                 <target state="translated">Gruppe der Website-Benutzer, die die Beiträge dieses anonymen Calls bewerten.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.lead" resname="tx_twevents_call.lead">
+                <source>Lead of the meeting</source>
+                <target state="translated">Leitung der Sitzung</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.lead.description" resname="tx_twevents_call.lead.description">
+                <source>Group of website users who lead the meeting of the jury on its page: they start the meeting, order the proposals and close the jury.</source>
+                <target state="translated">Gruppe der Website-Benutzer, die die Sitzung der Jury auf deren Seite leiten: Sie beginnen die Sitzung, ordnen die Beitragsvorschläge und schließen die Jury ab.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.meeting" resname="tx_twevents_call.meeting">
+                <source>Meeting began</source>
+                <target state="translated">Sitzung begonnen</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.meeting.description" resname="tx_twevents_call.meeting.description">
+                <source>When the meeting of the jury began, after all members finished rating or the lead started it.</source>
+                <target state="translated">Wann die Sitzung der Jury begann, nachdem alle Mitglieder ihre Bewertung abgeschlossen haben oder die Leitung sie begonnen hat.</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call.remote" resname="tx_twevents_call.remote">
                 <source>Remote participation possible</source>
@@ -198,6 +222,30 @@
             <trans-unit id="tx_twevents_call_template" resname="tx_twevents_call_template">
                 <source>Call template</source>
                 <target state="translated">Call-Vorlage</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axes" resname="tx_twevents_call_template.axes">
+                <source>Map of the jury</source>
+                <target state="translated">Karte der Jury</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis.description" resname="tx_twevents_call_template.axis.description">
+                <source>The jury places each proposal on two axes, which show the mix of topics on a map.</source>
+                <target state="translated">Die Jury ordnet jeden Beitragsvorschlag auf zwei Achsen ein, die die Mischung der Themen auf einer Karte zeigen.</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_x_from" resname="tx_twevents_call_template.axis_x_from">
+                <source>Left end of the horizontal axis</source>
+                <target state="translated">Linkes Ende der waagerechten Achse</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_x_to" resname="tx_twevents_call_template.axis_x_to">
+                <source>Right end of the horizontal axis</source>
+                <target state="translated">Rechtes Ende der waagerechten Achse</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_y_from" resname="tx_twevents_call_template.axis_y_from">
+                <source>Upper end of the vertical axis</source>
+                <target state="translated">Oberes Ende der senkrechten Achse</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_y_to" resname="tx_twevents_call_template.axis_y_to">
+                <source>Lower end of the vertical axis</source>
+                <target state="translated">Unteres Ende der senkrechten Achse</target>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.description" resname="tx_twevents_call_template.description">
                 <source>Information</source>
@@ -626,6 +674,10 @@
             <trans-unit id="tx_twevents_proposal.invoice" resname="tx_twevents_proposal.invoice">
                 <source>Confirmed being able to issue a proper invoice</source>
                 <target state="translated">Hat bestätigt, eine ordentliche Rechnung stellen zu können</target>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.jury_rank" resname="tx_twevents_proposal.jury_rank">
+                <source>Place in the jury</source>
+                <target state="translated">Platz in der Jury</target>
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.kind" resname="tx_twevents_proposal.kind">
                 <source>Session type</source>

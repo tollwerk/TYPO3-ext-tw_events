@@ -55,6 +55,9 @@ final readonly class Call
      * @param integer                $jury         Uid of the group of the jury, or 0
      * @param boolean                $cancelled    Whether the event is cancelled
      * @param DateTimeImmutable|null $revealed     When the people of an anonymous call were revealed; null before
+     * @param integer                $lead         Uid of the group that leads the meeting of the jury, or 0
+     * @param DateTimeImmutable|null $meeting      When the meeting of the jury began; null before
+     * @param DateTimeImmutable|null $decided      When the jury was closed with its order; null before
      */
     public function __construct(
         public int $uid,
@@ -74,6 +77,9 @@ final readonly class Call
         public int $jury,
         public bool $cancelled = false,
         public ?DateTimeImmutable $revealed = null,
+        public int $lead = 0,
+        public ?DateTimeImmutable $meeting = null,
+        public ?DateTimeImmutable $decided = null,
     ) {}
 
     /**
@@ -151,6 +157,24 @@ final readonly class Call
     public function conceals(): bool
     {
         return $this->isAnonymous() && !$this->revealed instanceof DateTimeImmutable;
+    }
+
+    /**
+     * Phase of the jury of the call
+     *
+     * @param DateTimeImmutable $now Time
+     *
+     * @return JuryPhase
+     */
+    public function juryPhase(DateTimeImmutable $now): JuryPhase
+    {
+        return match (true) {
+            !$this->isAnonymous() => JuryPhase::None,
+            $this->decided instanceof DateTimeImmutable => JuryPhase::Decided,
+            $this->meeting instanceof DateTimeImmutable => JuryPhase::Meeting,
+            $this->phase($now) === 'closed' => JuryPhase::Rating,
+            default => JuryPhase::Waiting,
+        };
     }
 
     /**

@@ -259,6 +259,31 @@ final readonly class Proposals
     }
 
     /**
+     * Proposals of a call except the withdrawn, in the order of the jury and then as submitted
+     *
+     * @param Call $call Call
+     *
+     * @return list<Proposal>
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function ofCall(Call $call): array
+    {
+        $query = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $rows = $query->select('*')->from(self::TABLE)
+            ->where(
+                $query->expr()->eq('call_uid', $query->createNamedParameter($call->uid, Connection::PARAM_INT)),
+                $query->expr()->neq('status', $query->createNamedParameter(ProposalStatus::Withdrawn->value)),
+            )
+            ->orderBy('jury_rank')
+            ->addOrderBy('uid')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return array_map(fn(array $row): Proposal => $this->proposal($row, null), $rows);
+    }
+
+    /**
      * A proposal as the editors see it, without the role of a person
      *
      * @param integer $uid Uid of the proposal

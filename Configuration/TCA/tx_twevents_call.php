@@ -32,11 +32,12 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'active, template, --palette--;;period, remote, jury, revealed',
+            'showitem' => 'active, template, --palette--;;period, remote, --palette--;;jury',
         ],
     ],
     'palettes' => [
         'period' => ['showitem' => 'start, end'],
+        'jury' => ['showitem' => 'jury, lead, --linebreak--, meeting, decided, revealed'],
     ],
     'columns' => [
         'event' => [
@@ -113,6 +114,41 @@ return [
                 'items' => [
                     ['label' => '', 'value' => 0],
                 ],
+                'default' => 0,
+            ],
+        ],
+        // Members of the group lead the meeting of the jury on its page: they start it, order and decide
+        'lead' => [
+            'label' => 'tw_events.db:tx_twevents_call.lead',
+            'description' => 'tw_events.db:tx_twevents_call.lead.description',
+            'displayCond' => 'USER:' . CallConditions::class . '->isAnonymous',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'foreign_table' => 'fe_groups',
+                'items' => [
+                    ['label' => '', 'value' => 0],
+                ],
+                'default' => 0,
+            ],
+        ],
+        'meeting' => [
+            'label' => 'tw_events.db:tx_twevents_call.meeting',
+            'description' => 'tw_events.db:tx_twevents_call.meeting.description',
+            'displayCond' => 'USER:' . CallConditions::class . '->isAnonymous',
+            'config' => [
+                'type' => 'datetime',
+                'readOnly' => true,
+                'default' => 0,
+            ],
+        ],
+        'decided' => [
+            'label' => 'tw_events.db:tx_twevents_call.decided',
+            'description' => 'tw_events.db:tx_twevents_call.decided.description',
+            'displayCond' => 'USER:' . CallConditions::class . '->isAnonymous',
+            'config' => [
+                'type' => 'datetime',
+                'readOnly' => true,
                 'default' => 0,
             ],
         ],

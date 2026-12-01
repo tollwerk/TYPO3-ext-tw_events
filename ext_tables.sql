@@ -77,3 +77,28 @@ CREATE TABLE tt_content (
 	tx_twevents_visible_from varchar(64) DEFAULT '' NOT NULL,
 	tx_twevents_visible_until varchar(64) DEFAULT '' NOT NULL
 );
+
+CREATE TABLE tx_twevents_rating (
+	uid int(10) unsigned NOT NULL auto_increment,
+	proposal int(10) unsigned DEFAULT '0' NOT NULL,
+	person int(10) unsigned DEFAULT '0' NOT NULL,
+	# 1 to 10, and the position on the two axes of the map, also 1 to 10
+	rating tinyint(3) unsigned DEFAULT '0' NOT NULL,
+	axis_x tinyint(3) unsigned DEFAULT '0' NOT NULL,
+	axis_y tinyint(3) unsigned DEFAULT '0' NOT NULL,
+	note text,
+	crdate int(10) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(10) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY rating (proposal, person)
+);
+
+CREATE TABLE tx_twevents_juror (
+	uid int(10) unsigned NOT NULL auto_increment,
+	call_uid int(10) unsigned DEFAULT '0' NOT NULL,
+	person int(10) unsigned DEFAULT '0' NOT NULL,
+	# When the member finished rating, which cannot be undone
+	finished int(10) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY juror (call_uid, person)
+);

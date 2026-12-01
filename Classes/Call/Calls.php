@@ -49,9 +49,9 @@ final readonly class Calls
      */
     private const array COLUMNS = [
         'calls.uid', 'calls.event', 'calls.template', 'calls.active', 'calls.start', 'calls.end', 'calls.remote',
-        'calls.jury', 'calls.revealed', 'templates.slug', 'templates.kind', 'templates.selection',
-        'templates.durations', 'templates.response_days', 'events.pid', 'events.start AS event_start',
-        'events.timezone', 'events.status AS event_status',
+        'calls.jury', 'calls.revealed', 'calls.lead', 'calls.meeting', 'calls.decided', 'templates.slug',
+        'templates.kind', 'templates.selection', 'templates.durations', 'templates.response_days', 'events.pid',
+        'events.start AS event_start', 'events.timezone', 'events.status AS event_status',
     ];
 
     /**
@@ -189,10 +189,25 @@ final readonly class Calls
             $this->int($row['remote'] ?? null) === 1,
             $this->int($row['jury'] ?? null),
             $this->text($row['event_status'] ?? null) === Event::STATUS_CANCELLED,
-            $this->int($row['revealed'] ?? null) > 0
-                ? new DateTimeImmutable()->setTimestamp($this->int($row['revealed'] ?? null))
-                : null,
+            $this->stamp($row['revealed'] ?? null),
+            $this->int($row['lead'] ?? null),
+            $this->stamp($row['meeting'] ?? null),
+            $this->stamp($row['decided'] ?? null),
         );
+    }
+
+    /**
+     * A stored timestamp
+     *
+     * @param mixed $value Stored timestamp
+     *
+     * @return DateTimeImmutable|null Time, or NULL for none
+     */
+    private function stamp(mixed $value): ?DateTimeImmutable
+    {
+        $stamp = $this->int($value);
+
+        return $stamp > 0 ? new DateTimeImmutable()->setTimestamp($stamp) : null;
     }
 
     /**

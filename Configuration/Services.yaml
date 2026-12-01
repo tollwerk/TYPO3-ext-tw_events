@@ -55,3 +55,10 @@ services:
 
   Tollwerk\TwEvents\Call\Proposals:
     public: true
+
+  # The jury of a call is read and driven from its page, and from other extensions such as the account of a person
+  Tollwerk\TwEvents\Call\Jury:
+    public: true
+
+  Tollwerk\TwEvents\Call\JuryMeeting:
+    public: true

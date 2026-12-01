@@ -111,6 +111,12 @@
             <trans-unit id="tx_twevents_call.active.description" resname="tx_twevents_call.active.description">
                 <source>An active call is open during its period; without a period, until it is switched off. It closes at the latest when the event starts.</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_call.decided" resname="tx_twevents_call.decided">
+                <source>Jury closed</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.decided.description" resname="tx_twevents_call.decided.description">
+                <source>When the lead closed the jury; the order of the proposals is fixed since.</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_call.end" resname="tx_twevents_call.end">
                 <source>End</source>
             </trans-unit>
@@ -122,6 +128,18 @@
             </trans-unit>
             <trans-unit id="tx_twevents_call.jury.description" resname="tx_twevents_call.jury.description">
                 <source>Group of website users who rate the proposals of this anonymous call.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.lead" resname="tx_twevents_call.lead">
+                <source>Lead of the meeting</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.lead.description" resname="tx_twevents_call.lead.description">
+                <source>Group of website users who lead the meeting of the jury on its page: they start the meeting, order the proposals and close the jury.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.meeting" resname="tx_twevents_call.meeting">
+                <source>Meeting began</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call.meeting.description" resname="tx_twevents_call.meeting.description">
+                <source>When the meeting of the jury began, after all members finished rating or the lead started it.</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call.remote" resname="tx_twevents_call.remote">
                 <source>Remote participation possible</source>
@@ -149,6 +167,24 @@
             </trans-unit>
             <trans-unit id="tx_twevents_call_template" resname="tx_twevents_call_template">
                 <source>Call template</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axes" resname="tx_twevents_call_template.axes">
+                <source>Map of the jury</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis.description" resname="tx_twevents_call_template.axis.description">
+                <source>The jury places each proposal on two axes, which show the mix of topics on a map.</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_x_from" resname="tx_twevents_call_template.axis_x_from">
+                <source>Left end of the horizontal axis</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_x_to" resname="tx_twevents_call_template.axis_x_to">
+                <source>Right end of the horizontal axis</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_y_from" resname="tx_twevents_call_template.axis_y_from">
+                <source>Upper end of the vertical axis</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_call_template.axis_y_to" resname="tx_twevents_call_template.axis_y_to">
+                <source>Lower end of the vertical axis</source>
             </trans-unit>
             <trans-unit id="tx_twevents_call_template.description" resname="tx_twevents_call_template.description">
                 <source>Information</source>
@@ -470,6 +506,9 @@
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.invoice" resname="tx_twevents_proposal.invoice">
                 <source>Confirmed being able to issue a proper invoice</source>
+            </trans-unit>
+            <trans-unit id="tx_twevents_proposal.jury_rank" resname="tx_twevents_proposal.jury_rank">
+                <source>Place in the jury</source>
             </trans-unit>
             <trans-unit id="tx_twevents_proposal.kind" resname="tx_twevents_proposal.kind">
                 <source>Session type</source>

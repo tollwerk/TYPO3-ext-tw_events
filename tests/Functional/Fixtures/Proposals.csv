@@ -9,20 +9,21 @@
 "fe_groups"
 ,"uid","pid","title"
 ,1,1,"Jury 2099"
+,2,1,"Lead 2099"
 "tx_twevents_call_template"
-,"uid","pid","title","slug","kind","selection","durations","response_days"
-,1,1,"Call for Presentations (Summit)","call-for-presentations","talk","anonymous","",3
-,2,1,"Call for Workshops (Summit)","call-for-workshops","workshop","open","180, 360",5
-,3,1,"Call for Presentations (Meetup)","call-for-presentations","talk","open","20, 30, 45, 60",3
+,"uid","pid","title","slug","kind","selection","durations","response_days","axis_x_from","axis_x_to","axis_y_from","axis_y_to"
+,1,1,"Call for Presentations (Summit)","call-for-presentations","talk","anonymous","",3,"Tech","Non-Tech","Web","Non-Web"
+,2,1,"Call for Workshops (Summit)","call-for-workshops","workshop","open","180, 360",5,"","","",""
+,3,1,"Call for Presentations (Meetup)","call-for-presentations","talk","open","20, 30, 45, 60",3,"","","",""
 "tx_twevents_call"
-,"uid","pid","event","template","start","end","active","remote","jury"
-,1,2,1,1,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,0,1
-,2,2,1,2,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,1,0
-,3,2,2,3,\NULL,\NULL,1,0,0
+,"uid","pid","event","template","start","end","active","remote","jury","lead"
+,1,2,1,1,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,0,1,2
+,2,2,1,2,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,1,0,0
+,3,2,2,3,\NULL,\NULL,1,0,0,0
 "fe_users"
-,"uid","pid","username","email","first_name","last_name","tx_twaccounts_account","tx_twaccounts_pronouns","tx_twaccounts_biography","image"
-,42,1,"ada","ada@example.org","Ada","Lovelace",1,"she/her","<p>Mathematician.</p>",1
-,43,1,"grace","grace@example.org","Grace","Hopper",1,"she/her","",0
-,44,1,"alan","alan@example.org","Alan","Turing",1,"he/him","<p>Logician.</p>",1
-,45,1,"katherine","katherine@example.org","Katherine","Johnson",1,"she/her","<p>Physicist.</p>",1
-,46,1,"edsger","edsger@example.org","Edsger","Dijkstra",1,"he/him","<p>Programmer.</p>",1
+,"uid","pid","username","email","usergroup","first_name","last_name","tx_twaccounts_account","tx_twaccounts_pronouns","tx_twaccounts_biography","image"
+,42,1,"ada","ada@example.org","","Ada","Lovelace",1,"she/her","<p>Mathematician.</p>",1
+,43,1,"grace","grace@example.org","2","Grace","Hopper",1,"she/her","",0
+,44,1,"alan","alan@example.org","1","Alan","Turing",1,"he/him","<p>Logician.</p>",1
+,45,1,"katherine","katherine@example.org","1","Katherine","Johnson",1,"she/her","<p>Physicist.</p>",1
+,46,1,"edsger","edsger@example.org","1,2","Edsger","Dijkstra",1,"he/him","<p>Programmer.</p>",1

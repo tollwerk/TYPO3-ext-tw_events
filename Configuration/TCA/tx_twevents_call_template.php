@@ -40,6 +40,7 @@ return [
             'showitem' => '
                 --div--;core.form.tabs:general,
                     title, slug, --palette--;;selection, --palette--;;conditions, description,
+                    --palette--;tw_events.db:tx_twevents_call_template.axes;axes,
                 --div--;core.form.tabs:language,
                     sys_language_uid, l10n_parent,
                 --div--;core.form.tabs:access,
@@ -50,6 +51,7 @@ return [
     'palettes' => [
         'selection' => ['showitem' => 'kind, selection'],
         'conditions' => ['showitem' => 'durations, response_days'],
+        'axes' => ['showitem' => 'axis_x_from, axis_x_to, --linebreak--, axis_y_from, axis_y_to'],
     ],
     'columns' => [
         'title' => [
@@ -129,6 +131,28 @@ return [
                 'placeholder' => '20, 30, 45, 60',
                 'max' => 100,
             ],
+        ],
+        // Ends of the two axes on which the jury places each proposal, to see the mix of topics on a map
+        'axis_x_from' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.axis_x_from',
+            'description' => 'tw_events.db:tx_twevents_call_template.axis.description',
+            'displayCond' => 'FIELD:selection:=:anonymous',
+            'config' => ['type' => 'input', 'eval' => 'trim', 'max' => 40, 'placeholder' => 'Tech'],
+        ],
+        'axis_x_to' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.axis_x_to',
+            'displayCond' => 'FIELD:selection:=:anonymous',
+            'config' => ['type' => 'input', 'eval' => 'trim', 'max' => 40, 'placeholder' => 'Non-Tech'],
+        ],
+        'axis_y_from' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.axis_y_from',
+            'displayCond' => 'FIELD:selection:=:anonymous',
+            'config' => ['type' => 'input', 'eval' => 'trim', 'max' => 40, 'placeholder' => 'Web'],
+        ],
+        'axis_y_to' => [
+            'label' => 'tw_events.db:tx_twevents_call_template.axis_y_to',
+            'displayCond' => 'FIELD:selection:=:anonymous',
+            'config' => ['type' => 'input', 'eval' => 'trim', 'max' => 40, 'placeholder' => 'Non-Web'],
         ],
         'description' => [
             'label' => 'tw_events.db:tx_twevents_call_template.description',
