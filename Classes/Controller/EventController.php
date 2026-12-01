@@ -247,7 +247,7 @@ final class EventController extends AbstractRecordController
             $this->request,
         );
         $this->recordTitleProvider->setTitle(($title ?? '') . ': ' . $event->getTitle());
-        $this->shownEvent->show($event);
+        $this->shownEvent->showPart($event, $title ?? '');
         $now = LocalTime::now();
         $change = $found->nextChange($now);
         if ($change instanceof DateTimeImmutable) {
