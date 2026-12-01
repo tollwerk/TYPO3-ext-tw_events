@@ -735,6 +735,10 @@
                 <source>Wants the ticket revenue of the workshop</source>
                 <target state="translated">Möchte die Einnahmen aus den Tickets des Workshops</target>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.session" resname="tx_twevents_proposal.session">
+                <source>Session</source>
+                <target state="translated">Session</target>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.status" resname="tx_twevents_proposal.status">
                 <source>Status</source>
                 <target state="translated">Stand</target>

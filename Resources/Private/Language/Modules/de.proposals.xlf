@@ -79,6 +79,10 @@
                 <source>“%s” is passed over.</source>
                 <target state="translated">„%s“ ist übersprungen.</target>
             </trans-unit>
+            <trans-unit id="flash.takeover" resname="flash.takeover">
+                <source>“%s” is now a hidden session of the event.</source>
+                <target state="translated">„%s“ ist jetzt eine versteckte Session der Veranstaltung.</target>
+            </trans-unit>
             <trans-unit id="anonymous" resname="anonymous">
                 <source>Anonymous: the list names no people.</source>
                 <target state="translated">Anonym: Die Liste nennt keine Personen.</target>
@@ -143,6 +147,10 @@
                 <source>Pass over “%s”?</source>
                 <target state="translated">„%s“ überspringen?</target>
             </trans-unit>
+            <trans-unit id="decision.takeover" resname="decision.takeover">
+                <source>Create session</source>
+                <target state="translated">Session anlegen</target>
+            </trans-unit>
             <trans-unit id="column.status" resname="column.status">
                 <source>Status</source>
                 <target state="translated">Status</target>
@@ -174,6 +182,10 @@
             <trans-unit id="person.anonymous" resname="person.anonymous">
                 <source>anonymous</source>
                 <target state="translated">anonym</target>
+            </trans-unit>
+            <trans-unit id="session" resname="session">
+                <source>Hidden session</source>
+                <target state="translated">Versteckte Session</target>
             </trans-unit>
         </body>
     </file>

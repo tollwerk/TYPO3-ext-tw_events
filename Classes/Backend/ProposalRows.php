@@ -72,7 +72,8 @@ final readonly class ProposalRows
      *         submitted: DateTimeImmutable,
      *         rank: integer,
      *         mean: float|null,
-     *         until: DateTimeImmutable|null
+     *         until: DateTimeImmutable|null,
+     *         session: integer
      *     }>
      * }>
      *
@@ -129,6 +130,7 @@ final readonly class ProposalRows
                         ->setTimestamp($this->int($row['respond_until'] ?? null))
                         ->setTimezone(LocalTime::zone($this->text($row['timezone'] ?? null)))
                     : null,
+                'session' => $this->int($row['session'] ?? null),
             ];
         }
 
@@ -166,6 +168,7 @@ final readonly class ProposalRows
                 'proposals.call_uid',
                 'proposals.jury_rank',
                 'proposals.respond_until',
+                'proposals.session',
                 'events.title AS event_title',
                 'events.timezone',
                 'templates.title AS template_title',

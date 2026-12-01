@@ -29,8 +29,10 @@ use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Call\ProposalStatus;
 use Tollwerk\TwEvents\Call\Selection;
+use Tollwerk\TwEvents\Call\Takeover;
 use Tollwerk\TwEvents\Upgrades\EventTimesUpgradeWizard;
 use TYPO3\CMS\Core\Crypto\Cipher\CipherException;
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -207,6 +209,56 @@ final class SelectionTest extends FunctionalTestCase
         self::assertCount(7, $mails);
         self::assertStringContainsString('Subject: Too late: Contrast', $mails[5]);
         self::assertStringContainsString('Subject: Deadline passed: Contrast', $mails[6]);
+    }
+
+    /**
+     * A confirmed proposal becomes a hidden session of its event with all its people as speakers, the person who
+     * submitted it first; it is taken over only once
+     *
+     * @return void
+     *
+     * @throws CipherException If a person cannot be encrypted
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws DBALException If the proposals or the session cannot be read or written
+     * @throws SodiumException If a key cannot be derived
+     */
+    public function testConfirmedProposalsBecomeHiddenSessions(): void
+    {
+        $selection = $this->get(Selection::class);
+        $now = new DateTimeImmutable('2098-03-01 12:00:00');
+        $call = $this->call(2);
+        $forms = $this->submit($call, 1, 'Forms for everyone');
+        $this->get(Proposals::class)->join($call, $forms->uid, 3, $now);
+        $declined = $this->submit($call, 2, 'Captions');
+        self::assertTrue($selection->select($call, $forms, $now));
+        self::assertTrue($selection->select($call, $declined, $now));
+        self::assertTrue($selection->answer($call, $this->own(2, $call), false, $now));
+        self::assertTrue($selection->answer($call, $this->own(1, $call), true, $now));
+
+        $takeover = $this->get(Takeover::class);
+        $uid = $takeover->existing($forms->uid);
+        self::assertGreaterThan(0, $uid);
+        self::assertSame(0, $takeover->existing($declined->uid), 'Only a confirmed proposal is taken over');
+        self::assertSame($uid, $takeover->session($call, $this->stored($forms), $now), 'Nothing is taken over twice');
+        $pool = $this->get(ConnectionPool::class);
+        $query = $pool->getQueryBuilderForTable('tx_twevents_session');
+        $query->getRestrictions()->removeAll();
+        $session = $query->select('*')->from('tx_twevents_session')
+            ->where($query->expr()->eq('uid', $query->createNamedParameter($uid, Connection::PARAM_INT)))
+            ->executeQuery()
+            ->fetchAssociative();
+        self::assertIsArray($session);
+        $expected = [1, 1, 'Forms for everyone', 'forms-for-everyone', 'workshop', 180, 'offline', 2];
+        $columns = ['event', 'hidden', 'title', 'slug', 'type', 'duration', 'attendance_mode', 'speakers'];
+        $actual = array_map(static fn(string $column): mixed => $session[$column] ?? null, $columns);
+        $actual = array_map(static fn(mixed $value): mixed => is_numeric($value) ? (int) $value : $value, $actual);
+        self::assertSame($expected, $actual);
+        self::assertNull($session['start'] ?? null);
+        $speakers = $pool->getConnectionForTable('tx_twevents_session_speaker_mm')
+            ->select(['uid_foreign'], 'tx_twevents_session_speaker_mm', ['uid_local' => $uid], [], ['sorting' => 'ASC'])
+            ->fetchFirstColumn();
+        $speakers = array_map(static fn(mixed $speaker): int => is_numeric($speaker) ? (int) $speaker : 0, $speakers);
+        self::assertSame([1, 3], $speakers);
     }
 
     /**

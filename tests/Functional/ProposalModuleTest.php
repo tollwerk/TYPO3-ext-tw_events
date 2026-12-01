@@ -35,6 +35,8 @@ use Tollwerk\TwEvents\Call\ProposalData;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Call\ProposalStatus;
 use Tollwerk\TwEvents\Call\Rating;
+use Tollwerk\TwEvents\Call\Selection;
+use Tollwerk\TwEvents\Call\Takeover;
 use Tollwerk\TwEvents\Controller\ProposalModuleController;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\Exception\RouteNotFoundException;
@@ -261,6 +263,21 @@ final class ProposalModuleTest extends FunctionalTestCase
         self::assertStringContainsString('Selected', (string) $workshop?->textContent);
         self::assertStringContainsString('until ', (string) $workshop?->textContent);
         self::assertNull($workshop?->querySelector('tbody button'), 'Nothing is decided twice');
+
+        $call = $this->get(Calls::class)->find(2);
+        self::assertInstanceOf(Call::class, $call);
+        $own = $proposals->ofPerson(42, 2);
+        self::assertCount(1, $own);
+        self::assertTrue($this->get(Selection::class)->answer($call, $own[0], true, new DateTimeImmutable()));
+        $workshop = $this->page(1, 2)->querySelector('#call-2')?->parentElement;
+        $link = $workshop?->querySelector('a[href*="tx_twevents_session"]');
+        self::assertStringContainsString('Hidden session', (string) $link?->textContent);
+
+        // Should the takeover have failed, the editors create the session
+        $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_proposal')
+            ->update('tx_twevents_proposal', ['session' => 0], ['uid' => $uid]);
+        $this->decide(1, ['call' => '2', 'proposal' => (string) $uid, 'decision' => 'takeover']);
+        self::assertGreaterThan(0, $this->get(Takeover::class)->existing($uid));
     }
 
     /**

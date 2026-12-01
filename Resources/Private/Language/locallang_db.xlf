@@ -552,6 +552,9 @@
             <trans-unit id="tx_twevents_proposal.revenue" resname="tx_twevents_proposal.revenue">
                 <source>Wants the ticket revenue of the workshop</source>
             </trans-unit>
+            <trans-unit id="tx_twevents_proposal.session" resname="tx_twevents_proposal.session">
+                <source>Session</source>
+            </trans-unit>
             <trans-unit id="tx_twevents_proposal.status" resname="tx_twevents_proposal.status">
                 <source>Status</source>
             </trans-unit>

@@ -27,6 +27,7 @@ use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Call\ProposalStatus;
 use Tollwerk\TwEvents\Call\Selection;
+use Tollwerk\TwEvents\Call\Takeover;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Backend\Routing\Exception\RouteNotFoundException;
@@ -62,6 +63,7 @@ use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
  *     uid: integer,
  *     status: string,
  *     person: integer,
+ *     session: integer,
  *     speakers: list<array{person: integer, name: string}>
  * }>}
  */
@@ -87,7 +89,7 @@ final readonly class ProposalModuleController
      *
      * @var list<string>
      */
-    private const array DECISIONS = ['select', 'skip', 'reject'];
+    private const array DECISIONS = ['select', 'skip', 'reject', 'takeover'];
 
     /**
      * Constructor
@@ -100,6 +102,7 @@ final readonly class ProposalModuleController
      * @param Selection             $selection             Selection of the proposals
      * @param FlashMessageService   $flashMessageService   Messages for the next page
      * @param PageRenderer          $pageRenderer          Page, for the confirmations
+     * @param Takeover              $takeover              Takeover of confirmed proposals as sessions
      */
     public function __construct(
         private ModuleTemplateFactory $moduleTemplateFactory,
@@ -110,6 +113,7 @@ final readonly class ProposalModuleController
         private Selection $selection,
         private FlashMessageService $flashMessageService,
         private PageRenderer $pageRenderer,
+        private Takeover $takeover,
     ) {}
 
     /**
@@ -215,6 +219,12 @@ final readonly class ProposalModuleController
             'decisions' => $deciding && $proposal['status'] === ProposalStatus::Submitted->value
                 ? ['select', $alternative]
                 : [],
+            'takeover' => $editor
+                && $proposal['status'] === ProposalStatus::Confirmed->value
+                && $proposal['session'] === 0,
+            'sessionEdit' => $proposal['session'] > 0
+                ? $this->edit('tx_twevents_session', $proposal['session'], $return)
+                : '',
             'edit' => $this->edit('tx_twevents_proposal', $proposal['uid'], $return),
             'personEdit' => $proposal['person'] > 0 ? $this->edit('fe_users', $proposal['person'], $return) : '',
             'speakers' => array_map(fn(array $speaker): array => [
@@ -236,7 +246,7 @@ final readonly class ProposalModuleController
      * Apply a decision
      *
      * @param Call    $call     Call
-     * @param string  $decision "select", "skip", "reject" or "close"
+     * @param string  $decision "select", "skip", "reject", "takeover" or "close"
      * @param integer $uid      Uid of the proposal; 0 to close the selection
      *
      * @return string|null Title of the proposal, or how many proposals were not selected; NULL if it failed
@@ -255,6 +265,10 @@ final readonly class ProposalModuleController
         $proposal = $this->proposals->get($uid);
         if (!$proposal instanceof Proposal || !\in_array($decision, self::DECISIONS, true)) {
             return null;
+        }
+
+        if ($decision === 'takeover') {
+            return $this->takeover->session($call, $proposal, $now) > 0 ? $proposal->data->title : null;
         }
 
         $done = match ($decision) {

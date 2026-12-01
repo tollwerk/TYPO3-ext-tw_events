@@ -41,7 +41,7 @@ return [
         ],
     ],
     'palettes' => [
-        'origin' => ['showitem' => 'event, call_uid, status, jury_rank, respond_until'],
+        'origin' => ['showitem' => 'event, call_uid, status, jury_rank, respond_until, session'],
         'format' => ['showitem' => 'kind, duration, attendance_mode'],
         'workshop' => ['showitem' => 'revenue, invoice'],
     ],
@@ -181,6 +181,20 @@ return [
                 'type' => 'number',
                 'readOnly' => true,
                 'default' => 0,
+            ],
+        ],
+        // The hidden session a confirmed proposal was taken over as
+        'session' => [
+            'label' => 'tw_events.db:tx_twevents_proposal.session',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'foreign_table' => 'tx_twevents_session',
+                'items' => [
+                    ['label' => '', 'value' => 0],
+                ],
+                'default' => 0,
+                'readOnly' => true,
             ],
         ],
         // Set when the editors select the proposal; the person who submitted it confirms until then

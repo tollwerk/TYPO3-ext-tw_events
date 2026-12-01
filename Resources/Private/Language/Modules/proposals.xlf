@@ -60,6 +60,9 @@
             <trans-unit id="flash.skip" resname="flash.skip">
                 <source>“%s” is passed over.</source>
             </trans-unit>
+            <trans-unit id="flash.takeover" resname="flash.takeover">
+                <source>“%s” is now a hidden session of the event.</source>
+            </trans-unit>
             <trans-unit id="anonymous" resname="anonymous">
                 <source>Anonymous: the list names no people.</source>
             </trans-unit>
@@ -108,6 +111,9 @@
             <trans-unit id="decision.skip.title" resname="decision.skip.title">
                 <source>Pass over “%s”?</source>
             </trans-unit>
+            <trans-unit id="decision.takeover" resname="decision.takeover">
+                <source>Create session</source>
+            </trans-unit>
             <trans-unit id="column.status" resname="column.status">
                 <source>Status</source>
             </trans-unit>
@@ -131,6 +137,9 @@
             </trans-unit>
             <trans-unit id="person.anonymous" resname="person.anonymous">
                 <source>anonymous</source>
+            </trans-unit>
+            <trans-unit id="session" resname="session">
+                <source>Hidden session</source>
             </trans-unit>
         </body>
     </file>

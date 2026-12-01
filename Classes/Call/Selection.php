@@ -46,12 +46,14 @@ final readonly class Selection
      * @param Calls          $calls          Calls, for the calls of expired proposals
      * @param SelectionMails $mails          Mails about the selection
      * @param ConnectionPool $connectionPool Database
+     * @param Takeover       $takeover       Takeover of confirmed proposals as sessions
      */
     public function __construct(
         private Proposals $proposals,
         private Calls $calls,
         private SelectionMails $mails,
         private ConnectionPool $connectionPool,
+        private Takeover $takeover,
     ) {}
 
     /**
@@ -125,7 +127,8 @@ final readonly class Selection
     }
 
     /**
-     * Confirm or decline a selected proposal as the person who submitted it, until the deadline
+     * Confirm or decline a selected proposal as the person who submitted it, until the deadline; a confirmed proposal
+     * becomes a hidden session of its event
      *
      * @param Call              $call     Call
      * @param Proposal          $proposal Own proposal, as the person sees it
@@ -143,9 +146,16 @@ final readonly class Selection
         }
 
         $to = $confirm ? ProposalStatus::Confirmed : ProposalStatus::Declined;
+        if (!$this->proposals->move($call, $proposal->uid, ProposalStatus::Selected, $to, [], $now)) {
+            return false;
+        }
 
-        return $this->proposals->move($call, $proposal->uid, ProposalStatus::Selected, $to, [], $now)
-            && $this->told($confirm ? 'confirmed' : 'declined', $call, $proposal->uid);
+        $stored = $this->proposals->get($proposal->uid);
+        if ($confirm && $stored instanceof Proposal) {
+            $this->takeover->session($call, $stored, $now);
+        }
+
+        return $this->told($confirm ? 'confirmed' : 'declined', $call, $proposal->uid);
     }
 
     /**
