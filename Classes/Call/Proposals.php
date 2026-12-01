@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Proposals for sessions: submit, change, withdraw and find the own ones
+ * Proposals for sessions: submit, change, withdraw, join further speakers and find the own ones
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -24,11 +24,11 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 
 /**
- * Proposals for sessions: submit, change, withdraw and find the own ones
+ * Proposals for sessions: submit, change, withdraw, join further speakers and find the own ones
  *
- * Every call stores its proposals alike, in the folder of its event. Only the record that connects a proposal with
- * its person differs: in an anonymous call, it holds the person encrypted, see Identities. The person finds their own
- * proposals by a keyed hash in every call.
+ * Every call stores its proposals alike, in the folder of its event. Only the records that connect a proposal with
+ * its people differ: in an anonymous call, they hold the people encrypted, see Identities. Each person, who submitted
+ * a proposal or joined it as a further speaker, finds their own proposals by a keyed hash in every call.
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -52,13 +52,6 @@ final readonly class Proposals
      * @var string
      */
     private const string PEOPLE = 'tx_twevents_proposal_person';
-
-    /**
-     * Role of the person who submitted a proposal
-     *
-     * @var string
-     */
-    private const string SUBMITTER = 'submitter';
 
     /**
      * Constructor
@@ -110,7 +103,7 @@ final readonly class Proposals
                 'person' => $call->isAnonymous() ? 0 : $person,
                 'identity' => $call->isAnonymous() ? $this->identities->encrypt($person, $proposal) : '',
                 'lookup' => $this->identities->lookup($person),
-                'role' => self::SUBMITTER,
+                'role' => ProposalRole::Submitter->value,
                 'crdate' => $now->getTimestamp(),
             ]);
 
@@ -171,7 +164,7 @@ final readonly class Proposals
     {
         $query = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
         $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $query->select('proposals.*', 'people.person AS person', 'people.identity AS identity')
+        $query->select('proposals.*', 'people.person AS person', 'people.identity AS identity', 'people.role AS role')
             ->from(self::TABLE, 'proposals')
             ->join('proposals', self::PEOPLE, 'people', 'people.proposal = proposals.uid')
             ->where($query->expr()->eq(
@@ -194,10 +187,115 @@ final readonly class Proposals
                 continue;
             }
 
-            $proposals[] = $this->proposal($row);
+            $proposals[] = $this->proposal($row, ProposalRole::tryFrom($this->text($row['role'] ?? null)));
         }
 
         return $proposals;
+    }
+
+    /**
+     * A proposal as the editors see it, without the role of a person
+     *
+     * @param integer $uid Uid of the proposal
+     *
+     * @return Proposal|null Proposal, or NULL if it does not exist
+     *
+     * @throws DBALException If it cannot be read
+     */
+    public function get(int $uid): ?Proposal
+    {
+        $row = $this->connectionPool->getConnectionForTable(self::TABLE)
+            ->select(['*'], self::TABLE, ['uid' => $uid, 'deleted' => 0])
+            ->fetchAssociative();
+
+        return \is_array($row) ? $this->proposal($row, null) : null;
+    }
+
+    /**
+     * Further speakers of a proposal, in the order they joined
+     *
+     * @param integer $proposal Uid of the proposal
+     *
+     * @return list<integer> Uids of the people
+     *
+     * @throws DBALException If they cannot be read
+     */
+    public function speakers(int $proposal): array
+    {
+        $rows = $this->connectionPool->getConnectionForTable(self::PEOPLE)->select(
+            ['uid', 'proposal', 'person', 'identity'],
+            self::PEOPLE,
+            ['proposal' => $proposal, 'role' => ProposalRole::Speaker->value],
+            [],
+            ['crdate' => 'ASC', 'uid' => 'ASC'],
+        )->fetchAllAssociative();
+        $speakers = [];
+        foreach ($rows as $row) {
+            $person = $this->personOf([...$row, 'uid' => $row['proposal'] ?? null]);
+            if ($person === null) {
+                continue;
+            }
+
+            $speakers[] = $person;
+        }
+
+        return $speakers;
+    }
+
+    /**
+     * Join a person to a proposal as a further speaker, hidden like the person who submitted it in an anonymous call
+     *
+     * @param Call              $call     Call of the proposal
+     * @param integer           $proposal Uid of the proposal
+     * @param integer           $person   Uid of the person
+     * @param DateTimeImmutable $now      Time
+     *
+     * @return void
+     *
+     * @throws DBALException   If it cannot be written
+     * @throws CipherException If the person cannot be encrypted
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    public function join(Call $call, int $proposal, int $person, DateTimeImmutable $now): void
+    {
+        $this->connectionPool->getConnectionForTable(self::PEOPLE)->insert(self::PEOPLE, [
+            'proposal' => $proposal,
+            'person' => $call->isAnonymous() ? 0 : $person,
+            'identity' => $call->isAnonymous() ? $this->identities->encrypt($person, $proposal) : '',
+            'lookup' => $this->identities->lookup($person),
+            'role' => ProposalRole::Speaker->value,
+            'crdate' => $now->getTimestamp(),
+        ]);
+    }
+
+    /**
+     * Remove a further speaker from a proposal
+     *
+     * @param integer $proposal Uid of the proposal
+     * @param integer $person   Uid of the person
+     *
+     * @return boolean Whether the person was a further speaker of the proposal
+     *
+     * @throws DBALException If it cannot be read or written
+     */
+    public function leave(int $proposal, int $person): bool
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::PEOPLE);
+        $rows = $connection->select(['uid', 'proposal', 'person', 'identity'], self::PEOPLE, [
+            'proposal' => $proposal,
+            'role' => ProposalRole::Speaker->value,
+            'lookup' => $this->identities->lookup($person),
+        ])->fetchAllAssociative();
+        $left = false;
+        foreach ($rows as $row) {
+            if (!($this->personOf([...$row, 'uid' => $row['proposal'] ?? null]) === $person)) {
+                continue;
+            }
+
+            $left = $connection->delete(self::PEOPLE, ['uid' => $this->int($row['uid'] ?? null)]) > 0 || $left;
+        }
+
+        return $left;
     }
 
     /**
@@ -242,11 +340,12 @@ final readonly class Proposals
     /**
      * A proposal from a database row
      *
-     * @param array<string, mixed> $row Row
+     * @param array<string, mixed> $row  Row
+     * @param ProposalRole|null    $role Role of the person who sees it; NULL as the editors see it
      *
      * @return Proposal
      */
-    private function proposal(array $row): Proposal
+    private function proposal(array $row, ?ProposalRole $role): Proposal
     {
         return new Proposal(
             $this->int($row['uid'] ?? null),
@@ -264,6 +363,7 @@ final readonly class Proposals
                 $this->int($row['invoice'] ?? null) === 1,
             ),
             new DateTimeImmutable()->setTimestamp($this->int($row['crdate'] ?? null)),
+            $role,
         );
     }
 

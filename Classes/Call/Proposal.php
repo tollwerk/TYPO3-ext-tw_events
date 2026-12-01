@@ -1,7 +1,7 @@
 <?php
 
 /**
- * A proposal for a session, as its person sees it
+ * A proposal for a session, as one of its people sees it
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -18,7 +18,7 @@ namespace Tollwerk\TwEvents\Call;
 use DateTimeImmutable;
 
 /**
- * A proposal for a session, as its person sees it
+ * A proposal for a session, as one of its people sees it
  *
  * @category  Tollwerk
  * @package   Tollwerk\TwEvents
@@ -38,6 +38,7 @@ final readonly class Proposal
      * @param ProposalStatus    $status      Status
      * @param ProposalData      $data        What the person entered
      * @param DateTimeImmutable $submittedAt When the person submitted it
+     * @param ProposalRole|null $role        Role of the person who sees it; NULL as the editors see it
      */
     public function __construct(
         public int $uid,
@@ -46,11 +47,12 @@ final readonly class Proposal
         public ProposalStatus $status,
         public ProposalData $data,
         public DateTimeImmutable $submittedAt,
+        public ?ProposalRole $role = null,
     ) {}
 
     /**
-     * Whether the person can still change the proposal: in an anonymous call while it is open, in an open call until
-     * the editors decide
+     * Whether the person can still change the proposal: the person who submitted it, in an anonymous call while the
+     * call is open, in an open call until the editors decide
      *
      * @param Call              $call Call of the proposal
      * @param DateTimeImmutable $now  Time
@@ -59,16 +61,26 @@ final readonly class Proposal
      */
     public function isEditable(Call $call, DateTimeImmutable $now): bool
     {
-        return $this->status === ProposalStatus::Submitted && (!$call->isAnonymous() || $call->isOpen($now));
+        return $this->isWithdrawable() && (!$call->isAnonymous() || $call->isOpen($now));
     }
 
     /**
-     * Whether the person can still withdraw the proposal: until the editors decide
+     * Whether the person can still withdraw the proposal: the person who submitted it, until the editors decide
      *
      * @return boolean
      */
     public function isWithdrawable(): bool
     {
-        return $this->status === ProposalStatus::Submitted;
+        return $this->role === ProposalRole::Submitter && $this->status === ProposalStatus::Submitted;
+    }
+
+    /**
+     * Whether the person can still step back from the proposal: a further speaker, until the editors decide
+     *
+     * @return boolean
+     */
+    public function canStepBack(): bool
+    {
+        return $this->role === ProposalRole::Speaker && $this->status === ProposalStatus::Submitted;
     }
 }

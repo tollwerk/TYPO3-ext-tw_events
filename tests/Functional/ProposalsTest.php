@@ -26,6 +26,7 @@ use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
 use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
+use Tollwerk\TwEvents\Call\ProposalRole;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Call\ProposalStatus;
 use Tollwerk\TwEvents\Domain\CallKind;
@@ -274,6 +275,48 @@ final class ProposalsTest extends FunctionalTestCase
         $open = $proposals->find($uid, 42);
         self::assertNotNull($open);
         self::assertTrue($open->isEditable($meetup, new DateTimeImmutable('2099-12-01 12:00:00')));
+    }
+
+    /**
+     * Further speakers join a proposal, hidden in an anonymous call, find it among their own, change nothing and may
+     * step back
+     *
+     * @return void
+     *
+     * @throws CipherException If the person cannot be encrypted
+     * @throws ContainerExceptionInterface If the services are not available
+     * @throws DBALException If the proposals cannot be read or written
+     * @throws SodiumException If the person cannot be encrypted
+     */
+    public function testFurtherSpeakersJoinProposals(): void
+    {
+        $calls = $this->get(Calls::class);
+        $proposals = $this->get(Proposals::class);
+        $now = new DateTimeImmutable('2026-12-01 12:00:00');
+        $presentations = $calls->find(1);
+        self::assertInstanceOf(Call::class, $presentations);
+        $uid = $proposals->submit($presentations, 42, new ProposalData('Talk', '', ''), $now);
+        $proposals->join($presentations, $uid, 43, $now);
+
+        self::assertSame([43], $proposals->speakers($uid));
+        $stored = $this->getConnectionPool()->getConnectionForTable('tx_twevents_proposal_person')
+            ->select(['person', 'role'], 'tx_twevents_proposal_person', ['proposal' => $uid, 'role' => 'speaker'])
+            ->fetchAssociative();
+        self::assertSame(0, $stored['person'] ?? null);
+
+        $joined = $proposals->find($uid, 43);
+        self::assertSame(ProposalRole::Speaker, $joined?->role);
+        self::assertFalse($joined->isEditable($presentations, $now));
+        self::assertFalse($joined->isWithdrawable());
+        self::assertTrue($joined->canStepBack());
+        self::assertSame(ProposalRole::Submitter, $proposals->find($uid, 42)?->role);
+        self::assertNull($proposals->get($uid)?->role);
+
+        self::assertFalse($proposals->leave($uid, 42));
+        self::assertTrue($proposals->leave($uid, 43));
+        self::assertSame([], $proposals->speakers($uid));
+        self::assertNull($proposals->find($uid, 43));
+        self::assertNotNull($proposals->find($uid, 42));
     }
 
     /**
