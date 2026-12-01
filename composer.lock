@@ -5994,12 +5994,12 @@
             "source": {
                 "type": "git",
                 "url": "git@code.tollwerk.net:tollwerk/typo3/extensions/tw-accounts.git",
-                "reference": "096e15d64c558a44ad194ca1333a76dc47cd843f"
+                "reference": "f3de06e4abf3c2014645f1521d6c0d6438dcab73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=096e15d64c558a44ad194ca1333a76dc47cd843f",
-                "reference": "096e15d64c558a44ad194ca1333a76dc47cd843f",
+                "url": "https://code.tollwerk.net/api/v4/projects/tollwerk%2Ftypo3%2Fextensions%2Ftw-accounts/repository/archive.zip?sha=f3de06e4abf3c2014645f1521d6c0d6438dcab73",
+                "reference": "f3de06e4abf3c2014645f1521d6c0d6438dcab73",
                 "shasum": ""
             },
             "require": {
@@ -6063,7 +6063,7 @@
                 "source": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/tree/main",
                 "issues": "https://code.tollwerk.net/tollwerk/typo3/extensions/tw-accounts/-/issues"
             },
-            "time": "2026-12-01T15:02:10+01:00"
+            "time": "2026-12-01T20:25:52+01:00"
         },
         {
             "name": "tollwerk/tw-antibot",
