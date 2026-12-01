@@ -22,6 +22,10 @@ Die Jury eines anonymen Calls sind die Website-Benutzer in der Gruppe der Jury. 
 
 Ein Beitragsvorschlag speichert die Sprache der Seite, auf der er eingereicht wurde, damit die Mails zur Auswahl in dieser Sprache gehen, und nach der Auswahl die Frist für die Zusage. Die Mails zur Auswahl gehen an alle Personen des Vorschlags und nennen den Titel und die einreichende Person; im anonymen Call ist der Call dann schon aufgedeckt. Die Redaktion erfährt von Zusage, Absage und abgelaufener Frist mit dem Namen der einreichenden Person.
 
+## Nach der Veranstaltung
+
+Ist eine Veranstaltung vorbei, zeigen weder das Konto noch die Seite eines Calls die Beitragsvorschläge zu ihr, und ihre Jury ist auch für die Mitglieder geschlossen. Beitragsvorschläge, ihre Personen und die Bewertungen bleiben in der Datenbank, damit sich die Auswahl nachvollziehen lässt. Im Backend sieht sie weiter, wer die Tabellen lesen darf; dass sie nach der Veranstaltung nur noch die Administration sieht, wie es [G6 im Konzept des Attendance Kit](https://code.tollwerk.net/tollwerk/typo3/attendance-kit/-/blob/main/docs/konzept.md#g6--datenschutz) vorsieht, setzt `tw_events` noch nicht um.
+
 ## Was öffentlich wird
 
 Eine Person hat eine öffentliche Profilseite und steht in der Liste der Personen, wenn sie in einer sichtbaren Session spricht, eine sichtbare Veranstaltung organisiert oder in `tw-accounts` „Öffentliches Profil“ gewählt hat. Dann zeigen die Seiten ihren Namen und, je nach den Einstellungen der Site (`twEvents.hosts.*`, `twEvents.speakers.*`), ihr Foto, ihre Texte und die Links zu Website und sozialen Netzwerken, nie ihre Mailadresse. Das JSON-LD der Seiten nennt Name, Adresse der Profilseite, Kurzbeschreibung, Foto und dieselben Links (`sameAs`). Berichte und Notizen nennen ihre Autorin oder ihren Autor mit Namen. Frühere Adressen eines öffentlichen Profils, die `tw-accounts` nach einer Änderung des Namens aufhebt, leiten auf die aktuelle Adresse weiter; bei einem privaten Profil antworten sie mit 404, damit der alte Name nicht zum neuen führt. Organisationen zeigen die Angaben, die die Einstellungen `twEvents.sponsors.*` vorsehen.
