@@ -70,5 +70,7 @@ if (is_array($configuration)) {
                 PageAnnouncementRestriction::class => [],
             ],
         ],
+        // Templates of the mails, which use the layout of tw_base; tw_accounts has the number 20
+        'MAIL' => ['templateRootPaths' => [30 => 'EXT:tw_events/Resources/Private/Templates/Email/']],
     ]);
 }

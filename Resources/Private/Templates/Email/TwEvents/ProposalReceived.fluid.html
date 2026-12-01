@@ -1,0 +1,20 @@
+<f:comment>
+    Mail to the editors about a new proposal
+    @param string submitter Name of the person who submitted it; '' in an anonymous call
+    @param bool anonymous Whether a jury reads the proposals without names
+    @param string call Name of the call, such as "Call for Presentations"
+    @param string event Title of the event
+    @param string title Title of the proposal
+    @param array facts What the proposal says, each with "label" and "value"
+    @param string link Address of the page of the call
+    @param string website Title of the website
+</f:comment>
+<f:layout name="TwBase" />
+<f:section name="Main">
+    <twc:mail.paragraph><f:translate key="tw_accounts.messages:mail.greeting" /></twc:mail.paragraph>
+    <twc:mail.paragraph><f:if condition="{submitter}"><f:then><f:translate key="tw_events.messages:mail.received.intro.person" arguments="{0: submitter, 1: call, 2: event}" /></f:then><f:else><f:translate key="tw_events.messages:mail.received.intro" arguments="{0: call, 1: event}" /></f:else></f:if></twc:mail.paragraph>
+    <twc:mail.facts items="{facts}" />
+    <f:if condition="{anonymous}"><twc:mail.notice><f:translate key="tw_events.messages:mail.received.anonymous" /></twc:mail.notice></f:if>
+    <f:if condition="{link}"><twc:mail.button href="{link}" label="{f:translate(key: 'tw_events.messages:mail.call')}" /></f:if>
+</f:section>
+<f:section name="Reason"><f:translate key="tw_events.messages:mail.received.reason" arguments="{0: website}" /></f:section>

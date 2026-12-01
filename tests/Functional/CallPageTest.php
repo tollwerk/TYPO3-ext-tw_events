@@ -74,6 +74,13 @@ final class CallPageTest extends FunctionalTestCase
     ];
 
     /**
+     * File the mails go to
+     *
+     * @var string
+     */
+    private string $mbox = '';
+
+    /**
      * Set up the site with the page of the events and the calls
      *
      * @return void
@@ -85,10 +92,20 @@ final class CallPageTest extends FunctionalTestCase
     #[Override]
     protected function setUp(): void
     {
-        // Cached pages stay in the database, to see their lifetime; addresses need no cHash
+        // Cached pages stay in the database, to see their lifetime; addresses need no cHash; mails go to a file
+        $this->mbox = sys_get_temp_dir() . '/tw-events-calls-' . getmypid() . '.mbox';
+        if (is_file($this->mbox)) {
+            unlink($this->mbox);
+        }
+
         $this->configurationToUseInTestInstance = [
             'SYS' => ['caching' => ['cacheConfigurations' => ['pages' => ['backend' => Typo3DatabaseBackend::class]]]],
             'FE' => ['cacheHash' => ['enforceValidation' => false]],
+            'MAIL' => [
+                'transport' => 'mbox',
+                'transport_mbox_file' => $this->mbox,
+                'defaultMailFromAddress' => 'hello@example.org',
+            ],
         ];
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Calls.csv');
@@ -122,6 +139,9 @@ final class CallPageTest extends FunctionalTestCase
               pages:
                 signIn: 4
                 account: 5
+            twEvents:
+              calls:
+                editors: editors@example.org
             YAML);
         file_put_contents($sites . '/setup.typoscript', <<<'TYPOSCRIPT'
             page = PAGE
@@ -129,6 +149,21 @@ final class CallPageTest extends FunctionalTestCase
             page.10.file = EXT:tw_events/tests/Functional/Fixtures/Page/Page.html
             lib.content < styles.content.get
             TYPOSCRIPT);
+    }
+
+    /**
+     * Remove the mails
+     *
+     * @return void
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        if (is_file($this->mbox)) {
+            unlink($this->mbox);
+        }
+
+        parent::tearDown();
     }
 
     /**
@@ -350,6 +385,16 @@ final class CallPageTest extends FunctionalTestCase
         self::assertSame(30, $this->latest('duration'));
         self::assertSame(3, $this->latest('call_uid'));
         self::assertSame("<p>Why forms fail.</p>\n<p>And how <em>not</em> to.</p>", $this->latest('description'));
+        $mails = $this->mails();
+        self::assertCount(2, $mails);
+        self::assertStringContainsString('To: Ada Lovelace <ada@example.org>', $mails[0]);
+        self::assertStringContainsString('Subject: Your proposal: Forms for everyone', $mails[0]);
+        self::assertStringContainsString('Hello Ada Lovelace,', $mails[0]);
+        self::assertStringContainsString('http://localhost/event/meetup/call-for-presentations', $mails[0]);
+        self::assertStringContainsString('To: editors@example.org', $mails[1]);
+        self::assertStringContainsString('Ada Lovelace submitted a new proposal', $mails[1]);
+        self::assertStringContainsString('First time speaking.', $mails[1]);
+        self::assertStringNotContainsString('First time speaking.', $mails[0]);
 
         $own = $this->page('/event/meetup/call-for-presentations', 1);
         $list = (string) $own->querySelector('.Proposals__own')?->textContent;
@@ -464,6 +509,37 @@ final class CallPageTest extends FunctionalTestCase
 
         $anonymous = $this->page('/event/summit/call-for-presentations', 1);
         self::assertNotNull($anonymous->querySelector('.Proposals__anonymous'));
+        $talk = ['title' => 'Captions', 'summary' => 'Why.', 'description' => 'How.', 'consent' => '1'];
+        self::assertSame(303, $this->send('/event/summit/call-for-presentations', $talk, 1)->getStatusCode());
+        $mails = $this->mails();
+        $editors = (string) array_last($mails);
+        self::assertStringContainsString('To: editors@example.org', $editors);
+        self::assertStringContainsString('Captions', $editors);
+        self::assertStringNotContainsString('Ada', $editors);
+        self::assertStringNotContainsString('Lovelace', $editors);
+        $confirmation = $mails[\count($mails) - 2] ?? '';
+        self::assertStringContainsString('the jury reads all proposals without names', $confirmation);
+    }
+
+    /**
+     * The mails sent, each decoded, in their order; the file holds them one after the other, each from its recipient
+     *
+     * @return list<string>
+     */
+    private function mails(): array
+    {
+        $mbox = is_file($this->mbox) ? (string) file_get_contents($this->mbox) : '';
+        $parts = preg_split('/^(?=To: )/m', $mbox);
+        $mails = [];
+        foreach (\is_array($parts) ? $parts : [] as $part) {
+            if (trim($part) === '') {
+                continue;
+            }
+
+            $mails[] = quoted_printable_decode($part);
+        }
+
+        return $mails;
     }
 
     /**

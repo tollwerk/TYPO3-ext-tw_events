@@ -8,6 +8,8 @@ categories:
     parent: twEvents
   twEvents.sponsors:
     parent: twEvents
+  twEvents.calls:
+    parent: twEvents
 
 settings:
   twEvents.parts.upcoming:
@@ -62,3 +64,7 @@ settings:
     category: twEvents.sponsors
     type: bool
     default: true
+  twEvents.calls.editors:
+    category: twEvents.calls
+    type: string
+    default: ''

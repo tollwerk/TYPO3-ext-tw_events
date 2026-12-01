@@ -77,6 +77,62 @@
                 <target state="translated">HH:mm</target>
                 <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
             </trans-unit>
+            <trans-unit id="mail.call" resname="mail.call">
+                <source>Go to the call</source>
+                <target state="translated">Zum Call</target>
+            </trans-unit>
+            <trans-unit id="mail.received.anonymous" resname="mail.received.anonymous">
+                <source>The call is anonymous, so this email does not name the person. The jury reads the proposal without a name, too.</source>
+                <target state="translated">Der Call ist anonym, deshalb nennt diese E-Mail die Person nicht. Auch die Jury liest den Beitragsvorschlag ohne Namen.</target>
+            </trans-unit>
+            <trans-unit id="mail.received.intro" resname="mail.received.intro">
+                <source>A new proposal arrived for the %1$s of %2$s:</source>
+                <target state="translated">zum %1$s von %2$s ist ein neuer Beitragsvorschlag eingegangen:</target>
+            </trans-unit>
+            <trans-unit id="mail.received.intro.person" resname="mail.received.intro.person">
+                <source>%1$s submitted a new proposal to the %2$s of %3$s:</source>
+                <target state="translated">%1$s hat einen neuen Beitragsvorschlag zum %2$s von %3$s eingereicht:</target>
+            </trans-unit>
+            <trans-unit id="mail.received.reason" resname="mail.received.reason">
+                <source>You get this email because your address receives the proposals at %s.</source>
+                <target state="translated">Sie erhalten diese E-Mail, weil Ihre Adresse die Beitragsvorschläge bei %s erhält.</target>
+            </trans-unit>
+            <trans-unit id="mail.received.subject" resname="mail.received.subject">
+                <source>New proposal: %1$s of %2$s</source>
+                <target state="translated">Neuer Beitragsvorschlag: %1$s von %2$s</target>
+            </trans-unit>
+            <trans-unit id="mail.revenue" resname="mail.revenue">
+                <source>Ticket revenue</source>
+                <target state="translated">Ticketeinnahmen</target>
+            </trans-unit>
+            <trans-unit id="mail.revenue.wanted" resname="mail.revenue.wanted">
+                <source>Wanted, with a proper invoice</source>
+                <target state="translated">Gewünscht, mit ordentlicher Rechnung</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.anonymous" resname="mail.submitted.anonymous">
+                <source>After the call closes, the jury reads all proposals without names, and we let you know its decision. Until then, you can change or withdraw your proposal on the page of the call.</source>
+                <target state="translated">Nach dem Ende des Calls liest die Jury alle Beitragsvorschläge ohne Namen, und wir teilen Ihnen ihre Entscheidung mit. Bis dahin können Sie Ihren Beitragsvorschlag auf der Seite des Calls ändern oder zurückziehen.</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.days" resname="mail.submitted.days">
+                <source>We will get back to you within %s days. Until then, you can change or withdraw your proposal on the page of the call.</source>
+                <target state="translated">Wir melden uns innerhalb von %s Tagen bei Ihnen. Bis dahin können Sie Ihren Beitragsvorschlag auf der Seite des Calls ändern oder zurückziehen.</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.intro" resname="mail.submitted.intro">
+                <source>Thank you for your proposal to the %1$s of %2$s:</source>
+                <target state="translated">vielen Dank für Ihren Beitragsvorschlag zum %1$s von %2$s:</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.open" resname="mail.submitted.open">
+                <source>We will get back to you soon. Until then, you can change or withdraw your proposal on the page of the call.</source>
+                <target state="translated">Wir melden uns bald bei Ihnen. Bis dahin können Sie Ihren Beitragsvorschlag auf der Seite des Calls ändern oder zurückziehen.</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.reason" resname="mail.submitted.reason">
+                <source>You get this email because you submitted a proposal at %s.</source>
+                <target state="translated">Sie erhalten diese E-Mail, weil Sie bei %s einen Beitragsvorschlag eingereicht haben.</target>
+            </trans-unit>
+            <trans-unit id="mail.submitted.subject" resname="mail.submitted.subject">
+                <source>Your proposal: %s</source>
+                <target state="translated">Ihr Beitragsvorschlag: %s</target>
+            </trans-unit>
             <trans-unit id="format.day" resname="format.day">
                 <source>EEEE, MMMM d</source>
                 <target state="translated">EEEE, d. MMMM</target>

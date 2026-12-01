@@ -29,9 +29,12 @@ use Tollwerk\TwEvents\Call\Call;
 use Tollwerk\TwEvents\Call\Calls;
 use Tollwerk\TwEvents\Call\Proposal;
 use Tollwerk\TwEvents\Call\ProposalData;
+use Tollwerk\TwEvents\Call\ProposalMails;
 use Tollwerk\TwEvents\Call\Proposals;
 use Tollwerk\TwEvents\Domain\CallKind;
 use Tollwerk\TwEvents\Domain\LocalTime;
+use Tollwerk\TwEvents\Domain\Model\Event;
+use Tollwerk\TwEvents\Domain\Repository\EventRepository;
 use Tollwerk\TwFields\Exception\LogicException;
 use Tollwerk\TwFields\Form\Form;
 use Tollwerk\TwFields\Form\FormFactory;
@@ -43,6 +46,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
+use UnexpectedValueException;
 
 /**
  * The form of a call: submit, change and withdraw the own proposals
@@ -93,11 +97,13 @@ final class ProposalController extends ActionController
     /**
      * Constructor
      *
-     * @param Calls        $calls        Calls of events
-     * @param Proposals    $proposals    Proposals
-     * @param Accounts     $accounts     Accounts of people
-     * @param ProfileCheck $profileCheck Whether a profile is complete
-     * @param FormFactory  $formFactory  Forms of tw_fields
+     * @param Calls           $calls           Calls of events
+     * @param Proposals       $proposals       Proposals
+     * @param Accounts        $accounts        Accounts of people
+     * @param ProfileCheck    $profileCheck    Whether a profile is complete
+     * @param FormFactory     $formFactory     Forms of tw_fields
+     * @param ProposalMails   $mails           Mails about new proposals
+     * @param EventRepository $eventRepository Events, for the title in the mails
      */
     public function __construct(
         private readonly Calls $calls,
@@ -105,6 +111,8 @@ final class ProposalController extends ActionController
         private readonly Accounts $accounts,
         private readonly ProfileCheck $profileCheck,
         private readonly FormFactory $formFactory,
+        private readonly ProposalMails $mails,
+        private readonly EventRepository $eventRepository,
     ) {}
 
     /**
@@ -119,6 +127,7 @@ final class ProposalController extends ActionController
      * @throws PropagateResponseException To load the page again after a change
      * @throws ContainerExceptionInterface If a page setting is not defined
      * @throws InvalidArgumentException If the address of the page is invalid
+     * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
      */
     public function formAction(): ResponseInterface
     {
@@ -152,7 +161,7 @@ final class ProposalController extends ActionController
             } elseif (max($this->uidArgument('edit'), $this->uidArgument('proposal')) > 0) {
                 $this->edit($call, $uid, $user, $now);
             } elseif ($call->isOpen($now) && $missing === []) {
-                $this->submit($call, $form, $uid, $user, $now);
+                $this->submit($call, $form, $person, $user, $now);
             }
         }
 
@@ -179,11 +188,11 @@ final class ProposalController extends ActionController
     }
 
     /**
-     * Submit a new proposal, or show what is wrong with it
+     * Submit a new proposal and send the mails about it, or show what is wrong with it
      *
      * @param Call                       $call   Call
      * @param Form                       $form   Form of a new proposal
-     * @param integer                    $person Uid of the person
+     * @param array<string, mixed>       $person Record of the person
      * @param FrontendUserAuthentication $user   Session of the person
      * @param DateTimeImmutable          $now    Time
      *
@@ -194,19 +203,25 @@ final class ProposalController extends ActionController
      * @throws SodiumException If the person cannot be encrypted
      * @throws LogicException If a field is not declared
      * @throws PropagateResponseException To load the page again after the proposal is submitted
+     * @throws ContainerExceptionInterface If the address of the editors is not defined
+     * @throws UnexpectedValueException If the page of the legal notice in the mails cannot be read
      * @throws InvalidArgumentException If the address of the page is invalid
      */
     private function submit(
         Call $call,
         Form $form,
-        int $person,
+        array $person,
         FrontendUserAuthentication $user,
         DateTimeImmutable $now,
     ): void {
         $values = $this->values($form);
         $data = $this->check($form, $call, $values);
         if ($data instanceof ProposalData) {
-            $this->proposals->submit($call, $person, $data, $now);
+            $this->proposals->submit($call, Accounts::uid($person), $data, $now);
+            $event = $this->eventRepository->findByUid($call->event);
+            $link = (string) $this->request->getUri()->withQuery('')->withFragment('');
+            $title = $event instanceof Event ? $event->getTitle() : '';
+            $this->mails->submitted($this->request, $call, $title, $person, $data, $link);
             $this->succeeded($user, 'submitted');
         }
 

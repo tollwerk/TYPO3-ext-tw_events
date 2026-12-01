@@ -6,8 +6,14 @@
             <trans-unit id="label" resname="label">
                 <source>Events</source>
             </trans-unit>
+            <trans-unit id="settings.description.twEvents.calls.editors" resname="settings.description.twEvents.calls.editors">
+                <source>Email address that hears of every new proposal; if empty, the contact address of the mails</source>
+            </trans-unit>
             <trans-unit id="categories.twEvents" resname="categories.twEvents">
                 <source>Events</source>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.calls" resname="categories.twEvents.calls">
+                <source>Calls of an event</source>
             </trans-unit>
             <trans-unit id="categories.twEvents.parts" resname="categories.twEvents.parts">
                 <source>Parts of an event by phase</source>
@@ -80,6 +86,9 @@
             </trans-unit>
             <trans-unit id="settings.description.twEvents.sponsors.logo" resname="settings.description.twEvents.sponsors.logo">
                 <source>Whether the sponsors show their logo</source>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.calls.editors" resname="settings.twEvents.calls.editors">
+                <source>Address of the editors</source>
             </trans-unit>
             <trans-unit id="settings.twEvents.sponsors.address" resname="settings.twEvents.sponsors.address">
                 <source>Address</source>

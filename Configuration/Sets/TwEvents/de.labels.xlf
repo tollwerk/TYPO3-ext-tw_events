@@ -7,9 +7,17 @@
                 <source>Events</source>
                 <target state="translated">Veranstaltungen</target>
             </trans-unit>
+            <trans-unit id="settings.description.twEvents.calls.editors" resname="settings.description.twEvents.calls.editors">
+                <source>Email address that hears of every new proposal; if empty, the contact address of the mails</source>
+                <target state="translated">E-Mail-Adresse, die von jedem neuen Beitragsvorschlag erfährt; leer die Kontaktadresse der Mails</target>
+            </trans-unit>
             <trans-unit id="categories.twEvents" resname="categories.twEvents">
                 <source>Events</source>
                 <target state="translated">Veranstaltungen</target>
+            </trans-unit>
+            <trans-unit id="categories.twEvents.calls" resname="categories.twEvents.calls">
+                <source>Calls of an event</source>
+                <target state="translated">Calls einer Veranstaltung</target>
             </trans-unit>
             <trans-unit id="categories.twEvents.parts" resname="categories.twEvents.parts">
                 <source>Parts of an event by phase</source>
@@ -106,6 +114,10 @@
             <trans-unit id="settings.description.twEvents.sponsors.logo" resname="settings.description.twEvents.sponsors.logo">
                 <source>Whether the sponsors show their logo</source>
                 <target state="translated">Ob die Sponsoren ihr Logo zeigen</target>
+            </trans-unit>
+            <trans-unit id="settings.twEvents.calls.editors" resname="settings.twEvents.calls.editors">
+                <source>Address of the editors</source>
+                <target state="translated">Adresse der Redaktion</target>
             </trans-unit>
             <trans-unit id="settings.twEvents.sponsors.address" resname="settings.twEvents.sponsors.address">
                 <source>Address</source>
