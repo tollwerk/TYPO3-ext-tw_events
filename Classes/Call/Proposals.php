@@ -288,7 +288,7 @@ final readonly class Proposals
         ])->fetchAllAssociative();
         $left = false;
         foreach ($rows as $row) {
-            if (!($this->personOf([...$row, 'uid' => $row['proposal'] ?? null]) === $person)) {
+            if ($this->personOf([...$row, 'uid' => $row['proposal'] ?? null]) !== $person) {
                 continue;
             }
 

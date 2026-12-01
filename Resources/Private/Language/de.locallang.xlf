@@ -77,6 +77,22 @@
                 <target state="translated">HH:mm</target>
                 <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
             </trans-unit>
+            <trans-unit id="invitation.closed" resname="invitation.closed">
+                <source>The proposal was withdrawn or decided meanwhile.</source>
+                <target state="translated">Der Beitragsvorschlag wurde inzwischen zurückgezogen oder entschieden.</target>
+            </trans-unit>
+            <trans-unit id="invitation.full" resname="invitation.full">
+                <source>The proposal has all its speakers already.</source>
+                <target state="translated">Der Beitragsvorschlag hat schon alle Vortragenden.</target>
+            </trans-unit>
+            <trans-unit id="invitation.profile" resname="invitation.profile">
+                <source>Your profile introduces you with the proposal. Before you accept, please complete it: %s</source>
+                <target state="translated">Ihr Profil stellt Sie mit dem Beitragsvorschlag vor. Bevor Sie annehmen, vervollständigen Sie es bitte: %s</target>
+            </trans-unit>
+            <trans-unit id="invitation.title" resname="invitation.title">
+                <source>Speaking along in “%1$s”, %2$s of %3$s</source>
+                <target state="translated">Mitwirkung an „%1$s“, %2$s von %3$s</target>
+            </trans-unit>
             <trans-unit id="mail.call" resname="mail.call">
                 <source>Go to the call</source>
                 <target state="translated">Zum Call</target>

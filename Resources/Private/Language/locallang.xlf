@@ -56,6 +56,18 @@
                 <source>h:mm a</source>
                 <note>Pattern of ICU, see https://unicode-org.github.io/icu/userguide/format_parse/datetime/</note>
             </trans-unit>
+            <trans-unit id="invitation.closed" resname="invitation.closed">
+                <source>The proposal was withdrawn or decided meanwhile.</source>
+            </trans-unit>
+            <trans-unit id="invitation.full" resname="invitation.full">
+                <source>The proposal has all its speakers already.</source>
+            </trans-unit>
+            <trans-unit id="invitation.profile" resname="invitation.profile">
+                <source>Your profile introduces you with the proposal. Before you accept, please complete it: %s</source>
+            </trans-unit>
+            <trans-unit id="invitation.title" resname="invitation.title">
+                <source>Speaking along in “%1$s”, %2$s of %3$s</source>
+            </trans-unit>
             <trans-unit id="mail.call" resname="mail.call">
                 <source>Go to the call</source>
             </trans-unit>

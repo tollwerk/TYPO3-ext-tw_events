@@ -20,6 +20,9 @@
 ,2,2,1,2,"2020-01-01 10:00:00","2099-01-01 23:59:00",1,1,0
 ,3,2,2,3,\NULL,\NULL,1,0,0
 "fe_users"
-,"uid","pid","username","email","first_name","last_name"
-,42,1,"ada","ada@example.org","Ada","Lovelace"
-,43,1,"grace","grace@example.org","Grace","Hopper"
+,"uid","pid","username","email","first_name","last_name","tx_twaccounts_account","tx_twaccounts_pronouns","tx_twaccounts_biography","image"
+,42,1,"ada","ada@example.org","Ada","Lovelace",1,"she/her","<p>Mathematician.</p>",1
+,43,1,"grace","grace@example.org","Grace","Hopper",1,"she/her","",0
+,44,1,"alan","alan@example.org","Alan","Turing",1,"he/him","<p>Logician.</p>",1
+,45,1,"katherine","katherine@example.org","Katherine","Johnson",1,"she/her","<p>Physicist.</p>",1
+,46,1,"edsger","edsger@example.org","Edsger","Dijkstra",1,"he/him","<p>Programmer.</p>",1
