@@ -27,7 +27,9 @@ use Tollwerk\TwEvents\Tca\LatitudeEvaluation;
 use Tollwerk\TwEvents\Tca\LongitudeEvaluation;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 // Stored times are wall-clock times, which TYPO3 reads and writes in the time zone of PHP
 LocalTime::requireUtc(date_default_timezone_get());
