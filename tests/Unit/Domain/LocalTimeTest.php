@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Tollwerk\TwEvents\Tests\Unit\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Tollwerk\TwEvents\Domain\LocalTime;
 use Tollwerk\TwEvents\Exception\TimeZoneException;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -52,10 +53,10 @@ final class LocalTimeTest extends UnitTestCase
      * @throws TimeZoneException If PHP must not run in the time zone
      */
     #[DataProvider('utc')]
+    #[DoesNotPerformAssertions]
     public function testUtcIsAccepted(string $timezone): void
     {
         LocalTime::requireUtc($timezone);
-        $this->expectNotToPerformAssertions();
     }
 
     /**
