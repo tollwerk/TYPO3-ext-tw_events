@@ -32,6 +32,7 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 
 ### Geändert
 
+- Die Tests rendern die Beispiele der Komponenten mit `tollwerk/tw-kaleidoskop`, einer neuen Entwicklungsabhängigkeit; das Lesen und Rendern der Beispiele ist aus `tw_base` dorthin umgezogen.
 - PHP muss in UTC laufen (`$GLOBALS['TYPO3_CONF_VARS']['SYS']['phpTimeZone'] = 'UTC'`); sonst bricht `tw_events` beim Start mit einer `TimeZoneException` ab. Sonst verschob TYPO3 Uhrzeiten in der Stunde der Umstellung auf Sommerzeit der Zone des Servers.
 - Veranstaltungen speichern beim Speichern über DataHandler in `start_at` und `over_at`, wann sie beginnen und vorbei sind, als Zeitpunkte. Die Listen filtern und sortieren danach, auch Veranstaltungen in verschiedenen Zeitzonen, sowie die Sessions und Beteiligungen auf den Profilen. Der Upgrade-Wizard `twEvents_eventTimes` speichert sie für bestehende Veranstaltungen.
 - Eine Veranstaltung ohne Ende läuft bis Mitternacht nach ihrem Beginn in ihrer Zone, statt mit dem Beginn zu enden: Livestream, Tickets, Phase, Listen und Cache folgen dem.

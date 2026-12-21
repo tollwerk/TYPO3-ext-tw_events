@@ -24,8 +24,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use RuntimeException;
-use Tollwerk\TwBase\Component\Example\ExampleEndpoint;
-use Tollwerk\TwBase\Component\Example\Examples;
+use Tollwerk\TwKaleidoskop\Example\ExampleEndpoint;
+use Tollwerk\TwKaleidoskop\Example\Examples;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
@@ -64,6 +64,7 @@ final class ComponentExamplesTest extends FunctionalTestCase
     #[Override]
     protected array $testExtensionsToLoad = [
         'tollwerk/tw-base',
+        'tollwerk/tw-kaleidoskop',
         'tollwerk/tw-fields',
         'tollwerk/tw-antibot',
         'tollwerk/tw-accounts',
