@@ -72,9 +72,9 @@ final class EventRepository extends Repository
      * start come last.
      *
      * @param string                 $scope  "upcoming" for events that are not over and not cancelled, soonest first;
-     *                                       "cancelled" for cancelled events that are not over, soonest first; "past"
-     *                                       for events that are over, latest first; anything else for all events,
-     *                                       latest first
+     *                                       "cancelled" for cancelled events that are not over, soonest first;
+     *                                       "current" for both together, soonest first; "past" for events that are
+     *                                       over, latest first; anything else for all events, latest first
      * @param list<integer>          $series Uids of the series to show, or an empty list for all series
      * @param integer                $limit  Maximum number of events, or 0 for all
      * @param DateTimeImmutable|null $now    Time, or NULL for now
@@ -98,6 +98,9 @@ final class EventRepository extends Repository
             $constraints[] = ($scope === 'cancelled')
                 ? $query->equals('status', Event::STATUS_CANCELLED)
                 : $query->logicalNot($query->equals('status', Event::STATUS_CANCELLED));
+            $query->setOrderings(['startAt' => QueryInterface::ORDER_ASCENDING]);
+        } elseif ($scope === 'current') {
+            $constraints[] = $this->overOrNot($query, $now, false);
             $query->setOrderings(['startAt' => QueryInterface::ORDER_ASCENDING]);
         } elseif ($scope === 'past') {
             $constraints[] = $this->overOrNot($query, $now, true);
@@ -138,7 +141,7 @@ final class EventRepository extends Repository
         array $series = [],
         ?DateTimeImmutable $now = null,
     ): ?DateTimeImmutable {
-        if (!\in_array($scope, ['upcoming', 'cancelled', 'past'], true)) {
+        if (!\in_array($scope, ['upcoming', 'cancelled', 'current', 'past'], true)) {
             return null;
         }
 

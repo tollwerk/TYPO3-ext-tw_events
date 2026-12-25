@@ -21,3 +21,18 @@ config.pageTitleProviders.twEvents {
     provider = Tollwerk\TwEvents\Page\RecordTitleProvider
     before = recordTitle, record, seo
 }
+
+# Feed of the current and upcoming events as JSON-LD, at "/events.jsonld"
+twevents_feed = PAGE
+twevents_feed {
+    typeNum = 1798186624
+
+    config {
+        disableAllHeaderCode = 1
+        admPanel = 0
+        additionalHeaders.10.header = Content-Type: application/ld+json; charset=utf-8
+    }
+
+    10 = USER
+    10.userFunc = Tollwerk\TwEvents\StructuredData\EventFeed->render
+}

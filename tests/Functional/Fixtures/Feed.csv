@@ -1,0 +1,50 @@
+"pages"
+,"uid","pid","title","slug","doktype","is_siteroot","module","sorting"
+,1,0,"Club","/",1,1,"",1
+,2,1,"Events","/event",1,0,"events",2
+,3,1,"People","/people",1,0,"people",3
+,4,1,"Organizations","/organizations",1,0,"organizations",4
+,5,1,"Data","/data",254,0,"",5
+,6,5,"Records","/data/records",254,0,"",6
+"be_users"
+,"uid","pid","username","admin"
+,1,0,"admin",1
+"tx_twevents_organization"
+,"uid","pid","hidden","name","slug","street_address","postal_code","locality","country","website","email","phone"
+,1,6,0,"tollwerk","tollwerk","Klingenhofstraße 5","90411","Nürnberg","DE","https://tollwerk.de","venue@example.org","+49 911 1234567"
+,2,6,0,"Local group","local-group","","","","","","",""
+,3,6,1,"Hidden initiator","hidden-initiator","","","","","","",""
+,4,6,0,"Sponsor","sponsor","","","","","https://sponsor.example.org","",""
+"fe_users"
+,"uid","pid","username","password","first_name","last_name","email","tx_twaccounts_slug","tx_twaccounts_public"
+,1,6,"person-1","x","Ada","Lovelace","ada@example.org","ada-lovelace",1
+,2,6,"person-2","x","Grace","Hopper","grace@example.org","grace-hopper",1
+"tx_twevents_event"
+,"uid","pid","hidden","title","slug","start","end","timezone","status","attendance_mode","summary","location","organizers","participations","sessions","milestones","livestream_url"
+,1,6,0,"Past","past","2019-05-15 18:30:00","2019-05-15 22:00:00","Europe/Berlin","scheduled","offline","",1,0,0,0,0,""
+,2,6,0,"Upcoming","upcoming","2098-06-01 09:00:00","2098-06-02 18:00:00","Europe/Berlin","scheduled","mixed","Talks<br>&amp; <b>drinks</b>",1,1,4,1,0,"https://stream.example.org/upcoming"
+,3,6,0,"Running","running","2020-01-01 10:00:00","2099-12-31 18:00:00","America/New_York","scheduled","offline","",1,0,0,0,0,""
+,4,6,0,"Cancelled","cancelled","2097-01-15 18:00:00","2097-01-15 21:00:00","Europe/Berlin","cancelled","offline","",1,0,0,0,0,""
+,5,6,1,"Hidden","hidden","2097-02-01 18:00:00","2097-02-01 21:00:00","Europe/Berlin","scheduled","offline","",1,0,0,0,0,""
+,6,6,0,"Unannounced","unannounced","2097-03-01 18:00:00","2097-03-01 21:00:00","Europe/Berlin","scheduled","offline","",1,0,0,0,1,""
+,7,6,0,"Without place or end","without-place","2097-04-01 18:00:00",\NULL,"Europe/Berlin","postponed","offline","",0,0,0,0,0,""
+,8,6,0,"Online","online","2097-05-01 18:00:00","2097-05-01 21:00:00","Europe/Berlin","scheduled","online","",0,0,0,0,0,"https://stream.example.org/online"
+,9,6,0,"Without start","without-start",\NULL,\NULL,"Europe/Berlin","scheduled","offline","",0,0,0,0,0,""
+"tx_twevents_event_organizer_mm"
+,"uid_local","uid_foreign","sorting","sorting_foreign"
+,2,1,1,0
+"tx_twevents_participation"
+,"uid","pid","event","organization","role","sorting"
+,1,6,2,1,"initiator",1
+,2,6,2,2,"initiator",2
+,3,6,2,3,"initiator",3
+,4,6,2,4,"sponsor",4
+"tx_twevents_session"
+,"uid","pid","event","title","slug","start","type","speakers"
+,1,6,2,"Opening talk","opening-talk","2098-06-01 09:30:00","talk",1
+"tx_twevents_session_speaker_mm"
+,"uid_local","uid_foreign","sorting","sorting_foreign"
+,1,2,1,0
+"tx_twevents_milestone"
+,"uid","pid","event","kind","start"
+,1,6,6,"announcement","2096-01-01 10:00:00"

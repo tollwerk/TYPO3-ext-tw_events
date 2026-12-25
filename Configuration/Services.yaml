@@ -20,6 +20,10 @@ services:
   Tollwerk\TwEvents\Page\RecordUris:
     public: true
 
+  # The page type of the feed calls it by its name
+  Tollwerk\TwEvents\StructuredData\EventFeed:
+    public: true
+
   # TYPO3 creates the hooks of DataHandler with GeneralUtility::makeInstance()
   Tollwerk\TwEvents\Hook\EventTimesHook:
     public: true

@@ -53,6 +53,67 @@ Nach einem Update gleicht der Upgrade-Wizard `twEvents_translationsFollowDefault
 
 Änderungen zwischen den Versionen stehen im [CHANGELOG](CHANGELOG.md).
 
+## Feed
+
+Das Site-Set liefert unter `/events.jsonld` an der Basis der Site, bei weiteren Sprachen unter deren Basis, einen öffentlichen Feed der laufenden und bevorstehenden Veranstaltungen als JSON-LD. Andere Websites sammeln daraus Veranstaltungen, ohne `tw_events` zu installieren. Der Feed ist ein Seitentyp der Startseite (`twevents_feed`, `typeNum` 1798186624) mit einer Route im `PageTypeSuffix` des Site-Sets und antwortet auf GET ohne Anmeldung und ohne Cookies mit `application/ld+json; charset=utf-8`.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "numberOfItems": 1,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Event",
+        "@id": "https://example.org/event/summit-2099#event",
+        "name": "Summit 2099",
+        "url": "https://example.org/event/summit-2099",
+        "description": "Two days of talks.",
+        "startDate": "2099-06-01T09:00:00+02:00",
+        "endDate": "2099-06-02T18:00:00+02:00",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
+        "location": [
+          {
+            "@type": "Place",
+            "name": "tollwerk",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Klingenhofstraße 5",
+              "postalCode": "90411",
+              "addressLocality": "Nürnberg",
+              "addressCountry": "DE"
+            }
+          },
+          { "@type": "VirtualLocation", "url": "https://stream.example.org" }
+        ],
+        "organizer": [
+          { "@type": "Person", "name": "Ada Lovelace", "url": "https://example.org/people/ada-lovelace" },
+          { "@type": "Organization", "name": "tollwerk", "url": "https://tollwerk.de" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+| Eigenschaft | Inhalt |
+| --- | --- |
+| `@id`, `name`, `url` | immer; `url` ist die absolute Adresse der Veranstaltung, `@id` dieselbe wie im JSON-LD ihrer Seite |
+| `startDate`, `endDate` | ISO 8601 mit dem Zeitversatz der Veranstaltung; `endDate` fehlt ohne Ende |
+| `eventStatus`, `eventAttendanceMode` | immer, als volle Adresse wie `https://schema.org/EventCancelled` |
+| `description` | Kurzfassung als reiner Text, falls vorhanden |
+| `location` | ein `Place` mit `name` und `address`, ein `VirtualLocation` mit `url` oder eine Liste aus beiden; fehlt ohne Ort und Livestream. Der Livestream zählt nur bei Teilnahme online, der Ort nicht bei einer ins Netz verlegten Veranstaltung. Ohne gepflegte Anschrift fehlt `address`, ohne gepflegte Stadt `addressLocality` |
+| `organizer` | Liste aus `Person` und `Organization` (Rolle „Initiator“) mit `name` und `url`, falls vorhanden. `url` ist bei Personen das Profil, bei Organisationen ihre Website, sonst ihr Profil; ohne Seite für Profile fehlt sie |
+
+- **Auswahl:** alle Veranstaltungen, die nicht vorbei sind, auch abgesagte, nach Beginn sortiert. Ohne Ende ist eine Veranstaltung um Mitternacht nach ihrem Beginn vorbei. Verborgene und noch nicht angekündigte Veranstaltungen fehlen, ebenso solche ohne Beginn oder ohne Adresse, weil beides im Feed Pflicht ist.
+- **Ausgeschrieben:** Orte und Organisierende stehen vollständig bei jeder Veranstaltung, nie nur als Verweis über `@id`. Sessions, Vortragende, Sponsoren, Bilder, Mailadressen und Telefonnummern enthält der Feed nicht.
+- **Leer:** Ohne Veranstaltungen antwortet der Feed mit Status 200, `"numberOfItems": 0` und leerer Liste.
+- **Cache:** Der Feed bleibt höchstens bis zum nächsten Ende einer Veranstaltung oder bis zur nächsten Ankündigung im Cache und verlässt ihn, sobald sich eine Veranstaltung, eine Organisation, eine Beteiligung oder eine Person im Backend ändert.
+
 ## Komponenten
 
 Die Oberfläche besteht aus Fluid-Komponenten, die `tw_events` unter `Tollwerk\Components` mit der **Priorität 40** anmeldet. Die Templates der Plugins setzen die strukturierten Daten und lesen die Details der Karten aus den Site-Einstellungen `twEvents.speakers`, `twEvents.hosts` und `twEvents.sponsors`; alles Markup steht in den Komponenten. Sie bekommen die Models von Extbase und bauen Links mit den ViewHelpers `events:uri.*`. Eine Website ändert das Markup, indem sie eine Komponente unter demselben Namen mit einer Priorität ab 100 ersetzt.

@@ -58,3 +58,9 @@ routeEnhancers:
         type: PersistedAliasMapper
         tableName: tx_twevents_organization
         routeFieldName: slug
+  # The feed of the events at "/events.jsonld", under the name that the sitemap of TYPO3 has its page type in, so that
+  # the settings merge
+  PageTypeSuffix:
+    type: PageType
+    map:
+      events.jsonld: 1798186624

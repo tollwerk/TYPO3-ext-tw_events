@@ -79,6 +79,7 @@ final readonly class SchemaBuilder
      * @param PersonRepository    $personRepository People, for whether a profile is public
      * @param PageUri             $pageUri          Address of the page, the base of the ids of its nodes
      * @param ImageService        $imageService     Processing of images, for the area of a crop variant
+     * @param SchemaValues        $values           Values of the properties
      */
     public function __construct(
         private StructuredDataGraph $graph,
@@ -87,6 +88,7 @@ final readonly class SchemaBuilder
         private PersonRepository $personRepository,
         private PageUri $pageUri,
         private ImageService $imageService,
+        private SchemaValues $values,
     ) {}
 
     /**
@@ -167,9 +169,9 @@ final readonly class SchemaBuilder
             'name' => $event->getTitle(),
             'url' => $url,
             'sameAs' => $event->getWebsite(),
-            'description' => $this->text($event->getSummary()),
-            'startDate' => $this->date($event->getStartDate()),
-            'endDate' => $this->date($event->getEndDate()),
+            'description' => $this->values->text($event->getSummary()),
+            'startDate' => $this->values->date($event->getStartDate()),
+            'endDate' => $this->values->date($event->getEndDate()),
             'eventStatus' => $event->getSchemaStatus(),
             'eventAttendanceMode' => $event->getSchemaAttendanceMode(),
             'location' => $this->locations($request, $event),
@@ -194,7 +196,7 @@ final readonly class SchemaBuilder
                     static fn(Session $session): bool => !$session->getIsBreak(),
                 )),
             ),
-        ], $this->filled(...)));
+        ], $this->values->filled(...)));
 
         return $id;
     }
@@ -226,9 +228,9 @@ final readonly class SchemaBuilder
         $this->graph->register(($session->getType() === 'workshop') ? 'EducationEvent' : 'Event', $id, array_filter([
             'name' => $session->getTitle(),
             'url' => $url,
-            'description' => $this->text($session->getSummary()),
-            'startDate' => $this->date($session->getStartDate()),
-            'endDate' => $this->date($session->getEndDate()),
+            'description' => $this->values->text($session->getSummary()),
+            'startDate' => $this->values->date($session->getStartDate()),
+            'endDate' => $this->values->date($session->getEndDate()),
             // A session takes place where and as its event does
             'eventStatus' => $event?->getSchemaStatus(),
             'eventAttendanceMode' => $event?->getSchemaAttendanceMode(),
@@ -241,9 +243,9 @@ final readonly class SchemaBuilder
                 'name' => $session->getTitle(),
                 'url' => $video,
                 'thumbnailUrl' => $this->videoThumbnail($video),
-            ], $this->filled(...)),
+            ], $this->values->filled(...)),
             'subjectOf' => $this->coverage($request, $session->getCoverage()),
-        ], $this->filled(...)));
+        ], $this->values->filled(...)));
 
         return $id;
     }
@@ -277,13 +279,13 @@ final readonly class SchemaBuilder
             'givenName' => $person->getGivenName(),
             'familyName' => $person->getFamilyName(),
             'url' => $url,
-            'description' => $this->text($person->getSummary()),
+            'description' => $this->values->text($person->getSummary()),
             'image' => $this->picture($request, $person->getPhoto(), 'square'),
             'sameAs' => array_values(array_filter(
                 [$person->getWebsite(), ...array_values($person->getProfiles())],
                 static fn(string $url): bool => $url !== '',
             )),
-        ], $this->filled(...)));
+        ], $this->values->filled(...)));
 
         return $id;
     }
@@ -308,13 +310,13 @@ final readonly class SchemaBuilder
             'name' => $organization->getName(),
             'alternateName' => $organization->getShortName(),
             'url' => ($organization->getWebsite() !== '') ? $organization->getWebsite() : $url,
-            'description' => $this->text($organization->getDescription()),
+            'description' => $this->values->text($organization->getDescription()),
             'logo' => $this->picture($request, $organization->getLogo(), 'default'),
-            'address' => $this->address($organization),
+            'address' => $this->values->address($organization),
             'email' => $organization->getEmail(),
             'telephone' => $organization->getPhone(),
             'sameAs' => array_values($organization->getProfiles()),
-        ], $this->filled(...)));
+        ], $this->values->filled(...)));
 
         return $id;
     }
@@ -349,7 +351,7 @@ final readonly class SchemaBuilder
             'name' => $organization->getName(),
             'url' => $url,
             'image' => $photos,
-            'address' => $this->address($organization),
+            'address' => $this->values->address($organization),
             'geo' => $organization->getHasGeo()
                 ? [
                     '@type' => 'GeoCoordinates',
@@ -358,7 +360,7 @@ final readonly class SchemaBuilder
                 ]
                 : null,
             'hasMap' => $organization->getMapUrl(),
-        ], $this->filled(...)));
+        ], $this->values->filled(...)));
 
         return $id;
     }
@@ -489,7 +491,7 @@ final readonly class SchemaBuilder
                 'author' => ($author instanceof Person)
                     ? ['@id' => $this->person($request, $author)]
                     : (($name === '') ? null : ['@type' => 'Person', 'name' => $name]),
-            ], $this->filled(...));
+            ], $this->values->filled(...));
         }
 
         return $works;
@@ -520,7 +522,7 @@ final readonly class SchemaBuilder
                 'name' => ($file->getTitle() !== '') ? $file->getTitle() : $file->getName(),
                 'url' => $url,
                 'encodingFormat' => $file->getMimeType(),
-            ], $this->filled(...));
+            ], $this->values->filled(...));
         }
 
         return $documents;
@@ -554,27 +556,6 @@ final readonly class SchemaBuilder
     }
 
     /**
-     * Postal address of an organisation
-     *
-     * @param Organization $organization Organisation
-     *
-     * @return array<string, string>|null Address, or NULL without one
-     */
-    private function address(Organization $organization): ?array
-    {
-        $address = array_filter([
-            '@type' => 'PostalAddress',
-            'streetAddress' => $organization->getStreetAddress(),
-            'postalCode' => $organization->getPostalCode(),
-            'addressLocality' => $organization->getLocality(),
-            'addressRegion' => $organization->getRegion(),
-            'addressCountry' => $organization->getCountry(),
-        ], $this->filled(...));
-
-        return (\count($address) > 1) ? $address : null;
-    }
-
-    /**
      * Keywords from a list of hashtags, such as "dsndevcollab,htmlfirst"
      *
      * @param string $hashtags Hashtags, separated by commas
@@ -601,22 +582,6 @@ final readonly class SchemaBuilder
         $match = preg_match('%(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/)|youtu\.be/)([\w-]{11})%', $url, $parts);
 
         return ($match === 1) ? 'https://i.ytimg.com/vi/' . $parts[1] . '/hqdefault.jpg' : null;
-    }
-
-    /**
-     * Plain text of a text that may hold markup
-     *
-     * @param string $text Text
-     *
-     * @return string
-     */
-    private function text(string $text): string
-    {
-        // Line breaks and paragraphs separate words
-        $text = strip_tags(str_replace(['<br', '</p>'], [' <br', ' </p>'], $text));
-        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5);
-
-        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
     /**
@@ -746,7 +711,7 @@ final readonly class SchemaBuilder
             $offer['url'] = $event->getTicketUrl();
         }
 
-        $description = $this->text($event->getTicketDescription());
+        $description = $this->values->text($event->getTicketDescription());
         if ($description !== '') {
             $offer['description'] = $description;
         }
@@ -762,29 +727,5 @@ final readonly class SchemaBuilder
         }
 
         return ($offer === []) ? null : ['@type' => 'Offer', ...$offer];
-    }
-
-    /**
-     * Date in the format of schema.org
-     *
-     * @param DateTimeImmutable|null $date Date
-     *
-     * @return string|null Date, or NULL without one
-     */
-    private function date(?DateTimeImmutable $date): ?string
-    {
-        return $date?->format('c');
-    }
-
-    /**
-     * Whether a property has a value
-     *
-     * @param mixed $value Value
-     *
-     * @return boolean
-     */
-    private function filled(mixed $value): bool
-    {
-        return !in_array($value, [null, '', []], true);
     }
 }
