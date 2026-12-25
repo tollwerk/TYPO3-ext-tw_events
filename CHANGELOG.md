@@ -69,3 +69,7 @@ Alle nennenswerten Änderungen an der Extension. Das Format folgt [Keep a Change
 - Die Regel für ein öffentliches Profil gilt an einer Stelle, `PersonRepository::hasPublicProfile()`: Profilseite, Links auf Profile und das JSON-LD folgen ihr. Ohne öffentliches Profil nennt das JSON-LD nur den Namen, und Karten verlinken nicht.
 - Kontakte geben Adressen und Linkziele maskiert aus und verlinken Websites und Profile nur ins Web; Telefonnummern verlinken ihre Ziffern.
 - Ein Bericht, dessen Link TYPO3 nicht auflösen kann, fehlt in der Liste wie im JSON-LD, statt als leerer Link zu erscheinen.
+
+### Behoben
+
+- Das Formular eines Calls bietet auf MariaDB seine Vorlagen an, nach Titel sortiert. `ORDER BY` in `foreign_table_where` stand mit `{#…}`, was TYPO3 dort mit Backticks ausgibt und dann nicht als Sortierung erkennt; die Abfrage scheiterte.

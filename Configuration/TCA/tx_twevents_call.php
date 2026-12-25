@@ -54,8 +54,9 @@ return [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'foreign_table' => 'tx_twevents_call_template',
+                // Without {#…} in ORDER BY: MariaDB quotes with backticks, with which TYPO3 does not find the order
                 'foreign_table_where' => 'AND {#tx_twevents_call_template}.{#sys_language_uid} IN (-1, 0) '
-                    . 'ORDER BY {#tx_twevents_call_template}.{#title}',
+                    . 'ORDER BY tx_twevents_call_template.title',
                 'items' => [
                     ['label' => '', 'value' => 0],
                 ],
