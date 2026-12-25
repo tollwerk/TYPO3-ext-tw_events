@@ -27,8 +27,8 @@ use UnexpectedValueException;
 /**
  * Describes a list of events, people or organisations in the JSON-LD graph of the page
  *
- * Each entry names its record and links its page. A page without a main entity of its own, such as the page of all
- * events, can make its lists its main entity.
+ * Each entry names its record and links its page; an event that is not over is written out, too. A page without a main
+ * entity of its own, such as the page of all events, can make its lists its main entity.
  *
  * Usage: <events:structuredData.itemList records="{events}" name="Upcoming events" />
  *

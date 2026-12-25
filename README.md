@@ -114,6 +114,8 @@ Das Site-Set liefert unter `/events.jsonld` an der Basis der Site, bei weiteren 
 - **Leer:** Ohne Veranstaltungen antwortet der Feed mit Status 200, `"numberOfItems": 0` und leerer Liste.
 - **Cache:** Der Feed bleibt höchstens bis zum nächsten Ende einer Veranstaltung oder bis zur nächsten Ankündigung im Cache und verlässt ihn, sobald sich eine Veranstaltung, eine Organisation, eine Beteiligung oder eine Person im Backend ändert.
 
+Dieselbe Beschreibung steht im JSON-LD der Listen auf den Seiten: Der ViewHelper `events:structuredData.itemList` ergänzt Name und Adresse eines Eintrags um die Eigenschaft `item`, solange die Veranstaltung nicht vorbei ist. Vergangene Veranstaltungen und solche ohne Beginn behalten nur Name und Adresse, damit lange Listen klein bleiben.
+
 ## Komponenten
 
 Die Oberfläche besteht aus Fluid-Komponenten, die `tw_events` unter `Tollwerk\Components` mit der **Priorität 40** anmeldet. Die Templates der Plugins setzen die strukturierten Daten und lesen die Details der Karten aus den Site-Einstellungen `twEvents.speakers`, `twEvents.hosts` und `twEvents.sponsors`; alles Markup steht in den Komponenten. Sie bekommen die Models von Extbase und bauen Links mit den ViewHelpers `events:uri.*`. Eine Website ändert das Markup, indem sie eine Komponente unter demselben Namen mit einer Priorität ab 100 ersetzt.

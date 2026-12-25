@@ -80,6 +80,7 @@ final readonly class SchemaBuilder
      * @param PageUri             $pageUri          Address of the page, the base of the ids of its nodes
      * @param ImageService        $imageService     Processing of images, for the area of a crop variant
      * @param SchemaValues        $values           Values of the properties
+     * @param EventSchema         $eventSchema      Describes events in lists
      */
     public function __construct(
         private StructuredDataGraph $graph,
@@ -89,6 +90,7 @@ final readonly class SchemaBuilder
         private PageUri $pageUri,
         private ImageService $imageService,
         private SchemaValues $values,
+        private EventSchema $eventSchema,
     ) {}
 
     /**
@@ -127,7 +129,12 @@ final readonly class SchemaBuilder
                 continue;
             }
 
-            $items[] = ['@type' => 'ListItem', 'position' => \count($items) + 1, 'name' => $itemName, 'url' => $url];
+            $item = ['@type' => 'ListItem', 'position' => \count($items) + 1, 'name' => $itemName, 'url' => $url];
+            // Readers of the list alone learn the dates to come; past events stay short, as their lists grow
+            $event = ($record instanceof Event && !$record->getIsPast())
+                ? $this->eventSchema->describe($request, $record)
+                : null;
+            $items[] = ($event === null) ? $item : [...$item, 'item' => $event];
         }
 
         if ($items === []) {

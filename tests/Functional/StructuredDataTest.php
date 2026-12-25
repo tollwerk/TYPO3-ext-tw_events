@@ -165,6 +165,78 @@ final class StructuredDataTest extends FunctionalTestCase
     }
 
     /**
+     * A list writes out the events that are not over, cancelled ones included, and only links the others
+     *
+     * @return void
+     *
+     * @throws ContainerExceptionInterface If a service is missing
+     * @throws SiteNotFoundException If the site is missing
+     * @throws DBALException If a query fails
+     * @throws InvalidRouteArgumentsException If an address cannot be built
+     * @throws InvalidArgumentException If the request or an id is invalid
+     * @throws UnexpectedValueException If a page cannot be read
+     */
+    public function testListsWriteOutTheEventsToCome(): void
+    {
+        $connection = $this->get(ConnectionPool::class)->getConnectionForTable('tx_twevents_event');
+        $event = ['pid' => 6, 'timezone' => 'Europe/Berlin', 'attendance_mode' => 'offline'];
+        $connection->insert('tx_twevents_event', [
+            ...$event,
+            'uid' => 21,
+            'title' => 'Meetup 2098',
+            'slug' => 'meetup-2098',
+            'start' => '2098-05-15 18:30:00',
+            'end' => '2098-05-15 22:00:00',
+            'status' => 'scheduled',
+            'location' => 1,
+        ]);
+        $connection->insert('tx_twevents_event', [
+            ...$event,
+            'uid' => 22,
+            'title' => 'Without date',
+            'slug' => 'without-date',
+            'status' => 'postponed',
+        ]);
+        $persistence = $this->get(PersistenceManager::class);
+        $events = array_map(
+            static fn(int $uid): ?object => $persistence->getObjectByIdentifier($uid, Event::class),
+            [21, 2, 1, 22],
+        );
+        self::assertContainsOnlyInstancesOf(Event::class, $events);
+        $graph = $this->get(StructuredDataGraph::class);
+        $graph->reset();
+
+        $list = $this->get(SchemaBuilder::class)->itemList($this->request(), $events);
+        self::assertNotNull($list);
+        $items = $graph->get($list)['itemListElement'] ?? null;
+        self::assertIsArray($items);
+        self::assertSame(['Meetup 2098', 'Summit 2099', 'Meetup #8', 'Without date'], array_column($items, 'name'));
+        self::assertSame([0, 1], array_keys(array_filter(
+            $items,
+            static fn(mixed $item): bool => \is_array($item) && isset($item['item']),
+        )));
+
+        $written = array_column($items, 'item');
+        $upcoming = $written[0] ?? null;
+        $cancelled = $written[1] ?? null;
+        self::assertIsArray($upcoming);
+        self::assertSame('Event', $upcoming['@type'] ?? null);
+        self::assertSame('http://localhost/event/meetup-2098#event', $upcoming['@id'] ?? null);
+        self::assertSame('2098-05-15T18:30:00+02:00', $upcoming['startDate'] ?? null);
+        self::assertSame('2098-05-15T22:00:00+02:00', $upcoming['endDate'] ?? null);
+        self::assertIsArray($upcoming['location'] ?? null);
+        self::assertSame('Place', $upcoming['location']['@type'] ?? null);
+        self::assertIsArray($cancelled);
+        self::assertSame('https://schema.org/EventCancelled', $cancelled['eventStatus'] ?? null);
+
+        // The page of an event describes the same thing
+        self::assertSame(
+            $cancelled['@id'] ?? null,
+            $this->get(SchemaBuilder::class)->event($this->request(), $events[1]),
+        );
+    }
+
+    /**
      * The offer of an event names its ticket sales, and the address of the tickets only while they run
      *
      * @return void
